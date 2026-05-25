@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日志管理 - 视频模型调用日志原型</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: #f6f8fc; color: #1f2937; }
+        .page { max-width: 1540px; margin: 0 auto; padding: 22px 22px 28px; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+        .header-main { display: flex; gap: 14px; align-items: flex-start; }
+        .icon-box { width: 40px; height: 40px; border-radius: 14px; background: #eef2ff; color: #5b6cf8; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; }
+        .header h1 { font-size: 18px; color: #111827; margin-bottom: 6px; }
+        .header p { font-size: 13px; color: #667085; line-height: 1.6; }
+        .actions { display: flex; gap: 10px; }
+        .btn { height: 36px; padding: 0 14px; border-radius: 12px; border: 1px solid #dbe3f0; background: #fff; color: #334155; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+        .btn.primary { background: linear-gradient(135deg, #6475ff, #8f97ff); border: none; color: #fff; box-shadow: 0 10px 20px rgba(100,117,255,0.18); }
+        .toolbar { background: #fff; border: 1px solid #edf1f7; border-radius: 18px; padding: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+        .input, .select { height: 38px; border: 1px solid #e4e7ec; border-radius: 12px; background: #fff; color: #667085; font-size: 12px; display: flex; align-items: center; padding: 0 12px; }
+        .input.search { min-width: 220px; flex: 1 1 220px; background: #fbfcfe; color: #98a2b3; }
+        .select { min-width: 150px; justify-content: space-between; gap: 12px; }
+        .toggle { display: flex; border: 1px solid #e4e7ec; border-radius: 12px; overflow: hidden; height: 38px; }
+        .toggle span { padding: 0 14px; display: flex; align-items: center; font-size: 12px; color: #667085; background: #fff; }
+        .toggle span.active { background: #eef2ff; color: #4f46e5; font-weight: 600; }
+        .tipbar { display: flex; justify-content: space-between; gap: 14px; background: linear-gradient(90deg, #f5f7ff, #eef4ff); border: 1px solid #dfe5ff; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
+        .tipbar strong { display: block; font-size: 13px; color: #3143a1; margin-bottom: 4px; }
+        .tipbar span { font-size: 12px; color: #60708a; line-height: 1.5; }
+        .tag { padding: 5px 10px; border-radius: 999px; background: #fff; color: #4f46e5; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+        .card { background: #fff; border: 1px solid #edf1f7; border-radius: 16px; padding: 16px; }
+        .card.highlight { background: linear-gradient(135deg, #ffffff, #f4f6ff); border-color: #dee4ff; }
+        .card .label { font-size: 12px; color: #667085; margin-bottom: 10px; }
+        .card .value { font-size: 30px; font-weight: 700; color: #111827; }
+        .card .sub { margin-top: 5px; font-size: 11px; color: #98a2b3; }
+        .layout { display: grid; grid-template-columns: 1fr 410px; gap: 16px; align-items: start; }
+        .table-wrap { background: #fff; border: 1px solid #edf1f7; border-radius: 18px; overflow: hidden; }
+        .table-head { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 0.9fr 1fr 1fr 1fr 120px; padding: 14px 18px; background: #fbfcfe; border-bottom: 1px solid #f2f4f7; font-size: 12px; color: #98a2b3; }
+        .row { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr 0.9fr 1fr 1fr 1fr 120px; padding: 16px 18px; align-items: center; border-bottom: 1px solid #f6f7fb; }
+        .row:last-child { border-bottom: none; }
+        .title strong { display: block; font-size: 13px; color: #111827; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .title span, .subtext { font-size: 11px; color: #98a2b3; }
+        .cell { font-size: 13px; color: #334155; }
+        .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .status.http { background: #ecfdf3; color: #027a48; }
+        .status.queue { background: #fef3c7; color: #b45309; }
+        .status.processing { background: #fff7ed; color: #c2410c; }
+        .status.done { background: #eef2ff; color: #4338ca; }
+        .status.failed { background: #fef3f2; color: #b42318; }
+        .status.expired { background: #f4f4f5; color: #52525b; }
+        .detail-btn { height: 32px; border-radius: 999px; border: 1px solid #e5e7eb; background: #fff; color: #475467; font-size: 12px; padding: 0 12px; }
+        .side { display: grid; gap: 16px; }
+        .panel { background: #fff; border: 1px solid #edf1f7; border-radius: 18px; padding: 16px; }
+        .panel h3 { font-size: 14px; color: #111827; margin-bottom: 12px; }
+        .stat-list { display: grid; gap: 10px; }
+        .stat-item { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #667085; }
+        .stat-item strong { color: #111827; font-weight: 600; }
+        .step { display: flex; gap: 10px; margin-bottom: 14px; }
+        .step:last-child { margin-bottom: 0; }
+        .step-no { width: 22px; height: 22px; border-radius: 50%; background: #eef2ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; margin-top: 1px; }
+        .step strong { display: block; font-size: 12px; color: #344054; margin-bottom: 3px; }
+        .step p { font-size: 11px; color: #98a2b3; line-height: 1.5; }
+        .detail { background: #fff; border: 1px solid #edf1f7; border-radius: 22px; padding: 18px; }
+        .detail-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .detail-head h2 { font-size: 16px; color: #111827; }
+        .badge { padding: 5px 10px; border-radius: 999px; background: #eef2ff; color: #4338ca; font-size: 11px; font-weight: 600; }
+        .group { margin-bottom: 14px; }
+        .group:last-child { margin-bottom: 0; }
+        .group-title { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #111827; font-weight: 600; margin-bottom: 10px; }
+        .group-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+        .line { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eef2f6; font-size: 12px; color: #667085; }
+        .line strong { color: #111827; font-weight: 500; text-align: right; }
+        .json-box { background: #fbfcfe; border: 1px solid #eef2f6; border-radius: 12px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: #475467; line-height: 1.7; white-space: pre-wrap; }
+        .footer-note { text-align: center; font-size: 11px; color: #98a2b3; padding-top: 18px; }
+        @media (max-width: 1420px) {
+            .layout { grid-template-columns: 1fr; }
+            .cards { grid-template-columns: repeat(2, 1fr); }
+            .table-head, .row { grid-template-columns: 1.2fr 1fr 1fr 1fr 0.9fr 1fr 1fr 1fr 120px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="header">
+        <div class="header-main">
+            <div class="icon-box">∿</div>
+            <div>
+                <h1>日志管理</h1>
+                <p>实时监控和分析 API 调用详情。当前视图已切换为视频模型日志，用于追踪请求受理、任务执行、结果状态和视频计费；如需下载结果或处理失败任务，请前往任务中心。</p>
+            </div>
+        </div>
+        <div class="actions">
+            <button class="btn">文本日志</button>
+            <button class="btn primary">导出</button>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toggle">
+            <span>全部</span>
+            <span>文本</span>
+            <span class="active">视频</span>
+        </div>
+        <div class="input search">请输入请求 ID / 任务 ID / 厂商任务号</div>
+        <div class="select">时间<div>2026-05-18 00:00 - 18:06</div></div>
+        <div class="select">密钥名称<div>所有密钥</div></div>
+        <div class="select">模型<div>所有视频模型</div></div>
+        <div class="select">HTTP 状态<div>全部状态</div></div>
+        <div class="select">任务状态<div>全部状态</div></div>
+    </div>
+
+    <div class="tipbar">
+        <div>
+            <strong>视频日志说明</strong>
+            <span>视频模型调用通常先返回 202 Accepted，表示请求已受理。最终是否生成成功，需要结合任务状态、回调状态和总耗时一起查看。</span>
+        </div>
+        <div class="tag">当前视图: 视频调用</div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <div class="label">总请求数</div>
+            <div class="value">31</div>
+            <div class="sub">近 18 小时</div>
+        </div>
+        <div class="card">
+            <div class="label">已受理</div>
+            <div class="value">27</div>
+            <div class="sub">HTTP 2xx 创建成功</div>
+        </div>
+        <div class="card highlight">
+            <div class="label">生成成功</div>
+            <div class="value">19</div>
+            <div class="sub">任务最终完成</div>
+        </div>
+        <div class="card">
+            <div class="label">失败任务</div>
+            <div class="value">8</div>
+            <div class="sub">接口失败 + 任务失败</div>
+        </div>
+        <div class="card">
+            <div class="label">总费用</div>
+            <div class="value">$12.4821</div>
+            <div class="sub">含生成与结果处理成本</div>
+        </div>
+    </div>
+
+    <div class="layout">
+        <section class="table-wrap">
+            <div class="table-head">
+                <div>请求 / 任务标识</div>
+                <div>密钥</div>
+                <div>请求时间</div>
+                <div>模型</div>
+                <div>HTTP 状态</div>
+                <div>任务状态</div>
+                <div>结果信息</div>
+                <div>总耗时 / 费用</div>
+                <div>操作</div>
+            </div>
+
+            <div class="row">
+                <div class="title">
+                    <strong>req_v_019e3a43290f</strong>
+                    <span>task_v_20260518_002 · vendor: veo_22710</span>
+                </div>
+                <div class="cell">sk-4nk···gybt</div>
+                <div class="cell">2026-05-18 16:45:40</div>
+                <div class="cell">veo-3</div>
+                <div class="cell"><span class="status http">202</span></div>
+                <div class="cell"><span class="status done">已完成</span></div>
+                <div class="cell">18s · 1080P · 82MB</div>
+                <div class="cell">
+                    <div class="subtext">20分25秒</div>
+                    <div class="subtext">$0.842000</div>
+                </div>
+                    <div><button class="detail-btn">查看任务</button></div>
+            </div>
+
+            <div class="row">
+                <div class="title">
+                    <strong>req_v_019e3a2aed71</strong>
+                    <span>task_v_20260518_003 · vendor: kling_88391</span>
+                </div>
+                <div class="cell">sk-4nk···on60</div>
+                <div class="cell">2026-05-18 16:19:12</div>
+                <div class="cell">kling-2.1</div>
+                <div class="cell"><span class="status http">202</span></div>
+                <div class="cell"><span class="status processing">生成中</span></div>
+                <div class="cell">预计 15s · 1080P</div>
+                <div class="cell">
+                    <div class="subtext">进行中</div>
+                    <div class="subtext">$0.000000</div>
+                </div>
+                    <div><button class="detail-btn">查看任务</button></div>
+            </div>
+
+            <div class="row">
+                <div class="title">
+                    <strong>req_v_019e3a28bc79</strong>
+                    <span>task_v_20260517_089 · vendor: runway_62013</span>
+                </div>
+                <div class="cell">sk-4nk···on60</div>
+                <div class="cell">2026-05-18 16:16:48</div>
+                <div class="cell">runway-gen4</div>
+                <div class="cell"><span class="status http">202</span></div>
+                <div class="cell"><span class="status failed">失败</span></div>
+                <div class="cell">-</div>
+                <div class="cell">
+                    <div class="subtext">12分11秒</div>
+                    <div class="subtext">$0.120000</div>
+                </div>
+                    <div><button class="detail-btn">查看任务</button></div>
+            </div>
+
+            <div class="row">
+                <div class="title">
+                    <strong>req_v_019e3a285fa1</strong>
+                    <span>未创建任务 · vendor: -</span>
+                </div>
+                <div class="cell">sk-4nk···on60</div>
+                <div class="cell">2026-05-18 16:16:24</div>
+                <div class="cell">veo-3</div>
+                <div class="cell"><span class="status failed">403</span></div>
+                <div class="cell"><span class="status failed">请求失败</span></div>
+                <div class="cell">-</div>
+                <div class="cell">
+                    <div class="subtext">0.3s</div>
+                    <div class="subtext">$0.000000</div>
+                </div>
+                    <div><button class="detail-btn">详情</button></div>
+            </div>
+
+            <div class="row">
+                <div class="title">
+                    <strong>req_v_019e39de9920</strong>
+                    <span>task_v_20260510_021 · vendor: veo_11811</span>
+                </div>
+                <div class="cell">sk-4nk···gybt</div>
+                <div class="cell">2026-05-18 14:55:50</div>
+                <div class="cell">veo-3</div>
+                <div class="cell"><span class="status http">202</span></div>
+                <div class="cell"><span class="status expired">已过期</span></div>
+                <div class="cell">10s · 1080P · 58MB</div>
+                <div class="cell">
+                    <div class="subtext">15分03秒</div>
+                    <div class="subtext">$0.590000</div>
+                </div>
+                    <div><button class="detail-btn">查看任务</button></div>
+            </div>
+        </section>
+
+        <aside class="side">
+            <section class="panel">
+                <h3>视频日志指标</h3>
+                <div class="stat-list">
+                    <div class="stat-item"><span>平均完成时长</span><strong>14分28秒</strong></div>
+                    <div class="stat-item"><span>平均单任务费用</span><strong>$0.4026</strong></div>
+                    <div class="stat-item"><span>回调成功率</span><strong>92.6%</strong></div>
+                    <div class="stat-item"><span>结果过期数</span><strong>3</strong></div>
+                    <div class="stat-item"><span>待排查失败数</span><strong>5</strong></div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>视频日志判读</h3>
+                <div class="step">
+                    <div class="step-no">1</div>
+                    <div>
+                        <strong>先看 HTTP 状态</strong>
+                        <p>判断请求是否已被平台成功受理。202 表示受理，不代表最终生成成功。</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-no">2</div>
+                    <div>
+                        <strong>再看任务状态</strong>
+                        <p>判断视频当前是排队中、生成中、已完成还是失败。</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-no">3</div>
+                    <div>
+                        <strong>最后看结果与费用</strong>
+                        <p>查看视频时长、分辨率、文件大小、结果是否过期以及本次花费。</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="detail">
+                <div class="detail-head">
+                    <h2>日志详情</h2>
+                    <span class="badge">已完成</span>
+                </div>
+
+                <div class="group">
+                    <div class="group-title">请求概览</div>
+                    <div class="group-grid">
+                        <div class="line"><span>密钥</span><strong>sk-4nk···gybt</strong></div>
+                        <div class="line"><span>请求 ID</span><strong>req_v_019e3a43290f</strong></div>
+                        <div class="line"><span>任务 ID</span><strong>task_v_20260518_002</strong></div>
+                        <div class="line"><span>链路追踪 ID</span><strong>trc_019e3a43290f</strong></div>
+                        <div class="line"><span>HTTP 状态</span><strong>202 Accepted</strong></div>
+                        <div class="line"><span>请求时间</span><strong>2026-05-18 16:45:40</strong></div>
+                        <div class="line"><span>客户端 IP</span><strong>45.135.228.210</strong></div>
+                        <div class="line"><span>模型</span><strong>veo-3</strong></div>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <div class="group-title">任务状态</div>
+                    <div class="group-grid">
+                        <div class="line"><span>当前任务状态</span><strong>已完成</strong></div>
+                        <div class="line"><span>厂商任务号</span><strong>veo_22710</strong></div>
+                        <div class="line"><span>回调状态</span><strong>success</strong></div>
+                        <div class="line"><span>排队开始时间</span><strong>2026-05-18 16:45:41</strong></div>
+                        <div class="line"><span>完成时间</span><strong>2026-05-18 17:06:05</strong></div>
+                        <div class="line"><span>总耗时</span><strong>20分25秒</strong></div>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <div class="group-title">视频结果</div>
+                    <div class="group-grid">
+                        <div class="line"><span>视频时长</span><strong>18 秒</strong></div>
+                        <div class="line"><span>分辨率</span><strong>1080P</strong></div>
+                        <div class="line"><span>文件大小</span><strong>82 MB</strong></div>
+                        <div class="line"><span>输出数量</span><strong>1</strong></div>
+                        <div class="line"><span>结果状态</span><strong>可下载</strong></div>
+                        <div class="line"><span>结果到期时间</span><strong>2026-05-25 17:06:05</strong></div>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <div class="group-title">任务中心联动</div>
+                    <div class="group-grid">
+                        <div class="line"><span>后续动作</span><strong>前往任务中心下载结果</strong></div>
+                        <div class="line"><span>页面职责</span><strong>日志看调用，任务中心看结果</strong></div>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <div class="group-title">用量计费</div>
+                    <div class="group-grid">
+                        <div class="line"><span>本次费用</span><strong>$0.842000</strong></div>
+                        <div class="line"><span>计费模式</span><strong>按视频生成计费</strong></div>
+                        <div class="line"><span>基础生成费用</span><strong>$0.720000</strong></div>
+                        <div class="line"><span>高清分辨率附加费</span><strong>$0.100000</strong></div>
+                        <div class="line"><span>结果处理费</span><strong>$0.022000</strong></div>
+                        <div class="line"><span>Token 字段</span><strong>本模型不适用</strong></div>
+                    </div>
+                </div>
+
+                <div class="group">
+                    <div class="group-title">厂商返回 / 回调摘要</div>
+                    <div class="json-box">{
+  "vendor_status": "completed",
+  "callback_status": "success",
+  "result_url_ready": true,
+  "error_code": null,
+  "message": "video generated successfully"
+}</div>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <div class="footer-note">建议日志管理继续承接调用明细，所有异步结果统一在任务中心处理，避免两套任务列表重复建设。</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资源池动态路由策略 - 产品设计文档 V2.0</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --success: #34a853;
+            --warning: #f9ab00;
+            --danger: #ea4335;
+            --gray-50: #f8f9fa;
+            --gray-100: #f1f3f4;
+            --gray-200: #e8eaed;
+            --gray-300: #dadce0;
+            --gray-600: #5f6368;
+            --gray-800: #3c4043;
+            --gray-900: #202124;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            line-height: 1.8;
+            color: var(--gray-900);
+            background: #fff;
+            padding: 40px 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--gray-900);
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-top: 48px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--gray-900);
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 32px;
+            margin-bottom: 12px;
+            color: var(--gray-800);
+        }
+
+        h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-top: 24px;
+            margin-bottom: 8px;
+            color: var(--gray-600);
+        }
+
+        p {
+            margin-bottom: 12px;
+            color: var(--gray-800);
+        }
+
+        .doc-meta {
+            color: var(--gray-600);
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .doc-meta span {
+            margin-right: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0 24px;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 10px 14px;
+            text-align: left;
+            border: 1px solid var(--gray-300);
+        }
+
+        th {
+            background: var(--gray-100);
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        tr:hover td {
+            background: var(--gray-50);
+        }
+
+        .highlight-row {
+            background: #e8f0fe !important;
+        }
+
+        code {
+            background: var(--gray-100);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+        }
+
+        pre {
+            background: var(--gray-900);
+            color: #e8eaed;
+            padding: 20px 24px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.6;
+            margin: 16px 0 24px;
+        }
+
+        .callout {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+        }
+
+        .callout-info {
+            background: #e8f0fe;
+            border-left: 4px solid var(--primary);
+        }
+
+        .callout-warning {
+            background: #fef7e0;
+            border-left: 4px solid var(--warning);
+        }
+
+        .callout-danger {
+            background: #fce8e6;
+            border-left: 4px solid var(--danger);
+        }
+
+        .callout-success {
+            background: #e6f4ea;
+            border-left: 4px solid var(--success);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-primary { background: #e8f0fe; color: var(--primary); }
+        .badge-success { background: #e6f4ea; color: var(--success); }
+        .badge-warning { background: #fef7e0; color: #e37400; }
+        .badge-danger { background: #fce8e6; color: var(--danger); }
+
+        ul, ol {
+            margin: 8px 0 16px 24px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        .flow-diagram {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            padding: 24px;
+            margin: 16px 0 24px;
+            font-family: 'SF Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .config-panel {
+            background: #fff;
+            border: 1px solid var(--gray-300);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 24px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .config-panel h4 {
+            margin-top: 0;
+            font-size: 16px;
+            color: var(--gray-900);
+        }
+
+        .config-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .config-section:first-of-type {
+            margin-top: 16px;
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .config-section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 16px;
+        }
+
+        .config-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .config-label {
+            width: 140px;
+            font-size: 14px;
+            color: var(--gray-600);
+            flex-shrink: 0;
+            text-align: right;
+            padding-right: 12px;
+        }
+
+        .config-input {
+            padding: 6px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+            width: 80px;
+            text-align: center;
+            background: #fff;
+        }
+
+        .config-select {
+            padding: 6px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+            min-width: 120px;
+        }
+
+        .config-unit {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-left: 4px;
+        }
+
+        .config-desc {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-left: 16px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .threshold-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray-100);
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .threshold-row:last-child {
+            border-bottom: none;
+        }
+
+        .threshold-name {
+            width: 130px;
+            font-size: 14px;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .threshold-condition {
+            font-size: 14px;
+            color: var(--gray-800);
+            flex: 1;
+        }
+
+        .threshold-action {
+            font-size: 13px;
+            color: var(--gray-600);
+            background: var(--gray-50);
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin-left: auto;
+        }
+
+        .zone-bar {
+            display: flex;
+            height: 40px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 16px 0;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .zone-bar div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+        .zone-danger { background: var(--danger); }
+        .zone-warning { background: var(--warning); color: var(--gray-900) !important; }
+        .zone-success { background: var(--success); }
+
+        .scenario-card {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin: 12px 0;
+        }
+
+        .scenario-card h5 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .scenario-metrics {
+            display: flex;
+            gap: 24px;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+
+        .metric {
+            font-size: 13px;
+        }
+
+        .metric-label {
+            color: var(--gray-600);
+        }
+
+        .metric-value {
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .retry-flow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 12px 0;
+            font-size: 14px;
+        }
+
+        .retry-flow .arrow {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        .retry-flow .channel-box {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .channel-primary { background: #e6f4ea; color: #137333; border: 1px solid #34a853; }
+        .channel-retry { background: #e8f0fe; color: #1a56db; border: 1px solid #1a73e8; }
+        .channel-fallback { background: #fef7e0; color: #e37400; border: 1px solid #f9ab00; }
+
+        .toc {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 24px 32px;
+            margin: 24px 0 40px;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        .toc ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .toc li {
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .toc a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .model-channels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 16px 0 24px;
+        }
+
+        .model-card {
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            padding: 16px 20px;
+        }
+
+        .model-card h5 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .model-card ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .model-card li {
+            font-size: 13px;
+            padding: 4px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .channel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot-low { background: var(--success); }
+        .dot-mid { background: var(--warning); }
+        .dot-high { background: var(--danger); }
+
+        @media print {
+            body { padding: 20px; }
+            .config-panel { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+<h1>资源池动态路由策略 产品设计文档</h1>
+<div class="doc-meta">
+    <span>版本：V2.0</span>
+    <span>日期：2026-05-12</span>
+    <span>状态：Draft</span>
+</div>
+
+<div class="toc">
+    <h3>目录</h3>
+    <ol>
+        <li><a href="#section1">背景与目标</a></li>
+        <li><a href="#section2">各模型系列货源渠道</a></li>
+        <li><a href="#section3">核心概念定义</a></li>
+        <li><a href="#section4">路由策略类型</a></li>
+        <li><a href="#section5">动态路由配置设计</a></li>
+        <li><a href="#section6">健康分计算模型</a></li>
+        <li><a href="#section7">降级与重试流程</a></li>
+        <li><a href="#section8">场景举例</a></li>
+        <li><a href="#section9">运营后台配置界面</a></li>
+        <li><a href="#section10">监控与告警</a></li>
+        <li><a href="#section11">交互设计规范</a></li>
+    </ol>
+</div>
+
+<!-- ==================== Section 1 ==================== -->
+<h2 id="section1">1. 背景与目标</h2>
+
+<h3>1.1 业务背景</h3>
+<p>平台作为大模型聚合服务商，对接了 OpenAI、Claude、Gemini 等主流模型系列。为提升单个模型的调用并发能力，平台将多个货源（同一模型的不同供应渠道）聚合到同一资源池中对外提供服务。</p>
+
+<p>当前业务现状：</p>
+<ul>
+    <li>部分模型系列仅有 <strong>2 个渠道</strong>（低价渠道 + 正规渠道），如 OpenAI 和 Claude 系列</li>
+    <li>部分模型系列有 <strong>3 个渠道</strong>（多级成本梯度），如 Google 系列</li>
+    <li><strong>运营核心诉求</strong>：低价货源出现报错时，必须重试到正规货源渠道，确保用户请求成功</li>
+</ul>
+
+<h3>1.2 设计目标</h3>
+<ol>
+    <li><strong>质量优先</strong>：低价渠道报错时必须重试到正规渠道，保障请求成功率</li>
+    <li><strong>成本最优</strong>：正常情况下尽量使用低成本渠道</li>
+    <li><strong>动态自适应</strong>：根据实时健康分自动调整流量分配比例</li>
+    <li><strong>灵活适配</strong>：同时支持 2 渠道和 3 渠道的资源池配置</li>
+    <li><strong>可运营</strong>：运营人员可配置渠道优先级、重试渠道、降级阈值</li>
+</ol>
+
+<!-- ==================== Section 2 ==================== -->
+<h2 id="section2">2. 各模型系列货源渠道</h2>
+
+<div class="model-channels">
+    <div class="model-card">
+        <h5>OpenAI 系列</h5>
+        <ul>
+            <li><span class="channel-dot dot-low"></span> 第三方低价渠道（主渠道）</li>
+            <li><span class="channel-dot dot-high"></span> Azure OpenAI（重试渠道）</li>
+        </ul>
+        <p style="font-size:12px; color:var(--gray-600); margin-top:8px;">2 渠道模式</p>
+    </div>
+    <div class="model-card">
+        <h5>Claude 系列</h5>
+        <ul>
+            <li><span class="channel-dot dot-low"></span> 第三方低价渠道（主渠道）</li>
+            <li><span class="channel-dot dot-high"></span> AWS Claude（重试渠道）</li>
+        </ul>
+        <p style="font-size:12px; color:var(--gray-600); margin-top:8px;">2 渠道模式</p>
+    </div>
+    <div class="model-card">
+        <h5>Google 系列</h5>
+        <ul>
+            <li><span class="channel-dot dot-low"></span> AIStudio（主渠道）</li>
+            <li><span class="channel-dot dot-mid"></span> VertexAI（备渠道）</li>
+            <li><span class="channel-dot dot-high"></span> PT（兜底渠道/重试渠道）</li>
+        </ul>
+        <p style="font-size:12px; color:var(--gray-600); margin-top:8px;">3 渠道模式</p>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>模型系列</th>
+            <th>渠道</th>
+            <th>渠道类型</th>
+            <th>成本</th>
+            <th>资源量</th>
+            <th>质量稳定性</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td rowspan="2"><strong>OpenAI</strong></td>
+            <td>第三方低价渠道</td>
+            <td><span class="badge badge-success">主渠道</span></td>
+            <td>低</td>
+            <td>中</td>
+            <td>中低</td>
+        </tr>
+        <tr>
+            <td>Azure OpenAI</td>
+            <td><span class="badge badge-primary">重试渠道</span></td>
+            <td>高</td>
+            <td>高</td>
+            <td>高</td>
+        </tr>
+        <tr>
+            <td rowspan="2"><strong>Claude</strong></td>
+            <td>第三方低价渠道</td>
+            <td><span class="badge badge-success">主渠道</span></td>
+            <td>低</td>
+            <td>中</td>
+            <td>中低</td>
+        </tr>
+        <tr>
+            <td>AWS Claude</td>
+            <td><span class="badge badge-primary">重试渠道</span></td>
+            <td>高</td>
+            <td>高</td>
+            <td>高</td>
+        </tr>
+        <tr>
+            <td rowspan="3"><strong>Google</strong></td>
+            <td>AIStudio</td>
+            <td><span class="badge badge-success">主渠道</span></td>
+            <td>低</td>
+            <td>低</td>
+            <td>高</td>
+        </tr>
+        <tr>
+            <td>VertexAI</td>
+            <td><span class="badge badge-warning">备渠道</span></td>
+            <td>中</td>
+            <td>中</td>
+            <td>中</td>
+        </tr>
+        <tr>
+            <td>PT</td>
+            <td><span class="badge badge-primary">兜底/重试渠道</span></td>
+            <td>高</td>
+            <td>高</td>
+            <td>低</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-info">
+    <strong>核心规则</strong>：无论哪种模型系列，低价渠道/主渠道出现报错时，<strong>必须重试到指定的重试渠道</strong>（正规货源），确保请求成功率。重试渠道是资源池级别的必配项。
+</div>
+
+<!-- ==================== Section 3 ==================== -->
+<h2 id="section3">3. 核心概念定义</h2>
+
+<table>
+    <thead>
+        <tr><th>术语</th><th>定义</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>资源池</strong></td><td>同一模型的多个货源聚合体，对外表现为单一服务端点</td></tr>
+        <tr><td><strong>主渠道</strong></td><td>正常情况下优先使用的渠道，通常是低成本渠道</td></tr>
+        <tr><td><strong>备渠道</strong></td><td>主渠道降级时承接流量的中间渠道（仅 3 渠道模式有）</td></tr>
+        <tr><td><strong>重试渠道</strong></td><td>主渠道/备渠道请求失败时<strong>必须重试到的正规渠道</strong>，确保成功率</td></tr>
+        <tr><td><strong>兜底渠道</strong></td><td>最终兜底，等同于重试渠道（3 渠道模式下兜底渠道即重试渠道）</td></tr>
+        <tr class="highlight-row"><td><strong>重试策略</strong></td><td>低价渠道报错 → 强制重试到重试渠道（非可选，为必须执行的规则）</td></tr>
+        <tr><td><strong>健康分</strong></td><td>基于延迟和报错率计算的渠道综合质量评分，范围 0-100</td></tr>
+        <tr><td><strong>降级区间</strong></td><td>健康分处于某个范围内，触发流量向下一级渠道分流</td></tr>
+        <tr><td><strong>探针流量</strong></td><td>熔断后发送的少量真实请求（1%），用于检测渠道恢复</td></tr>
+    </tbody>
+</table>
+
+<!-- ==================== Section 4 ==================== -->
+<h2 id="section4">4. 路由策略类型</h2>
+
+<p>资源池支持四种路由策略，运营人员可在后台按需配置：</p>
+
+<table>
+    <thead>
+        <tr><th>策略类型</th><th>适用场景</th><th>说明</th><th>重试行为</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>成本优先</strong></td>
+            <td>批量/离线任务</td>
+            <td>始终优先调用成本最低的渠道</td>
+            <td>报错时重试到重试渠道</td>
+        </tr>
+        <tr>
+            <td><strong>加权轮训</strong></td>
+            <td>固定流量比例分配</td>
+            <td>按配置的固定权重比例分配</td>
+            <td>报错时重试到重试渠道</td>
+        </tr>
+        <tr>
+            <td><strong>延迟优先</strong></td>
+            <td>实时对话</td>
+            <td>始终优先调用延迟最低的渠道</td>
+            <td>报错时重试到重试渠道</td>
+        </tr>
+        <tr class="highlight-row">
+            <td><strong>动态（推荐）</strong></td>
+            <td>通用场景</td>
+            <td>基于健康分动态调整流量分配</td>
+            <td>报错时重试到重试渠道 + 健康分联动降级</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-warning">
+    <strong>关键设计</strong>：无论选择哪种路由策略，<strong>重试到正规渠道</strong>都是所有策略共有的基础行为。区别在于"动态"策略会根据健康分主动调整流量分配，减少对重试的依赖。
+</div>
+
+<!-- ==================== Section 5 ==================== -->
+<h2 id="section5">5. 动态路由配置设计</h2>
+
+<h3>5.1 渠道角色配置</h3>
+
+<p>每个资源池需配置以下渠道角色：</p>
+
+<table>
+    <thead>
+        <tr><th>配置项</th><th>是否必填</th><th>说明</th><th>2渠道模式</th><th>3渠道模式</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>主渠道</strong></td>
+            <td><span class="badge badge-danger">必填</span></td>
+            <td>正常流量优先走的渠道（低成本）</td>
+            <td>第三方低价渠道</td>
+            <td>AIStudio</td>
+        </tr>
+        <tr>
+            <td><strong>备渠道</strong></td>
+            <td><span class="badge badge-warning">选填</span></td>
+            <td>主渠道降级时的中间承接渠道</td>
+            <td>—（不配置）</td>
+            <td>VertexAI</td>
+        </tr>
+        <tr class="highlight-row">
+            <td><strong>重试渠道</strong></td>
+            <td><span class="badge badge-danger">必填</span></td>
+            <td>报错时<strong>必须重试到</strong>的正规渠道</td>
+            <td>Azure OpenAI / AWS Claude</td>
+            <td>PT</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-info">
+    <strong>设计说明</strong>：
+    <ul style="margin-top:8px;">
+        <li><strong>2 渠道模式</strong>（OpenAI/Claude）：主渠道 + 重试渠道。主渠道报错直接重试到重试渠道。</li>
+        <li><strong>3 渠道模式</strong>（Google）：主渠道 + 备渠道 + 重试渠道。主渠道降级先分流到备渠道，备渠道也不行再到重试渠道。任何渠道报错都重试到重试渠道。</li>
+    </ul>
+</div>
+
+<h3>5.2 重试渠道的职责</h3>
+
+<p>重试渠道承担两个职责：</p>
+
+<table>
+    <thead>
+        <tr><th>职责</th><th>触发条件</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>请求级重试</strong></td>
+            <td>主渠道/备渠道返回错误码 (429/500/502/503/504)</td>
+            <td>单次请求失败时立即重试到重试渠道，确保这次请求成功</td>
+        </tr>
+        <tr>
+            <td><strong>流量级兜底</strong></td>
+            <td>主渠道/备渠道健康分持续低于阈值（进入熔断区间）</td>
+            <td>批量流量切换到重试渠道，不再一个个重试而是直接分流</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>5.3 综合健康分权重配置</h3>
+
+<p>健康分由两个维度加权计算，权重之和 = 100%：</p>
+
+<table>
+    <thead>
+        <tr><th>维度</th><th>默认权重</th><th>配套参数</th><th>默认值</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>延迟分</td>
+            <td>40%</td>
+            <td>可接受的最大首字延迟</td>
+            <td>2000 ms</td>
+            <td>TTFT P95 超过此值时延迟分为 0</td>
+        </tr>
+        <tr>
+            <td>报错分</td>
+            <td>60%</td>
+            <td>报错检查间隔</td>
+            <td>60 秒</td>
+            <td>统计错误率的滑动窗口大小</td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== Section 6 ==================== -->
+<h2 id="section6">6. 健康分计算模型</h2>
+
+<h3>6.1 延迟分</h3>
+<pre>延迟分 = max(0, 100 - (实际TTFT_P95 / 可接受最大首字延迟) × 100)</pre>
+
+<h3>6.2 报错分</h3>
+<pre>报错分 = max(0, 100 - 错误率 × 1000)
+
+统计口径：报错检查间隔窗口内的错误请求占比
+纳入统计：429、500、502、503、504
+不纳入：400、401、403（客户端错误）</pre>
+
+<h3>6.3 综合健康分</h3>
+<pre>健康分 = 延迟分 × 延迟权重 + 报错分 × 报错权重
+
+示例（延迟40%，报错60%）：
+延迟分80 + 报错分95 → 健康分 = 80×0.4 + 95×0.6 = 89
+延迟分60 + 报错分70 → 健康分 = 60×0.4 + 70×0.6 = 66
+延迟分30 + 报错分40 → 健康分 = 30×0.4 + 40×0.6 = 36</pre>
+
+<h3>6.4 评分更新机制</h3>
+<ul>
+    <li><strong>采样窗口</strong>：与报错检查间隔一致（默认 60 秒）</li>
+    <li><strong>更新频率</strong>：每次请求完成后实时更新</li>
+    <li><strong>平滑处理</strong>：新健康分 = 0.7 × 计算值 + 0.3 × 上次值（防抖动）</li>
+    <li><strong>最小样本量</strong>：窗口内至少 5 次请求才更新，否则保持上次分数</li>
+    <li><strong>冷启动</strong>：新渠道初始健康分 80，观察期内逐步修正</li>
+</ul>
+
+<!-- ==================== Section 7 ==================== -->
+<h2 id="section7">7. 降级与重试流程</h2>
+
+<h3>7.1 降级区间定义</h3>
+
+<h4>2 渠道模式（OpenAI / Claude）</h4>
+
+<div class="zone-bar">
+    <div class="zone-danger" style="width:40%">熔断区间 (≤60)</div>
+    <div class="zone-warning" style="width:30%">降级区间 (60~90)</div>
+    <div class="zone-success" style="width:30%">健康区间 (≥90)</div>
+</div>
+
+<table>
+    <thead>
+        <tr><th>区间</th><th>判断条件</th><th>流量分配</th><th>重试行为</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><span class="badge badge-success">主渠道健康区间</span></td>
+            <td>主渠道健康分 ≥ 90</td>
+            <td>100% 流量走主渠道</td>
+            <td>单次报错 → 重试到重试渠道</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-warning">主渠道降级区间</span></td>
+            <td>主渠道健康分在 60 ~ 90 之间</td>
+            <td>流量在主渠道与重试渠道按健康分动态分配</td>
+            <td>主渠道报错 → 重试到重试渠道</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-danger">熔断区间</span></td>
+            <td>主渠道健康分 ≤ 60</td>
+            <td>主渠道 1% 探针，其余 99% 走重试渠道</td>
+            <td>探针报错不影响用户（已走重试渠道）</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-danger">全链路告警</span></td>
+            <td>重试渠道健康分 ≤ 60</td>
+            <td>仍走重试渠道（最后防线）</td>
+            <td>短信告警运营介入</td>
+        </tr>
+    </tbody>
+</table>
+
+<h4>3 渠道模式（Google）</h4>
+
+<div class="zone-bar">
+    <div class="zone-danger" style="width:30%">熔断 (≤60)</div>
+    <div class="zone-warning" style="width:20%">备降级 (60~90)</div>
+    <div class="zone-success" style="width:10%">备健康 (≥90)</div>
+    <div class="zone-warning" style="width:20%">主降级 (60~90)</div>
+    <div class="zone-success" style="width:20%">主健康 (≥90)</div>
+</div>
+
+<table>
+    <thead>
+        <tr><th>区间</th><th>判断条件</th><th>流量分配</th><th>重试行为</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><span class="badge badge-success">主渠道健康</span></td>
+            <td>主渠道 ≥ 90</td>
+            <td>100% 流量走主渠道</td>
+            <td>报错 → 重试到重试渠道</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-warning">主渠道降级</span></td>
+            <td>主渠道 60~90</td>
+            <td>主渠道与备渠道按分数分配</td>
+            <td>主渠道报错 → 重试到重试渠道</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-success">备渠道健康</span></td>
+            <td>备渠道 ≥ 90</td>
+            <td>降级流量 100% 走备渠道</td>
+            <td>备渠道报错 → 重试到重试渠道</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-warning">备渠道降级</span></td>
+            <td>备渠道 60~90</td>
+            <td>备渠道流量在备渠道与重试渠道间分配</td>
+            <td>备渠道报错 → 重试到重试渠道</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-danger">熔断区间</span></td>
+            <td>主渠道 &lt; 60 且备渠道 ≤ 60</td>
+            <td>主渠道 1% 探针，其余走重试渠道</td>
+            <td>—</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-danger">全链路告警</span></td>
+            <td>重试渠道 ≤ 60</td>
+            <td>仍走重试渠道</td>
+            <td>短信告警运营</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>7.2 重试规则</h3>
+
+<div class="callout callout-danger">
+    <strong>强制规则</strong>：主渠道或备渠道返回以下错误码时，<strong>必须立即重试到重试渠道</strong>，不可返回错误给用户。
+</div>
+
+<table>
+    <thead>
+        <tr><th>错误码</th><th>重试行为</th><th>影响健康分</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>429</td>
+            <td><strong>必须重试到重试渠道</strong></td>
+            <td>是</td>
+            <td>限流，当前渠道并发不足</td>
+        </tr>
+        <tr>
+            <td>500</td>
+            <td><strong>必须重试到重试渠道</strong></td>
+            <td>是（重度）</td>
+            <td>服务端错误</td>
+        </tr>
+        <tr>
+            <td>502</td>
+            <td><strong>必须重试到重试渠道</strong></td>
+            <td>是（重度）</td>
+            <td>网关错误</td>
+        </tr>
+        <tr>
+            <td>503</td>
+            <td><strong>必须重试到重试渠道</strong></td>
+            <td>是（重度）</td>
+            <td>服务不可用</td>
+        </tr>
+        <tr>
+            <td>504</td>
+            <td><strong>必须重试到重试渠道</strong></td>
+            <td>是（中度）</td>
+            <td>网关超时</td>
+        </tr>
+        <tr>
+            <td>400</td>
+            <td>不重试，返回客户端</td>
+            <td>否</td>
+            <td>客户端参数错误</td>
+        </tr>
+        <tr>
+            <td>401/403</td>
+            <td>不重试，返回客户端</td>
+            <td>否</td>
+            <td>认证/权限问题</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>7.3 重试流程图</h3>
+
+<h4>2 渠道模式</h4>
+<div class="flow-diagram">
+请求到达
+    │
+    ▼
+┌──────────────┐
+│  主渠道调用   │  ← 第三方低价渠道
+└──────┬───────┘
+       │
+       ├── 成功 → 返回结果
+       │
+       ├── 报错(429/5xx) ──────────────────┐
+       │                                    ▼
+       │                          ┌──────────────────┐
+       │                          │   重试渠道调用     │ ← Azure OpenAI / AWS Claude
+       │                          └────────┬─────────┘
+       │                                   │
+       │                                   ├── 成功 → 返回结果
+       │                                   │
+       │                                   └── 报错 → 返回错误给用户
+       │
+       └── 400/401/403 → 直接返回错误给用户
+</div>
+
+<h4>3 渠道模式</h4>
+<div class="flow-diagram">
+请求到达
+    │
+    ▼
+┌──────────────┐
+│  根据健康分   │
+│  选择渠道     │
+└──────┬───────┘
+       │
+       ├── 主渠道健康(≥90) → 调用主渠道(AIStudio)
+       │       ├── 成功 → 返回
+       │       └── 报错 → 重试到重试渠道(PT)
+       │
+       ├── 主渠道降级(60~90) → 按比例分配到主渠道/备渠道
+       │       ├── 命中主渠道 → 调用主渠道
+       │       │       ├── 成功 → 返回
+       │       │       └── 报错 → 重试到重试渠道(PT)
+       │       └── 命中备渠道 → 调用备渠道(VertexAI)
+       │               ├── 成功 → 返回
+       │               └── 报错 → 重试到重试渠道(PT)
+       │
+       ├── 熔断(主&lt;60 且 备≤60) → 1%探针走主渠道, 99%走重试渠道(PT)
+       │
+       └── 全链路异常(重试渠道≤60) → 仍走重试渠道 + 告警运营
+</div>
+
+<h3>7.4 流量分配计算公式</h3>
+
+<h4>降级区间内的流量分配</h4>
+<pre>主渠道流量占比 = (主渠道健康分 - 降级下限) / (健康阈值 - 降级下限)
+重试渠道流量占比 = 1 - 主渠道流量占比    [2渠道模式]
+备渠道流量占比 = 1 - 主渠道流量占比       [3渠道模式]</pre>
+
+<p>示例（健康阈值=90，降级下限=60）：</p>
+<table>
+    <thead>
+        <tr><th>主渠道健康分</th><th>主渠道流量</th><th>重试/备渠道流量</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>90</td><td>100%</td><td>0%</td></tr>
+        <tr><td>85</td><td>83%</td><td>17%</td></tr>
+        <tr><td>75</td><td>50%</td><td>50%</td></tr>
+        <tr><td>65</td><td>17%</td><td>83%</td></tr>
+        <tr><td>60</td><td>0%</td><td>100%</td></tr>
+    </tbody>
+</table>
+
+<h3>7.5 探针恢复机制</h3>
+
+<p>当进入熔断区间后，系统保留 1% 探针流量到主渠道用于检测恢复：</p>
+
+<table>
+    <thead>
+        <tr><th>配置项</th><th>值</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>探针流量比例</td><td>1%</td><td>从总流量中抽取的真实请求</td></tr>
+        <tr><td>探针评估周期</td><td>60 秒</td><td>与报错检查间隔一致</td></tr>
+        <tr><td>回切条件</td><td>健康分连续 2 个周期 ≥ 90</td><td>确认稳定后回切</td></tr>
+        <tr><td>回切方式</td><td>渐进式 10%→30%→60%→100%</td><td>每步观察 30 秒</td></tr>
+    </tbody>
+</table>
+
+<ul>
+    <li>探针使用真实请求，失败时自动 failover 到重试渠道，不影响用户</li>
+    <li>探针结果纳入健康分计算</li>
+    <li>渐进回切过程中若评分再次低于阈值，立即回退到熔断状态</li>
+</ul>
+
+<!-- ==================== Section 8 ==================== -->
+<h2 id="section8">8. 场景举例</h2>
+
+<div class="scenario-card">
+    <h5>场景 1：OpenAI 正常运行 (2渠道)</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(第三方)健康分:</span><span class="metric-value">95</span></div>
+        <div class="metric"><span class="metric-label">当前区间:</span><span class="metric-value" style="color:var(--success)">健康区间</span></div>
+    </div>
+    <p><strong>流量分配</strong>：主渠道 100% | 重试渠道(Azure) 0%</p>
+    <p><strong>用户感知</strong>：低成本、低延迟。偶发单次报错秒级重试到 Azure，用户无感知。</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 2：Claude 主渠道降级 (2渠道)</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(第三方)健康分:</span><span class="metric-value" style="color:var(--warning)">72</span></div>
+        <div class="metric"><span class="metric-label">当前区间:</span><span class="metric-value" style="color:var(--warning)">降级区间</span></div>
+    </div>
+    <p><strong>流量计算</strong>：(72-60)/(90-60) = 40% 走主渠道</p>
+    <p><strong>流量分配</strong>：主渠道(第三方) 40% | 重试渠道(AWS Claude) 60%</p>
+    <p><strong>重试行为</strong>：走主渠道的那 40% 流量如果报错，依然重试到 AWS Claude</p>
+    <p><strong>用户感知</strong>：整体稳定，成本略有上升</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 3：Google 主渠道故障 + 备渠道正常 (3渠道)</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(AIStudio):</span><span class="metric-value" style="color:var(--warning)">68</span></div>
+        <div class="metric"><span class="metric-label">备渠道(VertexAI):</span><span class="metric-value" style="color:var(--success)">93</span></div>
+        <div class="metric"><span class="metric-label">当前区间:</span><span class="metric-value" style="color:var(--warning)">主降级 + 备健康</span></div>
+    </div>
+    <p><strong>流量分配</strong>：主渠道(AIStudio) 27% | 备渠道(VertexAI) 73% | 重试渠道(PT) 0%</p>
+    <p><strong>重试行为</strong>：主渠道或备渠道的单次报错 → 重试到 PT</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 4：OpenAI 主渠道熔断 (2渠道)</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(第三方):</span><span class="metric-value" style="color:var(--danger)">45</span></div>
+        <div class="metric"><span class="metric-label">当前区间:</span><span class="metric-value" style="color:var(--danger)">熔断区间</span></div>
+    </div>
+    <p><strong>流量分配</strong>：主渠道(第三方) 1% 探针 | 重试渠道(Azure) 99%</p>
+    <p><strong>用户感知</strong>：全部走正规渠道，质量稳定，成本升高</p>
+    <p><strong>恢复</strong>：探针持续检测，健康分回升到 90+ 后渐进回切</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 5：Google 全链路异常 (3渠道)</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(AIStudio):</span><span class="metric-value" style="color:var(--danger)">35</span></div>
+        <div class="metric"><span class="metric-label">备渠道(VertexAI):</span><span class="metric-value" style="color:var(--danger)">42</span></div>
+        <div class="metric"><span class="metric-label">重试渠道(PT):</span><span class="metric-value" style="color:var(--danger)">55</span></div>
+    </div>
+    <p><strong>流量分配</strong>：主渠道 1% 探针 | 重试渠道(PT) 99%</p>
+    <p><strong>告警</strong>：重试渠道健康分 55 ≤ 60 → <strong>P0 短信告警运营介入</strong></p>
+</div>
+
+<!-- ==================== Section 9 ==================== -->
+<h2 id="section9">9. 运营后台配置界面</h2>
+
+<h3>9.1 配置界面设计</h3>
+
+<div class="config-panel">
+    <h4>路由规则</h4>
+
+    <div class="config-row" style="margin-top:16px;">
+        <span class="config-label" style="color:var(--danger);">*路由策略：</span>
+        <div class="radio-group">
+            <label><input type="radio" name="strategy"> 成本优先</label>
+            <label><input type="radio" name="strategy"> 加权轮训</label>
+            <label><input type="radio" name="strategy"> 延迟优先</label>
+            <label><input type="radio" name="strategy" checked> 动态</label>
+        </div>
+    </div>
+
+    <!-- 动态路由配置 -->
+    <div class="config-section">
+        <div class="config-section-title">动态路由配置</div>
+
+        <div style="margin-bottom:20px;">
+            <div style="font-size:14px; font-weight:500; margin-bottom:12px;">渠道角色配置</div>
+            <div class="config-row">
+                <span class="config-label">主渠道：</span>
+                <select class="config-select"><option>第三方低价渠道</option></select>
+                <span class="config-desc">正常流量优先走此渠道</span>
+            </div>
+            <div class="config-row">
+                <span class="config-label">备渠道：</span>
+                <select class="config-select"><option>— 不配置 —</option><option>VertexAI</option></select>
+                <span class="config-desc">可选，3渠道模式时配置</span>
+            </div>
+            <div class="config-row">
+                <span class="config-label" style="color:var(--danger);">*重试渠道：</span>
+                <select class="config-select"><option>Azure OpenAI</option></select>
+                <span class="config-desc"><strong>必填</strong>，报错时必须重试到此渠道</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 健康分配置 -->
+    <div class="config-section">
+        <div class="config-section-title">综合健康分权重配置 <span style="font-weight:normal; font-size:12px; color:var(--gray-600);">各项权重之和必须等于 100%</span></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px 40px;">
+            <div class="config-row">
+                <span class="config-label">延迟分权重：</span>
+                <input class="config-input" value="40">
+                <span class="config-unit">%</span>
+            </div>
+            <div class="config-row">
+                <span class="config-label">可接受最大首字延迟：</span>
+                <input class="config-input" value="2000">
+                <span class="config-unit">ms</span>
+            </div>
+            <div class="config-row">
+                <span class="config-label">报错分权重：</span>
+                <input class="config-input" value="60">
+                <span class="config-unit">%</span>
+            </div>
+            <div class="config-row">
+                <span class="config-label">报错检查间隔：</span>
+                <input class="config-input" value="60">
+                <span class="config-unit">秒</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 降级阈值配置 -->
+    <div class="config-section">
+        <div class="config-section-title">路由降级阈值配置</div>
+
+        <div class="threshold-row">
+            <span class="threshold-name"><span class="badge badge-success">主渠道健康区间</span></span>
+            <span class="threshold-condition">
+                主渠道大于或等于 <input class="config-input" value="90" style="width:60px"> 分
+            </span>
+            <span class="threshold-action">执行：100% 流量分配至[主渠道]</span>
+        </div>
+
+        <div class="threshold-row">
+            <span class="threshold-name"><span class="badge badge-warning">主渠道降级区间</span></span>
+            <span class="threshold-condition">
+                主渠道 <input class="config-input" value="60" style="width:60px"> –
+                <input class="config-input" value="90" style="width:60px; background:#f1f3f4;" disabled> 分之间
+            </span>
+            <span class="threshold-action">执行：流量在[主渠道]与[备渠道/重试渠道]按分数动态分配</span>
+        </div>
+
+        <!-- 备渠道区间 - 仅3渠道模式显示 -->
+        <div style="border-left:3px solid var(--gray-300); padding-left:16px; margin-left:8px;">
+            <div style="font-size:12px; color:var(--gray-600); margin-bottom:8px;">▼ 以下仅在配置了备渠道时显示</div>
+
+            <div class="threshold-row">
+                <span class="threshold-name"><span class="badge badge-success">备渠道健康区间</span></span>
+                <span class="threshold-condition">
+                    备渠道大于或等于 <input class="config-input" value="90" style="width:60px"> 分
+                </span>
+                <span class="threshold-action">执行：降级流量100%分配至[备渠道]</span>
+            </div>
+
+            <div class="threshold-row">
+                <span class="threshold-name"><span class="badge badge-warning">备渠道降级区间</span></span>
+                <span class="threshold-condition">
+                    备渠道 <input class="config-input" value="60" style="width:60px"> –
+                    <input class="config-input" value="90" style="width:60px; background:#f1f3f4;" disabled> 分之间
+                </span>
+                <span class="threshold-action">执行：流量在[备渠道]与[重试渠道]按分数动态分配</span>
+            </div>
+        </div>
+
+        <div class="threshold-row">
+            <span class="threshold-name"><span class="badge badge-danger">熔断区间</span></span>
+            <span class="threshold-condition">
+                主渠道(及备渠道)小于或等于 <input class="config-input" value="60" style="width:60px"> 分
+            </span>
+            <span class="threshold-action">执行：[主渠道]降为1%探针，其余切换至[重试渠道]</span>
+        </div>
+
+        <div class="threshold-row">
+            <span class="threshold-name"><span class="badge badge-danger">全链路告警</span></span>
+            <span class="threshold-condition">
+                重试渠道小于或等于 <input class="config-input" value="60" style="width:60px"> 分
+            </span>
+            <span class="threshold-action">执行：短信提醒运营排查问题</span>
+        </div>
+    </div>
+
+    <!-- 重试配置 -->
+    <div class="config-section">
+        <div class="config-section-title">重试策略配置</div>
+        <div class="config-row">
+            <span class="config-label">最大重试次数：</span>
+            <input class="config-input" value="1">
+            <span class="config-unit">次</span>
+            <span class="config-desc">主渠道/备渠道报错后重试到重试渠道的次数</span>
+        </div>
+        <div class="config-row">
+            <span class="config-label">探针流量比例：</span>
+            <input class="config-input" value="1">
+            <span class="config-unit">%</span>
+            <span class="config-desc">熔断后保留到主渠道的探测流量</span>
+        </div>
+        <div class="config-row">
+            <span class="config-label">恢复确认周期：</span>
+            <input class="config-input" value="2">
+            <span class="config-unit">个周期</span>
+            <span class="config-desc">探针健康分连续达标多少个周期后回切</span>
+        </div>
+    </div>
+</div>
+
+<h3>9.2 配置参数汇总</h3>
+
+<table>
+    <thead>
+        <tr><th>参数</th><th>类型</th><th>默认值</th><th>必填</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><code>routing_strategy</code></td><td>enum</td><td>dynamic</td><td>是</td><td>路由策略类型</td></tr>
+        <tr><td><code>primary_channel</code></td><td>string</td><td>—</td><td>是</td><td>主渠道</td></tr>
+        <tr><td><code>backup_channel</code></td><td>string</td><td>null</td><td>否</td><td>备渠道（3渠道模式）</td></tr>
+        <tr class="highlight-row"><td><code>retry_channel</code></td><td>string</td><td>—</td><td><strong>是</strong></td><td>重试渠道（正规货源）</td></tr>
+        <tr><td><code>latency_weight</code></td><td>int</td><td>40</td><td>是</td><td>延迟分权重(%)</td></tr>
+        <tr><td><code>error_weight</code></td><td>int</td><td>60</td><td>是</td><td>报错分权重(%)</td></tr>
+        <tr><td><code>max_ttft_ms</code></td><td>int</td><td>2000</td><td>是</td><td>可接受最大首字延迟</td></tr>
+        <tr><td><code>error_check_interval_s</code></td><td>int</td><td>60</td><td>是</td><td>报错检查间隔(秒)</td></tr>
+        <tr><td><code>primary_healthy_threshold</code></td><td>int</td><td>90</td><td>是</td><td>主渠道健康阈值</td></tr>
+        <tr><td><code>primary_degrade_lower</code></td><td>int</td><td>60</td><td>是</td><td>主渠道降级下限</td></tr>
+        <tr><td><code>backup_healthy_threshold</code></td><td>int</td><td>90</td><td>否</td><td>备渠道健康阈值</td></tr>
+        <tr><td><code>backup_degrade_lower</code></td><td>int</td><td>60</td><td>否</td><td>备渠道降级下限</td></tr>
+        <tr><td><code>circuit_break_threshold</code></td><td>int</td><td>60</td><td>是</td><td>熔断分数线</td></tr>
+        <tr><td><code>retry_alert_threshold</code></td><td>int</td><td>60</td><td>是</td><td>重试渠道告警线</td></tr>
+        <tr><td><code>max_retries</code></td><td>int</td><td>1</td><td>是</td><td>重试次数</td></tr>
+        <tr><td><code>probe_traffic_ratio</code></td><td>float</td><td>0.01</td><td>是</td><td>探针流量比例</td></tr>
+        <tr><td><code>recovery_confirm_periods</code></td><td>int</td><td>2</td><td>是</td><td>恢复确认周期数</td></tr>
+    </tbody>
+</table>
+
+<!-- ==================== Section 10 ==================== -->
+<h2 id="section10">10. 监控与告警</h2>
+
+<h3>10.1 核心监控指标</h3>
+
+<table>
+    <thead>
+        <tr><th>指标</th><th>采集频率</th><th>聚合维度</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>各渠道健康分</td><td>实时</td><td>资源池/渠道</td></tr>
+        <tr><td>首字延迟 (TTFT) P50/P95</td><td>实时</td><td>资源池/渠道</td></tr>
+        <tr><td>错误率（按错误码细分）</td><td>实时</td><td>资源池/渠道</td></tr>
+        <tr><td>当前流量分配比例</td><td>每 30s</td><td>资源池</td></tr>
+        <tr><td>重试率（请求级）</td><td>实时</td><td>资源池/主渠道→重试渠道</td></tr>
+        <tr><td>重试成功率</td><td>实时</td><td>重试渠道</td></tr>
+        <tr><td>降级/熔断状态变化</td><td>事件触发</td><td>渠道</td></tr>
+        <tr><td>探针成功率</td><td>每 60s</td><td>熔断渠道</td></tr>
+    </tbody>
+</table>
+
+<h3>10.2 告警规则</h3>
+
+<table>
+    <thead>
+        <tr><th>告警等级</th><th>触发条件</th><th>通知方式</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><span class="badge badge-danger">P0 紧急</span></td>
+            <td>重试渠道健康分 ≤ 60（最后防线出问题）</td>
+            <td>电话 + 短信</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-danger">P1 严重</span></td>
+            <td>进入熔断区间（主渠道/备渠道均不可用）</td>
+            <td>短信 + IM</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-warning">P2 警告</span></td>
+            <td>主渠道进入降级区间 / 重试率 > 20%</td>
+            <td>IM 通知</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-primary">P3 通知</span></td>
+            <td>主渠道恢复到健康区间 / 探针恢复成功</td>
+            <td>IM 通知</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>10.3 路由决策审计日志</h3>
+
+<pre>{
+  "request_id": "req_xxx",
+  "timestamp": "2026-05-12T10:00:00Z",
+  "resource_pool_id": "pool_gpt-4o",
+  "model": "gpt-4o",
+  "routing_strategy": "dynamic",
+  "channel_mode": "2-channel",
+  "channel_scores": {
+    "primary": { "channel": "third_party", "health_score": 72, "ttft_score": 60, "error_score": 80 },
+    "retry": { "channel": "azure_openai", "health_score": 95, "ttft_score": 92, "error_score": 97 }
+  },
+  "current_zone": "primary_degradation",
+  "traffic_distribution": { "primary": 0.40, "retry": 0.60 },
+  "selected_channel": "third_party",
+  "result": {
+    "status": "retried",
+    "primary_error": 429,
+    "retry_channel": "azure_openai",
+    "retry_result": "success",
+    "final_ttft_ms": 1800,
+    "total_retries": 1
+  }
+}</pre>
+
+<!-- ==================== Section 11 ==================== -->
+<h2 id="section11">11. 交互设计规范</h2>
+
+<h3>11.1 条件显示逻辑</h3>
+
+<table>
+    <thead>
+        <tr><th>条件</th><th>显示的配置区域</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>路由策略 = "动态"</td><td>显示全部动态路由配置</td></tr>
+        <tr><td>备渠道 = "不配置"</td><td>隐藏备渠道健康区间、备渠道降级区间</td></tr>
+        <tr><td>备渠道 ≠ "不配置"</td><td>显示备渠道相关阈值配置</td></tr>
+    </tbody>
+</table>
+
+<h3>11.2 校验规则</h3>
+
+<table>
+    <thead>
+        <tr><th>校验项</th><th>规则</th><th>错误提示</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>权重之和</td><td>延迟权重 + 报错权重 = 100</td><td>"权重之和必须等于100%"</td></tr>
+        <tr><td>渠道互斥</td><td>主渠道 ≠ 备渠道 ≠ 重试渠道</td><td>"渠道不能重复选择"</td></tr>
+        <tr><td>阈值合理性</td><td>降级下限 < 健康阈值</td><td>"降级下限必须小于健康阈值"</td></tr>
+        <tr><td>重试渠道必填</td><td>重试渠道不能为空</td><td>"必须指定重试渠道"</td></tr>
+        <tr><td>阈值范围</td><td>所有阈值 0~100</td><td>"阈值范围为0-100"</td></tr>
+    </tbody>
+</table>
+
+<h3>11.3 阈值联动</h3>
+<ul>
+    <li>降级区间上限<strong>自动等于</strong>健康阈值（只需配置健康阈值和降级下限）</li>
+    <li>降级区间上限显示为灰色不可编辑状态，联动健康阈值变化</li>
+    <li>修改延迟权重时报错权重自动联动（保证和=100%）</li>
+</ul>
+
+<h3>11.4 实时状态展示</h3>
+
+<div class="config-panel" style="background:var(--gray-50);">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <span style="width:10px; height:10px; border-radius:50%; background:var(--warning);"></span>
+        <strong style="font-size:15px;">当前状态: 主渠道降级区间</strong>
+    </div>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(第三方):</span><span class="metric-value" style="color:var(--warning)">78</span></div>
+        <div class="metric"><span class="metric-label">重试渠道(Azure OpenAI):</span><span class="metric-value" style="color:var(--success)">95</span></div>
+    </div>
+    <div style="margin-top:8px;">
+        <div class="metric"><span class="metric-label">当前流量:</span><span class="metric-value">主 60% | 重试 40%</span></div>
+        <div class="metric"><span class="metric-label">最近1分钟重试率:</span><span class="metric-value">12%</span></div>
+    </div>
+</div>
+
+<h3>11.5 变更影响预估</h3>
+<p>保存配置前弹出确认对话框，基于当前健康分展示变更影响：</p>
+<ul>
+    <li>标注哪些参数发生了变化</li>
+    <li>计算变更后的流量分配变化</li>
+    <li>红色高亮流量变动 > 30% 的变更</li>
+</ul>
+
+<h3>11.6 预设模板</h3>
+
+<table>
+    <thead>
+        <tr><th>模板</th><th>健康阈值</th><th>降级下限</th><th>适用场景</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>保守</td><td>95</td><td>70</td><td>对质量要求高，稍有波动就降级</td></tr>
+        <tr><td>均衡（默认）</td><td>90</td><td>60</td><td>平衡质量与成本</td></tr>
+        <tr><td>激进</td><td>80</td><td>50</td><td>尽量用低成本渠道，容忍更多波动</td></tr>
+    </tbody>
+</table>
+
+</body>
+</html>

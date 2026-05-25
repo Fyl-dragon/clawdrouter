@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户级参数过滤模板 - 页面原型</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-soft: #e8f0fe;
+            --success: #188038;
+            --success-soft: #e6f4ea;
+            --warning: #b06000;
+            --warning-soft: #fef7e0;
+            --danger: #d93025;
+            --danger-soft: #fce8e6;
+            --teal: #00796b;
+            --teal-soft: #e0f2f1;
+            --gray-50: #f8f9fa;
+            --gray-100: #f1f3f4;
+            --gray-200: #e8eaed;
+            --gray-300: #dadce0;
+            --gray-500: #9aa0a6;
+            --gray-600: #5f6368;
+            --gray-700: #3c4043;
+            --gray-800: #202124;
+            --radius: 8px;
+            --shadow: 0 1px 3px rgba(60, 64, 67, 0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f5f6f8;
+            color: var(--gray-800);
+            line-height: 1.5;
+        }
+
+        .shell {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #fff;
+            border-right: 1px solid var(--gray-200);
+            padding: 20px 14px;
+        }
+
+        .brand {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 8px 18px;
+        }
+
+        .nav-title {
+            margin: 18px 8px 8px;
+            color: var(--gray-500);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .nav-item {
+            height: 34px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: var(--gray-700);
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .nav-item.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .main {
+            min-width: 0;
+        }
+
+        .header {
+            background: #fff;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .breadcrumb {
+            color: var(--gray-600);
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 650;
+        }
+
+        .header-actions,
+        .toolbar,
+        .tabs,
+        .form-row,
+        .inline-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button,
+        .button {
+            height: 34px;
+            border: 1px solid var(--gray-300);
+            background: #fff;
+            color: var(--gray-700);
+            border-radius: 6px;
+            padding: 0 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        button.primary {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        button.subtle {
+            background: var(--gray-50);
+        }
+
+        button.danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .content {
+            padding: 22px 28px 32px;
+            max-width: 1500px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .metric {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .metric-label {
+            color: var(--gray-600);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .metric-note {
+            color: var(--gray-600);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .tabs {
+            margin: 0 0 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .tab-button {
+            height: 40px;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: transparent;
+            padding: 0 4px;
+            margin-right: 18px;
+            color: var(--gray-600);
+        }
+
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 650;
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 650;
+        }
+
+        .panel-desc {
+            color: var(--gray-600);
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .panel-body {
+            padding: 16px;
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) 390px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .editor-layout {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr) 360px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .side-stack {
+            display: grid;
+            gap: 16px;
+        }
+
+        .rule-catalog {
+            display: grid;
+            gap: 8px;
+        }
+
+        .catalog-item {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 10px;
+            background: #fff;
+        }
+
+        .catalog-item.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .catalog-title {
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 4px;
+        }
+
+        .rule-builder {
+            display: grid;
+            gap: 12px;
+        }
+
+        .rule-card {
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .rule-card.warning {
+            border-color: #efc36b;
+        }
+
+        .rule-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 12px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .rule-index {
+            width: 24px;
+            height: 24px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+
+        .rule-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            padding: 12px;
+        }
+
+        .rule-grid .field.wide {
+            grid-column: span 2;
+        }
+
+        .rule-grid .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .validation-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .validation-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px;
+            align-items: start;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 10px;
+            background: var(--gray-50);
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-top: 5px;
+            background: var(--success);
+        }
+
+        .status-dot.warning { background: var(--warning); }
+        .status-dot.danger { background: var(--danger); }
+
+        .version-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .version-item {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 10px;
+            background: #fff;
+            font-size: 13px;
+        }
+
+        .version-item.active {
+            border-color: var(--success);
+            background: var(--success-soft);
+        }
+
+        .approval-strip {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .approval-step {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 10px;
+            background: #fff;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 1.2fr repeat(5, minmax(130px, 0.8fr)) auto;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            min-height: 34px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            background: #fff;
+            color: var(--gray-800);
+            font-size: 13px;
+            padding: 7px 10px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 220px;
+            resize: vertical;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-soft);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--gray-200);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: var(--gray-50);
+            color: var(--gray-600);
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        tr.selected td {
+            background: #f6fafe;
+        }
+
+        .name-cell {
+            font-weight: 650;
+            color: var(--gray-800);
+        }
+
+        .subtext {
+            color: var(--gray-600);
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            height: 22px;
+            padding: 0 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .badge.primary { background: var(--primary-soft); color: var(--primary); }
+        .badge.success { background: var(--success-soft); color: var(--success); }
+        .badge.warning { background: var(--warning-soft); color: var(--warning); }
+        .badge.danger { background: var(--danger-soft); color: var(--danger); }
+        .badge.teal { background: var(--teal-soft); color: var(--teal); }
+        .badge.gray { background: var(--gray-100); color: var(--gray-600); }
+
+        .detail-list {
+            display: grid;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .detail-row {
+            display: grid;
+            grid-template-columns: 112px 1fr;
+            gap: 10px;
+        }
+
+        .detail-label {
+            color: var(--gray-600);
+        }
+
+        .rule-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .rule-item {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 10px;
+            background: var(--gray-50);
+        }
+
+        .rule-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .rule-op {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .field label {
+            display: block;
+            color: var(--gray-600);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .coverage {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .coverage-item {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 10px;
+            background: #fff;
+        }
+
+        .coverage-title {
+            font-weight: 650;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .code-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .code-box {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .code-title {
+            height: 36px;
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        pre {
+            margin: 0;
+            padding: 12px;
+            overflow: auto;
+            min-height: 330px;
+            max-height: 430px;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            color: #263238;
+            background: #fbfdff;
+        }
+
+        .hit-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .hit {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 10px;
+            background: var(--gray-50);
+            font-size: 13px;
+        }
+
+        .diff-added { color: var(--success); }
+        .diff-removed { color: var(--danger); }
+        .diff-changed { color: var(--warning); }
+
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(100px, 1fr));
+            gap: 8px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--gray-200);
+            background: var(--gray-50);
+        }
+
+        .step {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            background: #fff;
+            padding: 9px;
+            min-height: 68px;
+        }
+
+        .step-num {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .step-title {
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .step-note {
+            color: var(--gray-600);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .empty-state {
+            border: 1px dashed var(--gray-300);
+            border-radius: 6px;
+            padding: 18px;
+            color: var(--gray-600);
+            background: var(--gray-50);
+            font-size: 13px;
+        }
+
+        .simulate-layout {
+            display: grid;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .case-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .case-card {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            background: #fff;
+            padding: 11px;
+            cursor: pointer;
+        }
+
+        .case-card.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .case-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .case-title {
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .case-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .binding-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .binding-card,
+        .result-card {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            background: #fff;
+            padding: 11px;
+        }
+
+        .binding-label,
+        .result-label {
+            color: var(--gray-600);
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .binding-value,
+        .result-value {
+            font-size: 13px;
+            font-weight: 650;
+            word-break: break-word;
+        }
+
+        .simulation-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .assertion-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .assertion-item {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 8px;
+            align-items: start;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 9px;
+            background: var(--gray-50);
+            font-size: 13px;
+        }
+
+        .online-layout {
+            display: grid;
+            grid-template-columns: 400px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .compact-pre {
+            min-height: 220px;
+            max-height: 320px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            max-width: 360px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+            background: #fff;
+            box-shadow: 0 8px 24px rgba(60, 64, 67, 0.18);
+            font-size: 13px;
+            display: none;
+            z-index: 10;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @media (max-width: 1180px) {
+            .shell { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .summary-grid,
+            .split,
+            .editor-layout,
+            .code-grid,
+            .hit-list,
+            .coverage,
+            .binding-summary,
+            .simulate-layout,
+            .online-layout,
+            .result-grid,
+            .timeline,
+            .approval-strip {
+                grid-template-columns: 1fr;
+            }
+            .filters,
+            .form-grid,
+            .rule-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .content {
+                padding: 16px;
+            }
+            .summary-grid,
+            .filters,
+            .form-grid,
+            .rule-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">ClawdRouter 后台</div>
+        <div class="nav-title">资源与路由</div>
+        <div class="nav-item">资源池管理</div>
+        <div class="nav-item">货源管理</div>
+        <div class="nav-item">客户分层路由</div>
+        <div class="nav-item active">参数过滤模板</div>
+        <div class="nav-title">运营分析</div>
+        <div class="nav-item">调用日志</div>
+        <div class="nav-item">客户用量统计</div>
+        <div class="nav-item">资源用量看板</div>
+        <div class="nav-title">系统</div>
+        <div class="nav-item">权限与审批</div>
+        <div class="nav-item">审计日志</div>
+    </aside>
+
+    <main class="main">
+        <header class="header">
+            <div>
+                <div class="breadcrumb">资源池管理 / 客户级策略 / 参数过滤模板</div>
+                <h1>客户级请求/响应参数过滤模板</h1>
+            </div>
+            <div class="header-actions">
+                <button class="subtle">导出配置</button>
+                <button class="subtle">批量绑定</button>
+                <button class="primary">新建模板</button>
+            </div>
+        </header>
+
+        <div class="content">
+            <div class="summary-grid">
+                <div class="metric">
+                    <div class="metric-label">Active 模板</div>
+                    <div class="metric-value">18</div>
+                    <div class="metric-note">请求 10 / 响应 8</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">已绑定客户分配</div>
+                    <div class="metric-value">126</div>
+                    <div class="metric-note">覆盖 anthropic、google、openai</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">今日自动修正</div>
+                    <div class="metric-value">8,421</div>
+                    <div class="metric-note">主要来自 stop / model 字段</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">待审批高风险变更</div>
+                    <div class="metric-value">3</div>
+                    <div class="metric-note">包含 reject 与响应脱敏规则</div>
+                </div>
+            </div>
+
+            <div class="tabs" role="tablist">
+                <button class="tab-button active" data-tab="templates">模板库</button>
+                <button class="tab-button" data-tab="editor">模板编辑器</button>
+                <button class="tab-button" data-tab="assignments">客户分配</button>
+                <button class="tab-button" data-tab="simulate">模拟预览</button>
+                <button class="tab-button" data-tab="audit">审计日志</button>
+            </div>
+
+            <section class="tab-panel active" id="tab-templates">
+                <div class="split">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">模板列表</div>
+                                <div class="panel-desc">模板按版本发布，客户分配只允许选择 Active 版本</div>
+                            </div>
+                            <div class="inline-actions">
+                                <button>复制模板</button>
+                                <button class="primary">发布草稿</button>
+                            </div>
+                        </div>
+                        <div class="filters">
+                            <input placeholder="搜索模板名称 / ID">
+                            <select>
+                                <option>全部类型</option>
+                                <option>请求模板</option>
+                                <option>响应模板</option>
+                            </select>
+                            <select>
+                                <option>全部模型厂商</option>
+                                <option>anthropic</option>
+                                <option>openai</option>
+                                <option>google</option>
+                            </select>
+                            <select>
+                                <option>全部入口</option>
+                                <option>anthropic_messages</option>
+                                <option>unified_chat_completions</option>
+                                <option>openai_responses</option>
+                                <option>google_native_multimodal</option>
+                            </select>
+                            <select>
+                                <option>全部渠道</option>
+                                <option>aws_bedrock_invoke_model</option>
+                                <option>anthropic_messages</option>
+                                <option>openai_chat</option>
+                            </select>
+                            <select>
+                                <option>全部状态</option>
+                                <option>Active</option>
+                                <option>Draft</option>
+                                <option>Archived</option>
+                            </select>
+                            <button>查询</button>
+                        </div>
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>模板</th>
+                                <th>类型</th>
+                                <th>模型厂商</th>
+                                <th>主绑定模型</th>
+                                <th>适用模型数</th>
+                                <th>适用入口</th>
+                                <th>适用渠道</th>
+                                <th>异常策略</th>
+                                <th>版本</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr class="selected">
+                                <td>
+                                    <div class="name-cell">Claude Opus 4.7 转 AWS Bedrock 请求过滤</div>
+                                    <div class="subtext">tpl_req_anthropic_opus47_bedrock_v1</div>
+                                </td>
+                                <td><span class="badge primary">请求</span></td>
+                                <td>anthropic</td>
+                                <td>claude-opus-4.7</td>
+                                <td><span class="badge primary">1 个</span></td>
+                                <td>anthropic_messages</td>
+                                <td>aws_bedrock_invoke_model</td>
+                                <td><span class="badge success">auto_fix</span></td>
+                                <td>v3</td>
+                                <td><span class="badge success">Active</span></td>
+                                <td><button>模拟</button></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="name-cell">Claude 响应转 OpenAI 兼容格式</div>
+                                    <div class="subtext">tpl_rsp_claude_openai_v1</div>
+                                </td>
+                                <td><span class="badge teal">响应</span></td>
+                                <td>anthropic</td>
+                                <td>claude-opus-4.7</td>
+                                <td><span class="badge success">2 个</span></td>
+                                <td>anthropic_messages, unified_chat_completions</td>
+                                <td>anthropic_messages, aws_bedrock_invoke_model</td>
+                                <td><span class="badge success">auto_fix</span></td>
+                                <td>v2</td>
+                                <td><span class="badge success">Active</span></td>
+                                <td><button>模拟</button></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="name-cell">Claude 严格参数校验</div>
+                                    <div class="subtext">tpl_req_claude_strict_v1</div>
+                                </td>
+                                <td><span class="badge primary">请求</span></td>
+                                <td>anthropic</td>
+                                <td>claude-opus-4.6</td>
+                                <td><span class="badge primary">1 个</span></td>
+                                <td>anthropic_messages</td>
+                                <td>anthropic_messages</td>
+                                <td><span class="badge danger">reject_400</span></td>
+                                <td>v1</td>
+                                <td><span class="badge warning">Draft</span></td>
+                                <td><button>编辑</button></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="name-cell">Gemini 响应 usage 兼容</div>
+                                    <div class="subtext">tpl_rsp_gemini_usage_v1</div>
+                                </td>
+                                <td><span class="badge teal">响应</span></td>
+                                <td>google</td>
+                                <td>gemini-2.5-pro</td>
+                                <td><span class="badge success">3 个</span></td>
+                                <td>google_native_multimodal</td>
+                                <td>vertex_generate_content, ai_studio</td>
+                                <td><span class="badge success">auto_fix</span></td>
+                                <td>v1</td>
+                                <td><span class="badge success">Active</span></td>
+                                <td><button>查看</button></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <aside class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">模板详情</div>
+                                <div class="panel-desc">Claude Opus 4.7 转 AWS Bedrock 请求过滤 / v3</div>
+                            </div>
+                            <span class="badge success">Active</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="detail-list">
+                                <div class="detail-row">
+                                    <div class="detail-label">类型</div>
+                                    <div>请求过滤模板</div>
+                                </div>
+                                <div class="detail-row">
+                                    <div class="detail-label">模型厂商</div>
+                                    <div>anthropic</div>
+                                </div>
+                                <div class="detail-row">
+                                    <div class="detail-label">主绑定模型</div>
+                                    <div>claude-opus-4.7</div>
+                                </div>
+                                <div class="detail-row">
+                                    <div class="detail-label">可复用模型</div>
+                                    <div>claude-opus-4.7</div>
+                                </div>
+                                <div class="detail-row">
+                                    <div class="detail-label">适用入口</div>
+                                    <div>anthropic_messages</div>
+                                </div>
+                                <div class="detail-row">
+                                    <div class="detail-label">适用渠道</div>
+                                    <div>aws_bedrock_invoke_model</div>
+                                </div>
+                                <div class="detail-row">
+                                    <div class="detail-label">默认策略</div>
+                                    <div><span class="badge success">auto_fix</span></div>
+                                </div>
+                                <div class="detail-row">
+                                    <div class="detail-label">负责人</div>
+                                    <div>platform_admin</div>
+                                </div>
+                                <div class="detail-row">
+                                    <div class="detail-label">最近发布</div>
+                                    <div>2026-05-22 11:00</div>
+                                </div>
+                            </div>
+                            <div class="rule-list">
+                                <div class="rule-item">
+                                    <div class="rule-head">
+                                        <span class="rule-op">surface_transform.move</span>
+                                        <span class="badge gray">headers.* -> body.*</span>
+                                    </div>
+                                    <div class="subtext">示例规则：Header 与 Body 的转换完全由配置决定，不写死 beta 字段</div>
+                                </div>
+                                <div class="rule-item">
+                                    <div class="rule-head">
+                                        <span class="rule-op">set_default</span>
+                                        <span class="badge gray">body.anthropic_version</span>
+                                    </div>
+                                    <div class="subtext">缺失时补 bedrock-2023-05-31</div>
+                                </div>
+                                <div class="rule-item">
+                                    <div class="rule-head">
+                                        <span class="rule-op">drop</span>
+                                        <span class="badge gray">body.model</span>
+                                    </div>
+                                    <div class="subtext">Bedrock 模型由渠道 model_id 决定</div>
+                                </div>
+                                <div class="rule-item">
+                                    <div class="rule-head">
+                                        <span class="rule-op">mutual_exclusive</span>
+                                        <span class="badge warning">keep_temperature</span>
+                                    </div>
+                                    <div class="subtext">temperature 与 top_p 同时出现时删除 top_p</div>
+                                </div>
+                                <div class="rule-item">
+                                    <div class="rule-head">
+                                        <span class="rule-op">reject</span>
+                                        <span class="badge danger">reject_400</span>
+                                    </div>
+                                    <div class="subtext">body.n != 1 时返回参数不兼容</div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="tab-editor">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">模板编辑器</div>
+                            <div class="panel-desc">规则化 DSL 配置工作台，不支持脚本执行</div>
+                        </div>
+                        <div class="inline-actions">
+                            <button>保存草稿</button>
+                            <button>运行校验</button>
+                            <button class="primary">提交发布</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>模板名称</label>
+                                <input value="Claude Opus 4.7 转 AWS Bedrock 请求过滤">
+                            </div>
+                            <div class="field">
+                                <label>模板类型</label>
+                                <select>
+                                    <option>请求过滤模板</option>
+                                    <option>响应过滤模板</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>模型厂商</label>
+                                <select>
+                                    <option>anthropic</option>
+                                    <option>openai</option>
+                                    <option>google</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>主绑定模型</label>
+                                <select>
+                                    <option>claude-opus-4.7</option>
+                                    <option>claude-opus-4.6</option>
+                                    <option>claude-sonnet-4.7</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>可复用模型</label>
+                                <input value="claude-opus-4.7">
+                            </div>
+                            <div class="field">
+                                <label>适用终结点</label>
+                                <select>
+                                    <option>anthropic_messages</option>
+                                    <option>unified_chat_completions</option>
+                                    <option>openai_responses</option>
+                                    <option>google_native_multimodal</option>
+                                    <option>video_generations</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>适用渠道调用形态</label>
+                                <select>
+                                    <option>aws_bedrock_invoke_model</option>
+                                    <option>anthropic_messages</option>
+                                    <option>third_party_anthropic_compat</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>默认异常策略</label>
+                                <select>
+                                    <option>auto_fix</option>
+                                    <option>reject_400</option>
+                                    <option>fallback_route</option>
+                                    <option>passthrough_warn</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>审计等级</label>
+                                <select>
+                                    <option>standard</option>
+                                    <option>strict</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">跨区域参数转换</div>
+                            <div class="panel-desc">Header / Body / Query / Endpoint 之间的转换完全由规则配置，预设只负责快速填充</div>
+                        </div>
+                        <div class="inline-actions">
+                            <button>插入 Anthropic beta 预设</button>
+                            <button>插入 OpenAI Responses 预设</button>
+                            <button class="primary">新增转换规则</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>规则</th>
+                                <th>来源路径</th>
+                                <th>目标路径</th>
+                                <th>转换方式</th>
+                                <th>冲突策略</th>
+                                <th>说明</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td><span class="rule-op">move</span></td>
+                                <td>headers.anthropic-beta</td>
+                                <td>body.anthropic_beta</td>
+                                <td>split_string / delimiter=,</td>
+                                <td><span class="badge warning">header_wins</span></td>
+                                <td>示例：Header beta 转 Body 数组，可改为合并、保留或拒绝</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rule-op">set_default</span></td>
+                                <td>endpoint.method</td>
+                                <td>endpoint.method</td>
+                                <td>固定值 POST</td>
+                                <td><span class="badge success">endpoint_wins</span></td>
+                                <td>终结点方法可配置，不依赖渠道硬编码</td>
+                            </tr>
+                            <tr>
+                                <td><span class="rule-op">preserve</span></td>
+                                <td>query.*</td>
+                                <td>query.*</td>
+                                <td>透传并审计</td>
+                                <td><span class="badge gray">preserve_both</span></td>
+                                <td>兼容客户自定义 query 参数</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">规则引擎流水线</div>
+                            <div class="panel-desc">保存后统一编译为 deterministic pipeline，替代分散的 surface_rules / rules 运行结构</div>
+                        </div>
+                        <span class="badge success">编译通过</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="coverage">
+                            <div class="coverage-item">
+                                <div class="coverage-title">match_guard</div>
+                                <span class="badge success">2 条规则</span>
+                                <div class="subtext">模型、入口、渠道二次保护</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">endpoint_resolve</div>
+                                <span class="badge success">1 条规则</span>
+                                <div class="subtext">生成上游 method / path / query</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">surface_transform</div>
+                                <span class="badge warning">3 条规则</span>
+                                <div class="subtext">headers/body/query/endpoint 搬运与冲突策略</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">capability_validate</div>
+                                <span class="badge danger">高风险</span>
+                                <div class="subtext">单模型参数白名单、黑名单、互斥关系</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">semantic_transform</div>
+                                <span class="badge success">4 条规则</span>
+                                <div class="subtext">默认值、删除、重命名、范围裁剪</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">audit_redact</div>
+                                <span class="badge success">2 条规则</span>
+                                <div class="subtext">内部字段删除与值摘要脱敏</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">模型能力门禁与测试用例</div>
+                            <div class="panel-desc">避免新模型参数误用于旧模型；每次发布必须跑模板级测试样例</div>
+                        </div>
+                        <div class="inline-actions">
+                            <button>新增测试用例</button>
+                            <button class="primary">运行 4 个用例</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="code-grid">
+                            <div class="code-box">
+                                <div class="code-title">
+                                    <span>能力门禁</span>
+                                    <span class="badge danger">strict</span>
+                                </div>
+<pre>{
+  "stage": "capability_validate",
+  "rule_id": "rule_opus47_param_gate",
+  "model_id": "claude-opus-4.7",
+  "unsupported_params": [
+    "body.n",
+    "body.logprobs"
+  ],
+  "incompatibilities": [
+    {
+      "paths": ["body.temperature", "body.top_p"],
+      "strategy": "keep_temperature"
+    }
+  ],
+  "on_error": "reject_400"
+}</pre>
+                            </div>
+                            <div class="code-box">
+                                <div class="code-title">
+                                    <span>测试用例</span>
+                                    <span class="badge success">4/4 通过</span>
+                                </div>
+<pre>[
+  {
+    "case_id": "case_header_beta_to_body",
+    "expect": "headers.anthropic-beta 移动到 body.anthropic_beta"
+  },
+  {
+    "case_id": "case_reject_n_not_one",
+    "expect": "body.n != 1 返回 PARAMETER_NOT_COMPATIBLE"
+  },
+  {
+    "case_id": "case_model_not_allowed",
+    "expect": "claude-opus-4.6 不可复用该模板"
+  },
+  {
+    "case_id": "case_retry_recompile",
+    "expect": "切渠道后从 canonical_request 重新执行 pipeline"
+  }
+]</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="editor-layout">
+                    <aside class="side-stack">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">规则组件</div>
+                                    <div class="panel-desc">从组件库添加规则</div>
+                                </div>
+                            </div>
+                            <div class="panel-body">
+                                <div class="rule-catalog">
+                                    <div class="catalog-item active">
+                                        <div class="catalog-title">set_default</div>
+                                        <div class="subtext">字段缺失时补默认值</div>
+                                    </div>
+                                    <div class="catalog-item">
+                                        <div class="catalog-title">drop</div>
+                                        <div class="subtext">删除不兼容字段</div>
+                                    </div>
+                                    <div class="catalog-item">
+                                        <div class="catalog-title">rename</div>
+                                        <div class="subtext">字段路径改名</div>
+                                    </div>
+                                    <div class="catalog-item">
+                                        <div class="catalog-title">clamp</div>
+                                        <div class="subtext">数值范围裁剪</div>
+                                    </div>
+                                    <div class="catalog-item">
+                                        <div class="catalog-title">mutual_exclusive</div>
+                                        <div class="subtext">互斥参数保留策略</div>
+                                    </div>
+                                    <div class="catalog-item">
+                                        <div class="catalog-title">reject</div>
+                                        <div class="subtext">不可兼容时返回 400</div>
+                                    </div>
+                                    <div class="catalog-item">
+                                        <div class="catalog-title">copy / move</div>
+                                        <div class="subtext">headers、body、query、endpoint 间复制或移动</div>
+                                    </div>
+                                    <div class="catalog-item">
+                                        <div class="catalog-title">merge_array</div>
+                                        <div class="subtext">合并多个来源的数组参数</div>
+                                    </div>
+                                    <div class="catalog-item">
+                                        <div class="catalog-title">split_string / join_array</div>
+                                        <div class="subtext">字符串与数组互转</div>
+                                    </div>
+                                </div>
+                                <div class="toolbar" style="margin-top: 12px;">
+                                    <button class="primary">添加规则</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">版本记录</div>
+                                    <div class="panel-desc">发布后不可覆盖，只能新版本</div>
+                                </div>
+                            </div>
+                            <div class="panel-body">
+                                <div class="version-list">
+                                    <div class="version-item active">
+                                        <div class="name-cell">v3 Active</div>
+                                        <div class="subtext">新增 mutual_exclusive；2026-05-22 11:00</div>
+                                    </div>
+                                    <div class="version-item">
+                                        <div class="name-cell">v2 Archived</div>
+                                        <div class="subtext">补充 logprobs drop；2026-05-18 16:20</div>
+                                    </div>
+                                    <div class="version-item">
+                                        <div class="name-cell">v1 Archived</div>
+                                        <div class="subtext">初版 Bedrock 兼容；2026-05-12 09:30</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <div class="panel-title">规则编排</div>
+                                <div class="panel-desc">规则按顺序执行，单条规则可覆盖默认异常策略</div>
+                            </div>
+                            <div class="inline-actions">
+                                <button>上移</button>
+                                <button>下移</button>
+                                <button class="danger">删除规则</button>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="rule-builder">
+                                <div class="rule-card">
+                                    <div class="rule-card-head">
+                                        <div>
+                                            <span class="rule-index">1</span>
+                                            <span class="rule-op">set_default</span>
+                                        </div>
+                                        <span class="badge success">auto_fix</span>
+                                    </div>
+                                    <div class="rule-grid">
+                                        <div class="field wide">
+                                            <label>path</label>
+                                            <input value="body.anthropic_version">
+                                        </div>
+                                        <div class="field">
+                                            <label>value</label>
+                                            <input value="bedrock-2023-05-31">
+                                        </div>
+                                        <div class="field">
+                                            <label>when</label>
+                                            <input value="missing(body.anthropic_version)">
+                                        </div>
+                                        <div class="field full">
+                                            <label>reason</label>
+                                            <input value="Bedrock Claude Messages API 需要版本字段">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="rule-card">
+                                    <div class="rule-card-head">
+                                        <div>
+                                            <span class="rule-index">2</span>
+                                            <span class="rule-op">drop</span>
+                                        </div>
+                                        <span class="badge success">auto_fix</span>
+                                    </div>
+                                    <div class="rule-grid">
+                                        <div class="field wide">
+                                            <label>path</label>
+                                            <input value="body.model">
+                                        </div>
+                                        <div class="field">
+                                            <label>记录值</label>
+                                            <select>
+                                                <option>只记录摘要</option>
+                                                <option>完全脱敏</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label>on_error</label>
+                                            <select>
+                                                <option>auto_fix</option>
+                                                <option>passthrough_warn</option>
+                                            </select>
+                                        </div>
+                                        <div class="field full">
+                                            <label>reason</label>
+                                            <input value="Bedrock 模型由渠道 model_id 决定">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="rule-card warning">
+                                    <div class="rule-card-head">
+                                        <div>
+                                            <span class="rule-index">3</span>
+                                            <span class="rule-op">mutual_exclusive</span>
+                                        </div>
+                                        <span class="badge warning">keep_temperature</span>
+                                    </div>
+                                    <div class="rule-grid">
+                                        <div class="field wide">
+                                            <label>paths</label>
+                                            <input value="body.temperature, body.top_p">
+                                        </div>
+                                        <div class="field">
+                                            <label>strategy</label>
+                                            <select>
+                                                <option>keep_temperature</option>
+                                                <option>keep_top_p</option>
+                                                <option>reject_when_both_exists</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label>on_error</label>
+                                            <select>
+                                                <option>auto_fix</option>
+                                                <option>reject_400</option>
+                                            </select>
+                                        </div>
+                                        <div class="field full">
+                                            <label>reason</label>
+                                            <input value="部分 Claude 模型不建议同时调整 temperature 和 top_p">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="rule-card">
+                                    <div class="rule-card-head">
+                                        <div>
+                                            <span class="rule-index">4</span>
+                                            <span class="rule-op">reject</span>
+                                        </div>
+                                        <span class="badge danger">reject_400</span>
+                                    </div>
+                                    <div class="rule-grid">
+                                        <div class="field">
+                                            <label>path</label>
+                                            <input value="body.n">
+                                        </div>
+                                        <div class="field">
+                                            <label>when</label>
+                                            <input value="value != 1">
+                                        </div>
+                                        <div class="field wide">
+                                            <label>message</label>
+                                            <input value="Claude 仅支持单候选结果">
+                                        </div>
+                                        <div class="field full">
+                                            <label>客户侧错误码</label>
+                                            <input value="PARAMETER_NOT_COMPATIBLE">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <aside class="side-stack">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">实时校验</div>
+                                    <div class="panel-desc">保存和发布前必须通过</div>
+                                </div>
+                                <span class="badge warning">1 个警告</span>
+                            </div>
+                            <div class="panel-body">
+                                <div class="validation-list">
+                                    <div class="validation-item">
+                                        <span class="status-dot"></span>
+                                        <div>
+                                            <div class="name-cell">DSL 语法通过</div>
+                                            <div class="subtext">4 条规则均为允许操作</div>
+                                        </div>
+                                    </div>
+                                    <div class="validation-item">
+                                        <span class="status-dot"></span>
+                                        <div>
+                                            <div class="name-cell">渠道覆盖通过</div>
+                                            <div class="subtext">匹配 aws_bedrock_invoke_model</div>
+                                        </div>
+                                    </div>
+                                    <div class="validation-item">
+                                        <span class="status-dot"></span>
+                                        <div>
+                                            <div class="name-cell">模型绑定通过</div>
+                                            <div class="subtext">仅允许 claude-opus-4.7 复用，claude-opus-4.6 不可绑定</div>
+                                        </div>
+                                    </div>
+                                    <div class="validation-item">
+                                        <span class="status-dot"></span>
+                                        <div>
+                                            <div class="name-cell">跨区域转换通过</div>
+                                            <div class="subtext">surface_transform 命名空间与冲突策略均合法</div>
+                                        </div>
+                                    </div>
+                                    <div class="validation-item">
+                                        <span class="status-dot warning"></span>
+                                        <div>
+                                            <div class="name-cell">高风险规则</div>
+                                            <div class="subtext">reject 会改变客户错误体验，发布需审批</div>
+                                        </div>
+                                    </div>
+                                    <div class="validation-item">
+                                        <span class="status-dot"></span>
+                                        <div>
+                                            <div class="name-cell">审计字段通过</div>
+                                            <div class="subtext">消息内容只记录长度摘要</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <div class="panel-title">发布审批</div>
+                                    <div class="panel-desc">高风险模板进入审批流</div>
+                                </div>
+                            </div>
+                            <div class="panel-body">
+                                <div class="detail-list">
+                                    <div class="detail-row">
+                                        <div class="detail-label">变更类型</div>
+                                        <div>新增 reject 规则</div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <div class="detail-label">影响客户</div>
+                                        <div>星河科技等 18 个绑定客户</div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <div class="detail-label">审批人</div>
+                                        <div>ops_lead、platform_owner</div>
+                                    </div>
+                                    <div class="detail-row">
+                                        <div class="detail-label">生效策略</div>
+                                        <div>审批后新请求生效</div>
+                                    </div>
+                                </div>
+                                <div class="toolbar" style="margin-top: 12px;">
+                                    <button>生成变更说明</button>
+                                    <button class="primary">提交审批</button>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">JSON 预览</div>
+                            <div class="panel-desc">研发可直接按该结构实现模板保存接口</div>
+                        </div>
+                        <div class="inline-actions">
+                            <button>复制 JSON</button>
+                            <button>格式化</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+<pre>{
+  "template_id": "tpl_req_anthropic_opus47_bedrock_v1",
+  "name": "Claude Opus 4.7 转 AWS Bedrock 请求过滤",
+  "type": "request",
+  "model_vendor": "anthropic",
+  "primary_model_id": "claude-opus-4.7",
+  "applicable_model_ids": ["claude-opus-4.7"],
+  "endpoint_profiles": ["anthropic_messages"],
+  "route_profiles": ["aws_bedrock_invoke_model"],
+  "default_error_policy": "auto_fix",
+  "audit_level": "standard",
+  "rule_engine": {
+    "version": "2026-05-25",
+    "mode": "deterministic_pipeline",
+    "stages": [
+      {
+        "stage": "surface_transform",
+        "order": 20,
+        "rules": [
+          {
+            "rule_id": "rule_move_beta_header_to_body",
+            "name": "Header beta 转 Body 数组",
+            "order": 10,
+            "op": "move",
+            "from": "headers.anthropic-beta",
+            "to": "body.anthropic_beta",
+            "transform": "split_string",
+            "delimiter": ",",
+            "conflict_strategy": "header_wins"
+          }
+        ]
+      },
+      {
+        "stage": "capability_validate",
+        "order": 30,
+        "rules": [
+          {
+            "rule_id": "rule_opus47_param_gate",
+            "name": "Claude Opus 4.7 参数能力门禁",
+            "order": 10,
+            "op": "model_param_gate",
+            "model_id": "claude-opus-4.7",
+            "unsupported_params": ["body.n", "body.logprobs"],
+            "on_error": "reject_400"
+          }
+        ]
+      },
+      {
+        "stage": "semantic_transform",
+        "order": 40,
+        "rules": [
+          {
+            "rule_id": "rule_set_anthropic_version",
+            "name": "补 Bedrock 版本字段",
+            "order": 10,
+            "op": "set_default",
+            "path": "body.anthropic_version",
+            "value": "bedrock-2023-05-31"
+          },
+          {
+            "rule_id": "rule_drop_model",
+            "name": "删除客户模型字段",
+            "order": 20,
+            "op": "drop",
+            "path": "body.model"
+          }
+        ]
+      }
+    ],
+    "test_cases": [
+      {
+        "case_id": "case_header_beta_to_body",
+        "expect": "body.anthropic_beta 为数组且 header 被移除"
+      }
+    ]
+  }
+}</pre>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="tab-assignments">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">客户分配模板绑定</div>
+                            <div class="panel-desc">生效粒度为客户 + 模型 + 资源池</div>
+                        </div>
+                        <div class="inline-actions">
+                            <button>导入绑定</button>
+                            <button class="primary">新增分配</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <input placeholder="搜索客户 / 模型 / 资源池">
+                        <select>
+                            <option>全部客户等级</option>
+                            <option>战略客户</option>
+                            <option>高价值客户</option>
+                            <option>标准客户</option>
+                        </select>
+                        <select>
+                            <option>全部模型厂商</option>
+                            <option>anthropic</option>
+                            <option>google</option>
+                            <option>openai</option>
+                        </select>
+                        <select>
+                            <option>全部入口</option>
+                            <option>anthropic_messages</option>
+                            <option>unified_chat_completions</option>
+                            <option>google_native_multimodal</option>
+                        </select>
+                        <select>
+                            <option>全部资源池</option>
+                            <option>pool_claude_sonnet</option>
+                            <option>pool_gemini_pro</option>
+                        </select>
+                        <select>
+                            <option>全部状态</option>
+                            <option>Active</option>
+                            <option>Pending Approval</option>
+                        </select>
+                        <button>查询</button>
+                    </div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>客户</th>
+                            <th>模型厂商</th>
+                            <th>模型 / 入口</th>
+                            <th>资源池</th>
+                            <th>请求模板</th>
+                            <th>响应模板</th>
+                            <th>覆盖率</th>
+                            <th>生效时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>
+                                <div class="name-cell">星河科技</div>
+                                <div class="subtext">cus_001 / 高价值客户</div>
+                            </td>
+                            <td>anthropic</td>
+                            <td>
+                                <div>claude-opus-4.7</div>
+                                <div class="subtext">anthropic_messages</div>
+                            </td>
+                            <td>pool_claude_sonnet</td>
+                            <td>Claude Opus 4.7 转 AWS Bedrock 请求过滤 v3</td>
+                            <td>Claude 响应转 OpenAI 兼容格式 v2</td>
+                            <td><span class="badge success">3/3 渠道</span></td>
+                            <td>2026-05-22 12:00</td>
+                            <td><span class="badge success">Active</span></td>
+                            <td><button>预览</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="name-cell">海云智能</div>
+                                <div class="subtext">cus_042 / 标准客户</div>
+                            </td>
+                            <td>anthropic</td>
+                            <td>
+                                <div>claude-opus-4.6</div>
+                                <div class="subtext">anthropic_messages</div>
+                            </td>
+                            <td>pool_claude_opus</td>
+                            <td>Claude 严格参数校验 v1</td>
+                            <td>Claude 响应转 OpenAI 兼容格式 v2</td>
+                            <td><span class="badge warning">2/3 渠道</span></td>
+                            <td>审批后生效</td>
+                            <td><span class="badge warning">Pending Approval</span></td>
+                            <td><button>审批</button></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="name-cell">明曜实验室</div>
+                                <div class="subtext">cus_088 / 低价客户</div>
+                            </td>
+                            <td>google</td>
+                            <td>
+                                <div>gemini-2.5-pro</div>
+                                <div class="subtext">google_native_multimodal</div>
+                            </td>
+                            <td>pool_gemini_pro</td>
+                            <td>Gemini 请求兼容过滤 v1</td>
+                            <td>Gemini 响应 usage 兼容 v1</td>
+                            <td><span class="badge success">2/2 渠道</span></td>
+                            <td>2026-05-21 18:30</td>
+                            <td><span class="badge success">Active</span></td>
+                            <td><button>编辑</button></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">分配编辑</div>
+                            <div class="panel-desc">当前记录：星河科技 / claude-opus-4.7 / anthropic_messages / pool_claude_sonnet</div>
+                        </div>
+                        <span class="badge primary">优先级 100</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>客户</label>
+                                <select>
+                                    <option>星河科技 cus_001</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>模型别名</label>
+                                <select>
+                                    <option>claude-opus-4.7</option>
+                                    <option>claude-opus-4.6</option>
+                                    <option>claude-sonnet-4.7</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>请求入口</label>
+                                <select>
+                                    <option>anthropic_messages</option>
+                                    <option>unified_chat_completions</option>
+                                    <option>openai_responses</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>资源池</label>
+                                <select>
+                                    <option>pool_claude_sonnet</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>请求参数过滤模板</label>
+                                <select>
+                                    <option>Claude Opus 4.7 转 AWS Bedrock 请求过滤 v3</option>
+                                    <option>Claude 严格参数校验 v1</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>响应参数过滤模板</label>
+                                <select>
+                                    <option>Claude 响应转 OpenAI 兼容格式 v2</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>生效时间</label>
+                                <input value="2026-05-22 12:00">
+                            </div>
+                        </div>
+                        <div class="coverage">
+                            <div class="coverage-item">
+                                <div class="coverage-title">anthropic_messages</div>
+                                <span class="badge success">请求/响应已覆盖</span>
+                                <div class="subtext">官方 Anthropic 路径</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">aws_bedrock_invoke_model</div>
+                                <span class="badge success">请求/响应已覆盖</span>
+                                <div class="subtext">AWS Claude 重试渠道</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">third_party_anthropic_compat</div>
+                                <span class="badge warning">使用渠道默认适配</span>
+                                <div class="subtext">未绑定专属模板</div>
+                            </div>
+                        </div>
+                        <div class="coverage">
+                            <div class="coverage-item">
+                                <div class="coverage-title">claude-opus-4.7</div>
+                                <span class="badge success">允许绑定</span>
+                                <div class="subtext">主绑定模型，支持当前模板参数</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">claude-sonnet-4.7</div>
+                                <span class="badge warning">需显式加入</span>
+                                <div class="subtext">兼容后可加入 applicable_model_ids</div>
+                            </div>
+                            <div class="coverage-item">
+                                <div class="coverage-title">claude-opus-4.6</div>
+                                <span class="badge danger">不可复用</span>
+                                <div class="subtext">未列入白名单，避免新参数误用于旧模型</div>
+                            </div>
+                        </div>
+                        <div class="toolbar" style="margin-top: 14px;">
+                            <button>运行模拟预览</button>
+                            <button>提交审批</button>
+                            <button class="primary">保存分配</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="tab-simulate" data-pm-id="simulation.workbench">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">模拟预览与在线验证</div>
+                            <div class="panel-desc">选择生效客户分配后，自动生成测试用例，并对真实调用结果做字段级对比</div>
+                        </div>
+                        <div class="inline-actions">
+                            <button id="loadFailureRequest" data-pm-id="simulation.action.load-failure">载入最近失败请求</button>
+                            <button id="regenerateCases" class="primary" data-pm-id="simulation.action.regenerate">重新生成用例</button>
+                        </div>
+                    </div>
+                    <div class="timeline">
+                        <div class="step">
+                            <div class="step-num">01</div>
+                            <div class="step-title">选择绑定</div>
+                            <div class="step-note">客户 / 模型 / 资源池</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">02</div>
+                            <div class="step-title">解析模板</div>
+                            <div class="step-note">请求 / 响应版本</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">03</div>
+                            <div class="step-title">生成用例</div>
+                            <div class="step-note">规则覆盖</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">04</div>
+                            <div class="step-title">模拟预览</div>
+                            <div class="step-note">过滤前后</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">05</div>
+                            <div class="step-title">在线配置</div>
+                            <div class="step-note">终结点 / 密钥</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">06</div>
+                            <div class="step-title">执行调用</div>
+                            <div class="step-note">后端代理优先</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">07</div>
+                            <div class="step-title">字段对比</div>
+                            <div class="step-note">请求 / 响应 diff</div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">08</div>
+                            <div class="step-title">输出结论</div>
+                            <div class="step-note">pass / fail</div>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>客户</label>
+                                <select id="simCustomer" data-pm-id="simulation.binding.customer">
+                                    <option value="cus_001">星河科技 cus_001</option>
+                                    <option value="cus_009">海云智能 cus_009</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>模型</label>
+                                <select id="simModel" data-pm-id="simulation.binding.model">
+                                    <option value="claude-opus-4.7">claude-opus-4.7</option>
+                                    <option value="claude-opus-4.6">claude-opus-4.6</option>
+                                    <option value="claude-sonnet-4.7">claude-sonnet-4.7</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>资源池</label>
+                                <select id="simPool" data-pm-id="simulation.binding.pool">
+                                    <option value="pool_claude_opus">pool_claude_opus</option>
+                                    <option value="pool_claude_sonnet">pool_claude_sonnet</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>入口</label>
+                                <select id="simEndpointProfile" data-pm-id="simulation.binding.endpoint-profile">
+                                    <option value="anthropic_messages">anthropic_messages</option>
+                                    <option value="unified_chat_completions">unified_chat_completions</option>
+                                    <option value="openai_responses">openai_responses</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>渠道</label>
+                                <select id="simRouteProfile" data-pm-id="simulation.binding.route-profile">
+                                    <option value="aws_bedrock_invoke_model">aws_bedrock_invoke_model</option>
+                                    <option value="anthropic_messages">anthropic_messages</option>
+                                    <option value="third_party_anthropic_compat">third_party_anthropic_compat</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>执行模式</label>
+                                <select id="executionMode" data-pm-id="simulation.execution.mode">
+                                    <option value="mock_proxy">原型模拟执行</option>
+                                    <option value="browser_direct">浏览器直连调试</option>
+                                    <option value="backend_proxy">正式后端代理</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="binding-summary">
+                            <div class="binding-card">
+                                <div class="binding-label">生效请求模板</div>
+                                <div class="binding-value" id="bindingRequestTemplate">tpl_req_anthropic_opus47_bedrock_v3</div>
+                                <div class="subtext" id="bindingRequestMeta">Active / v3 / auto_fix</div>
+                            </div>
+                            <div class="binding-card">
+                                <div class="binding-label">生效响应模板</div>
+                                <div class="binding-value" id="bindingResponseTemplate">tpl_rsp_claude_openai_v2</div>
+                                <div class="subtext" id="bindingResponseMeta">Active / v2 / response_normalize</div>
+                            </div>
+                            <div class="binding-card">
+                                <div class="binding-label">规则引擎版本</div>
+                                <div class="binding-value" id="bindingRuleEngine">2026-05-25</div>
+                                <div class="subtext" id="bindingCoverage">7 个阶段 / 12 条规则 / 覆盖当前渠道</div>
+                            </div>
+                            <div class="binding-card">
+                                <div class="binding-label">适用性校验</div>
+                                <div class="binding-value" id="bindingStatusText">允许执行模拟</div>
+                                <div class="subtext" id="bindingStatusDesc">模型在 applicable_model_ids 内</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">自动生成测试用例</div>
+                            <div class="panel-desc">来源：模板内置用例、规则引擎阶段、模型门禁、响应归一化、重试重新编译</div>
+                        </div>
+                        <span class="badge primary" id="caseCountBadge">6 个用例</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="simulate-layout">
+                            <div>
+                                <div class="simulation-toolbar">
+                                    <select id="caseCategoryFilter" data-pm-id="simulation.case.category-filter">
+                                        <option value="all">全部分类</option>
+                                        <option value="basic_success">成功路径</option>
+                                        <option value="surface_transform">跨区域转换</option>
+                                        <option value="unsupported_param">非法参数</option>
+                                        <option value="model_guard">模型门禁</option>
+                                        <option value="response_normalize">响应映射</option>
+                                        <option value="retry_recompile">失败切换</option>
+                                    </select>
+                                    <button id="resetCaseFilter">重置</button>
+                                </div>
+                                <div class="case-list" id="simulationCaseList" data-pm-id="simulation.case.list"></div>
+                            </div>
+                            <div>
+                                <div class="simulation-toolbar">
+                                    <div>
+                                        <div class="panel-title" id="selectedCaseTitle">Header beta 转 Bedrock Body beta 数组</div>
+                                        <div class="panel-desc" id="selectedCaseMeta">surface_transform / covered_rules: 2</div>
+                                    </div>
+                                    <span class="badge gray" id="selectedCaseStatus">not_run</span>
+                                </div>
+                                <div class="code-grid">
+                                    <div class="code-box">
+                                        <div class="code-title">
+                                            <span>过滤前输入</span>
+                                            <span class="badge gray">input_payload</span>
+                                        </div>
+                                        <pre id="caseInputJson"></pre>
+                                    </div>
+                                    <div class="code-box">
+                                        <div class="code-title">
+                                            <span>模拟预期</span>
+                                            <span class="badge success" id="previewPolicyBadge">auto_fix</span>
+                                        </div>
+                                        <pre id="caseExpectedJson"></pre>
+                                    </div>
+                                </div>
+                                <div class="hit-list" id="caseDiffList" data-pm-id="simulation.case.diff"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">在线调用与响应对比</div>
+                            <div class="panel-desc">密钥仅用于本次页面会话；审计只保留用例、模板版本、状态和脱敏摘要</div>
+                        </div>
+                        <div class="inline-actions">
+                            <button id="clearExecution">清空结果</button>
+                            <button id="runSimulationCase" class="primary" data-pm-id="simulation.action.run-case">执行当前用例</button>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="online-layout">
+                            <div>
+                                <div class="form-grid" style="grid-template-columns: 1fr;">
+                                    <div class="field">
+                                        <label>调用终结点 URL</label>
+                                        <input id="runEndpointUrl" value="https://gateway.example.com/v1/messages" data-pm-id="simulation.execution.endpoint-url">
+                                    </div>
+                                    <div class="field">
+                                        <label>请求方法</label>
+                                        <select id="runMethod" data-pm-id="simulation.execution.method">
+                                            <option>POST</option>
+                                            <option>GET</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>API Key / Authorization Token</label>
+                                        <input id="runApiKey" type="password" placeholder="手动复制到这里，不保存" data-pm-id="simulation.execution.api-key">
+                                    </div>
+                                    <div class="field">
+                                        <label>额外 Header</label>
+                                        <textarea id="runHeadersOverride" class="compact-pre" data-pm-id="simulation.execution.headers">{
+  "x-debug-route": "aws_bedrock_invoke_model"
+}</textarea>
+                                    </div>
+                                    <div class="empty-state">
+                                        正式产品推荐通过后端代理执行，以便做密钥脱敏、审计和网络隔离；浏览器直连只适合内部低风险调试，可能受 CORS 限制。
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="result-grid">
+                                    <div class="result-card">
+                                        <div class="result-label">对比状态</div>
+                                        <div class="result-value" id="runResultStatus">not_run</div>
+                                    </div>
+                                    <div class="result-card">
+                                        <div class="result-label">HTTP 状态</div>
+                                        <div class="result-value" id="runStatusCode">-</div>
+                                    </div>
+                                    <div class="result-card">
+                                        <div class="result-label">耗时</div>
+                                        <div class="result-value" id="runLatency">-</div>
+                                    </div>
+                                    <div class="result-card">
+                                        <div class="result-label">请求差异</div>
+                                        <div class="result-value" id="runRequestDiff">未执行</div>
+                                    </div>
+                                    <div class="result-card">
+                                        <div class="result-label">响应差异</div>
+                                        <div class="result-value" id="runResponseDiff">未执行</div>
+                                    </div>
+                                </div>
+                                <div class="code-grid">
+                                    <div class="code-box">
+                                        <div class="code-title">
+                                            <span>真实响应</span>
+                                            <span class="badge gray" id="actualResponseBadge">actual_response</span>
+                                        </div>
+                                        <pre id="actualResponseJson" class="compact-pre">等待执行测试用例</pre>
+                                    </div>
+                                    <div class="code-box">
+                                        <div class="code-title">
+                                            <span>断言与差异</span>
+                                            <span class="badge gray">comparison_result</span>
+                                        </div>
+                                        <pre id="comparisonResultJson" class="compact-pre">等待执行测试用例</pre>
+                                    </div>
+                                </div>
+                                <div class="assertion-list" id="assertionList" style="margin-top: 14px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="tab-audit">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">模板执行审计</div>
+                            <div class="panel-desc">字段值只展示摘要，客户内容与凭证默认脱敏</div>
+                        </div>
+                        <div class="inline-actions">
+                            <button>下载审计</button>
+                            <button>查看原始链路</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <input placeholder="请求 ID / 客户 / 模板 ID">
+                        <select>
+                            <option>全部策略结果</option>
+                            <option>auto_fix</option>
+                            <option>reject_400</option>
+                            <option>fallback_route</option>
+                            <option>passthrough_warn</option>
+                        </select>
+                        <select>
+                            <option>全部渠道</option>
+                            <option>AWS Claude</option>
+                            <option>Anthropic 官方</option>
+                        </select>
+                        <select>
+                            <option>全部规则</option>
+                            <option>drop</option>
+                            <option>rename</option>
+                            <option>clamp</option>
+                        </select>
+                        <input value="2026-05-22 00:00 - 23:59">
+                        <button>查询</button>
+                    </div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>请求 ID</th>
+                            <th>客户</th>
+                            <th>模型 / 入口 / 渠道</th>
+                            <th>模板版本</th>
+                            <th>命中规则</th>
+                            <th>策略结果</th>
+                            <th>字段差异摘要</th>
+                            <th>时间</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>req_20260522_1021</td>
+                            <td>星河科技</td>
+                            <td>
+                                <div>claude-opus-4.7</div>
+                                <div class="subtext">anthropic_messages / aws_bedrock_invoke_model</div>
+                            </td>
+                            <td>
+                                <div>req tpl v3</div>
+                                <div class="subtext">rsp tpl v2</div>
+                            </td>
+                            <td>5</td>
+                            <td><span class="badge success">auto_fix</span></td>
+                            <td>surface move header->body；新增 anthropic_version；删除 model、top_p、logprobs；temperature 裁剪</td>
+                            <td>10:21:34</td>
+                        </tr>
+                        <tr>
+                            <td>req_20260522_1018</td>
+                            <td>海云智能</td>
+                            <td>
+                                <div>claude-opus-4.6</div>
+                                <div class="subtext">anthropic_messages / anthropic_messages</div>
+                            </td>
+                            <td>
+                                <div>req tpl v1</div>
+                                <div class="subtext">rsp tpl v2</div>
+                            </td>
+                            <td>1</td>
+                            <td><span class="badge danger">reject_400</span></td>
+                            <td>body.n != 1；返回 PARAMETER_NOT_COMPATIBLE</td>
+                            <td>10:18:02</td>
+                        </tr>
+                        <tr>
+                            <td>req_20260522_1009</td>
+                            <td>星河科技</td>
+                            <td>
+                                <div>claude-opus-4.7</div>
+                                <div class="subtext">anthropic_messages / third_party_anthropic_compat</div>
+                            </td>
+                            <td>
+                                <div>req tpl v3</div>
+                                <div class="subtext">rsp tpl v2</div>
+                            </td>
+                            <td>2</td>
+                            <td><span class="badge warning">fallback_route</span></td>
+                            <td>工具调用字段不兼容；切换到 AWS Claude 重试</td>
+                            <td>10:09:47</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">重试链路审计</div>
+                            <div class="panel-desc">切渠道时从 canonical_request 重新生成上游请求</div>
+                        </div>
+                        <span class="badge primary">req_20260522_1009</span>
+                    </div>
+                    <div class="panel-body">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>尝试</th>
+                                <th>route_profile</th>
+                                <th>请求来源</th>
+                                <th>请求模板</th>
+                                <th>结果</th>
+                                <th>说明</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>Attempt 1</td>
+                                <td>third_party_anthropic_compat</td>
+                                <td>canonical_request</td>
+                                <td>tpl_req_claude_compat_v2</td>
+                                <td><span class="badge warning">fallback_route</span></td>
+                                <td>工具参数不兼容，交给路由层切渠道</td>
+                            </tr>
+                            <tr>
+                                <td>Attempt 2</td>
+                                <td>aws_bedrock_invoke_model</td>
+                                <td>canonical_request</td>
+                                <td>tpl_req_anthropic_opus47_bedrock_v3</td>
+                                <td><span class="badge success">success</span></td>
+                                <td>重新生成 Bedrock 请求，重新执行 rule_engine pipeline 并补 anthropic_version</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script>
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const panels = {
+        templates: document.getElementById("tab-templates"),
+        editor: document.getElementById("tab-editor"),
+        assignments: document.getElementById("tab-assignments"),
+        simulate: document.getElementById("tab-simulate"),
+        audit: document.getElementById("tab-audit")
+    };
+
+    tabButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            tabButtons.forEach((item) => item.classList.remove("active"));
+            Object.values(panels).forEach((panel) => panel.classList.remove("active"));
+            button.classList.add("active");
+            panels[button.dataset.tab].classList.add("active");
+        });
+    });
+</script>
+</body>
+</html>

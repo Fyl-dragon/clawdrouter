@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>统计看板 - 产品优化设计文档</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif; line-height: 1.8; color: #1a1a2e; background: #f8f9fc; padding: 40px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 48px; border-radius: 16px; margin-bottom: 40px; }
+        .header h1 { font-size: 32px; margin-bottom: 12px; }
+        .header .meta { opacity: 0.85; font-size: 14px; }
+        .header .meta span { margin-right: 24px; }
+        h2 { font-size: 22px; color: #1a1a2e; margin: 40px 0 20px; padding-bottom: 12px; border-bottom: 2px solid #667eea; }
+        h3 { font-size: 18px; color: #333; margin: 28px 0 14px; }
+        p { margin-bottom: 14px; color: #444; }
+        .card { background: white; border-radius: 12px; padding: 28px; margin-bottom: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+        .card-title { font-size: 16px; font-weight: 600; color: #667eea; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .card-title::before { content: ''; width: 4px; height: 18px; background: #667eea; border-radius: 2px; }
+        table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+        th { background: #f0f2ff; color: #333; font-weight: 600; text-align: left; padding: 12px 16px; border: 1px solid #e8ecf4; }
+        td { padding: 10px 16px; border: 1px solid #e8ecf4; color: #555; vertical-align: top; }
+        tr:hover td { background: #fafbff; }
+        .highlight { background: #fff8e1; border-left: 4px solid #ffc107; padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+        .highlight strong { color: #f57f17; }
+        .highlight-blue { background: #e8f4fd; border-left-color: #2196f3; }
+        .highlight-blue strong { color: #1565c0; }
+        ul, ol { margin: 10px 0 16px 24px; }
+        li { margin-bottom: 8px; color: #444; }
+        .wireframe { background: #fafbff; border: 2px dashed #c5cae9; border-radius: 10px; padding: 20px; margin: 16px 0; font-family: monospace; font-size: 12px; line-height: 1.5; white-space: pre; overflow-x: auto; }
+        .toc { background: white; border-radius: 12px; padding: 24px 32px; margin-bottom: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+        .toc h3 { margin-top: 0; color: #667eea; }
+        .toc ol { list-style: none; margin-left: 0; }
+        .toc li { margin-bottom: 6px; padding-left: 20px; position: relative; }
+        .toc li::before { content: '▸'; position: absolute; left: 0; color: #667eea; }
+        .toc a { color: #444; text-decoration: none; }
+        .toc a:hover { color: #667eea; }
+        .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+        .tag-key { background: #e8f5e9; color: #2e7d32; }
+        .tag-log { background: #e3f2fd; color: #1565c0; }
+        .tag-bill { background: #fff3e0; color: #e65100; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>统计看板 产品优化设计文档</h1>
+    <div class="meta">
+        <span>版本：V2.0</span>
+        <span>日期：2026-05-12</span>
+        <span>状态：Draft</span>
+    </div>
+</div>
+
+<div class="toc">
+    <h3>目录</h3>
+    <ol>
+        <li><a href="#s1">产品定位与设计原则</a></li>
+        <li><a href="#s2">与现有功能页的关系</a></li>
+        <li><a href="#s3">页面整体布局</a></li>
+        <li><a href="#s4">筛选器设计</a></li>
+        <li><a href="#s5">顶部摘要区（新增）</a></li>
+        <li><a href="#s6">核心指标卡片</a></li>
+        <li><a href="#s7">趋势图表区</a></li>
+        <li><a href="#s8">维度分布区（新增）</a></li>
+        <li><a href="#s9">异常提示设计</a></li>
+        <li><a href="#s10">交互规范与暗色主题</a></li>
+        <li><a href="#s11">数据指标定义</a></li>
+    </ol>
+</div>
+
+<h2 id="s1">1. 产品定位与设计原则</h2>
+
+<div class="card">
+    <div class="card-title">1.1 核心定位</div>
+    <div class="highlight-blue highlight">
+        <strong>统计看板 = 只读的数据聚合分析面板</strong>。它从密钥、日志、账单三个数据源汇总计算，为用户提供全局视角的用量洞察。不承载任何增删改查等管理操作。
+    </div>
+    <p><strong>一句话</strong>：帮用户快速回答 —— "API 用得怎么样？花了多少钱？有没有异常？"</p>
+</div>
+
+<div class="card">
+    <div class="card-title">1.2 设计原则</div>
+    <table>
+        <tr><th>原则</th><th>具体做法</th></tr>
+        <tr><td><strong>只聚合，不管理</strong></td><td>不放"新建密钥""导出日志""付款"等操作按钮，需要管理时引导跳转</td></tr>
+        <tr><td><strong>看趋势，不看明细</strong></td><td>只展示图表和汇总 KPI，不展示逐条日志表格或账单列表</td></tr>
+        <tr><td><strong>一屏可达</strong></td><td>核心信息在首屏内可获取，无需翻页切 Tab</td></tr>
+        <tr><td><strong>对比可感知</strong></td><td>所有 KPI 附带环比变化，有对比才有判断</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">1.3 目标场景</div>
+    <table>
+        <tr><th>场景</th><th>看板需回答的问题</th></tr>
+        <tr><td>日常巡检</td><td>今天调用量正常吗？成功率有问题吗？费用在预期内吗？</td></tr>
+        <tr><td>异常排查入口</td><td>哪个时段出问题？是哪个模型/密钥异常？（发现后跳日志页定位）</td></tr>
+        <tr><td>成本评估</td><td>这段时间花了多少？哪个模型/密钥最贵？趋势是否上升？</td></tr>
+        <tr><td>容量规划</td><td>RPM 趋势如何？是否接近上限？Token 消耗增速？</td></tr>
+    </table>
+</div>
+
+<h2 id="s2">2. 与现有功能页的关系</h2>
+
+<div class="card">
+    <div class="card-title">2.1 功能边界划分</div>
+    <table>
+        <tr><th>现有页面</th><th>它的职责</th><th>统计看板只做</th><th>不做</th></tr>
+        <tr>
+            <td><span class="tag tag-key">密钥管理</span></td>
+            <td>密钥增删改查、状态管理、额度设置</td>
+            <td>展示"各密钥用量/费用占比"排名图</td>
+            <td>不放密钥列表、不放新建/编辑/删除按钮</td>
+        </tr>
+        <tr>
+            <td><span class="tag tag-log">日志管理</span></td>
+            <td>逐条请求记录筛选、详情查看、导出</td>
+            <td>展示 RPM/成功率/延迟/Token 等聚合趋势图</td>
+            <td>不放日志表格、不放请求详情、不放导出</td>
+        </tr>
+        <tr>
+            <td><span class="tag tag-bill">账单管理</span></td>
+            <td>月度账单查看、付款操作、发票管理</td>
+            <td>展示"每日/每分钟费用趋势"聚合图表</td>
+            <td>不放账单列表、不放付款按钮、不放发票</td>
+        </tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">2.2 跳转联动</div>
+    <p>看板的核心交互模式是：<strong>发现问题 → 跳转管理页深入</strong></p>
+    <ul>
+        <li>维度分布区点击密钥名 → 跳转密钥管理页</li>
+        <li>发现错误率异常 → 图表旁"查看日志"链接 → 跳转日志管理（带时间+模型筛选条件）</li>
+        <li>点击费用数值 → 跳转账单管理页</li>
+    </ul>
+</div>
+
+<h2 id="s3">3. 页面整体布局</h2>
+
+<div class="card">
+    <div class="card-title">3.1 布局结构（单页，无 Tab）</div>
+    <div class="wireframe">
+┌─────────────────────────────────────────────────────────────────────────┐
+│ [筛选器]  密钥:[全部▼]  模型:[全部▼]  │ 今日 │ 本月 │ 自定义日期 │  🔄30s │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐     │
+│ │ 总消耗    │ │ 总请求数  │ │ 成功率    │ │ 总Token  │ │ 平均延迟  │     │
+│ │ $54,320  │ │ 128,450  │ │ 89.2%⚠  │ │ 293M    │ │ 680ms   │     │
+│ │ ↑5.2%    │ │ ↑12.3%   │ │ ↓8.5%   │ │ ↑15%    │ │ P95:2.1s│     │
+│ └──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘     │
+│                                                                         │
+│ ┌────────────────────────────────┐ ┌────────────────────────────────┐  │
+│ │ 每分钟请求量(RPM)趋势           │ │ 成功率趋势                      │  │
+│ │ [面积图:总/成功/429/5xx]        │ │ [折线图 + 95%参考线]            │  │
+│ └────────────────────────────────┘ └────────────────────────────────┘  │
+│                                                                         │
+│ ┌────────────────────────────────┐ ┌────────────────────────────────┐  │
+│ │ 每分钟消耗(费用)                 │ │ 延迟趋势(TTFT)                  │  │
+│ │ [柱状图]                        │ │ [折线:P50/P95/P99]             │  │
+│ └────────────────────────────────┘ └────────────────────────────────┘  │
+│                                                                         │
+│ ┌────────────────────────────────┐ ┌────────────────────────────────┐  │
+│ │ Token用量趋势(TPM)              │ │ 缓存统计                        │  │
+│ │ [堆叠:Prompt/Completion/Cache]  │ │ [命中率+命中次数+Token占比]     │  │
+│ └────────────────────────────────┘ └────────────────────────────────┘  │
+│                                                                         │
+│ ┌───────────────────────────────────────────────────────────────────┐  │
+│ │ [按模型 | 按密钥]  维度分布                                         │  │
+│ │ ┌──────────────────┐ ┌──────────────────────────────────────────┐│  │
+│ │ │ 费用占比(环形图)  │ │ 用量排名(横向柱状: 请求/Token/费用可切换) ││  │
+│ │ └──────────────────┘ └──────────────────────────────────────────┘│  │
+│ └───────────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────────┘
+    </div>
+    <p><strong>关键决策</strong>：统计看板是<strong>单页面</strong>，不使用 Tab 切换。所有核心信息通过垂直滚动一屏半内可达。</p>
+</div>
+
+<h2 id="s4">4. 筛选器设计</h2>
+
+<div class="card">
+    <div class="card-title">4.1 筛选项（保持现有交互模式）</div>
+    <table>
+        <tr><th>筛选项</th><th>类型</th><th>默认值</th><th>说明</th></tr>
+        <tr><td>密钥</td><td>单选下拉</td><td>全部密钥</td><td>选择后全部图表/KPI 只统计该密钥数据</td></tr>
+        <tr><td>模型</td><td>单选下拉</td><td>全部模型</td><td>选择后全部图表/KPI 只统计该模型数据</td></tr>
+        <tr><td>时间</td><td>快捷按钮+自定义</td><td>今日</td><td>今日 / 本月 / 开始日期-截止日期</td></tr>
+    </table>
+    <p>与当前看板完全一致，用户零学习成本。</p>
+</div>
+
+<div class="card">
+    <div class="card-title">4.2 联动与刷新规则</div>
+    <ul>
+        <li>选择密钥 → 模型下拉自动过滤为该密钥曾调用的模型</li>
+        <li>"今日"模式 → 页面每 30 秒自动刷新，右上角显示倒计时</li>
+        <li>"本月"或自定义 → 不自动刷新，需手动点刷新按钮</li>
+        <li>筛选条件同步 URL，可复制链接分享特定视图</li>
+    </ul>
+</div>
+
+<h2 id="s5">5. 顶部摘要区（新增）</h2>
+
+<div class="card">
+    <div class="card-title">5.1 设计目的</div>
+    <div class="highlight-blue highlight">
+        <strong>顶部摘要区 = 进入页面后 5 秒内完成状态判断</strong>。在原有 KPI 之前，先向用户展示“是否有重要公告”“是否存在异常”“本月账单/付款是否正常”“账户额度是否充足”四类全局摘要，减少用户逐图扫描成本。
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">5.2 组成结构</div>
+    <table>
+        <tr><th>模块</th><th>展示内容</th><th>作用</th><th>交互边界</th></tr>
+        <tr><td><strong>系统公告横幅</strong></td><td>最新 1 条公告标题、发布时间、级别（普通/重要/紧急）</td><td>让用户第一时间感知系统通知</td><td>仅支持关闭或跳转消息中心，不展示公告列表</td></tr>
+        <tr><td><strong>异常摘要条</strong></td><td>今日异常时段数、429 占比、5xx 占比、异常模型/密钥数</td><td>帮助用户快速判断是否需要排查</td><td>点击后跳转日志管理并带筛选条件</td></tr>
+        <tr><td><strong>账单付款摘要</strong></td><td>本月应付、已支付、待支付账单数、最近到期日</td><td>补足费用趋势之外的账务状态视角</td><td>点击后跳转账单管理，不提供付款操作</td></tr>
+        <tr><td><strong>账户额度摘要</strong></td><td>账户余额/授信剩余、预算使用率、套餐或额度剩余</td><td>回答“还能用多久/是否接近额度”</td><td>只展示状态，不提供充值/续费/变更操作</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">5.3 布局建议</div>
+    <div class="wireframe">
+┌─────────────────────────────────────────────────────────────────────────┐
+│ [系统公告] Claude 4.6 价格调整通知，将于 5/20 生效                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│ [异常摘要] 今日异常 3 次 | 429: 8.2% | 5xx: 1.6% | 异常模型: 2         │
+├───────────────────────┬───────────────────────┬───────────────────────┤
+│ 账单付款摘要          │ 账户额度摘要          │ 可预留消息中心入口     │
+│ 本月应付 ¥12,320      │ 余额 ¥8,450           │ 未读公告 2 条          │
+│ 已支付 ¥8,000         │ 预算已用 74%          │ → 查看全部             │
+│ 待支付 2 笔           │ 套餐剩余 26%          │                       │
+└───────────────────────┴───────────────────────┴───────────────────────┘
+    </div>
+    <p><strong>原则</strong>：全部为摘要信息，不新增表格、不新增列表、不承载管理操作。</p>
+</div>
+
+<div class="card">
+    <div class="card-title">4.3 筛选器与顶部摘要区联动</div>
+    <ul>
+        <li>账单付款摘要默认按当前时间范围汇总；若选择“本月”则优先展示自然月账单口径</li>
+        <li>账户额度摘要默认展示当前账户全局状态，不随模型切换而变化；若选择单密钥，则补充该密钥额度/预算状态</li>
+        <li>异常摘要条与顶部 KPI、图表使用相同筛选条件，确保异常判断口径一致</li>
+        <li>系统公告默认不受筛选器影响，属于全局消息组件</li>
+    </ul>
+</div>
+
+<h2 id="s6">6. 核心指标卡片</h2>
+
+<div class="card">
+    <div class="card-title">5.1 从 8 个精简为 5 个</div>
+    <div class="highlight">
+        <strong>优化思路</strong>：当前 8 个卡片信息过多。保留最核心的 5 个"全局指标"，其余（缓存命中率、报销RPM、缓存Token占比）下沉到对应图表区展示即可。
+    </div>
+    <table>
+        <tr><th>#</th><th>指标</th><th>格式</th><th>附加信息</th><th>异常标记</th></tr>
+        <tr><td>1</td><td><strong>总消耗</strong></td><td>$ 金额</td><td>环比变化率 %</td><td>超日均 2 倍 → 橙色</td></tr>
+        <tr><td>2</td><td><strong>总请求数</strong></td><td>整数(千位分隔)</td><td>环比变化率 %</td><td>-</td></tr>
+        <tr><td>3</td><td><strong>成功率</strong></td><td>百分比 1 位小数</td><td>环比变化值</td><td>&lt;95%黄 &lt;80%红</td></tr>
+        <tr><td>4</td><td><strong>总 Token</strong></td><td>智能单位(K/M)</td><td>环比变化率 %</td><td>-</td></tr>
+        <tr><td>5</td><td><strong>平均延迟</strong></td><td>ms 整数</td><td>P95 值附注</td><td>P95 &gt; 5s → 橙色</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">5.2 环比对比规则</div>
+    <table>
+        <tr><th>当前选择</th><th>对比对象</th></tr>
+        <tr><td>今日（截至当前时刻）</td><td>昨日 0:00 到昨日同一时刻</td></tr>
+        <tr><td>本月（截至当前日）</td><td>上月 1 日到上月同一日</td></tr>
+        <tr><td>自定义 N 天</td><td>紧邻的前 N 天</td></tr>
+    </table>
+</div>
+
+<h2 id="s7">7. 趋势图表区</h2>
+
+<div class="card">
+    <div class="card-title">6.1 图表清单（6 个，3行×2列）</div>
+    <table>
+        <tr><th>位置</th><th>图表</th><th>类型</th><th>数据</th><th>与当前对比</th></tr>
+        <tr><td>1行左</td><td><strong>RPM 趋势</strong></td><td>面积图</td><td>RPM / 成功 / 失败 / 429 / 400</td><td>保留，无变化</td></tr>
+        <tr><td>1行右</td><td><strong>成功率</strong></td><td>折线图</td><td>成功率% + 95%参考线</td><td>保留，增加参考线</td></tr>
+        <tr><td>2行左</td><td><strong>每分钟消耗</strong></td><td>柱状图</td><td>费用(粒度自适应)</td><td>保留，无变化</td></tr>
+        <tr><td>2行右</td><td><strong>延迟趋势</strong></td><td>折线图</td><td>P50/P95/P99 + 流式/非流式切换</td><td>合并原来2个图为1个</td></tr>
+        <tr><td>3行左</td><td><strong>TPM 趋势</strong></td><td>堆叠面积</td><td>Prompt/Completion/Cache Creation/Cache Token</td><td>保留，无变化</td></tr>
+        <tr><td>3行右</td><td><strong>缓存统计</strong></td><td>组合图</td><td>命中次数(柱)+命中率(线)+Token占比(线)</td><td>合并原来3个图为1个</td></tr>
+    </table>
+    <p><strong>效果</strong>：图表从 9 个压缩为 6 个，信息不减少，阅读负担明显降低。</p>
+</div>
+
+<div class="card">
+    <div class="card-title">6.2 时间粒度自适应</div>
+    <table>
+        <tr><th>时间范围</th><th>X 轴粒度</th><th>约数据点数</th></tr>
+        <tr><td>今日</td><td>1 分钟</td><td>~当前分钟数</td></tr>
+        <tr><td>本月</td><td>1 小时</td><td>~当前天数×24</td></tr>
+        <tr><td>自定义 ≤ 1天</td><td>1 分钟</td><td>≤1440</td></tr>
+        <tr><td>自定义 1-7天</td><td>5 分钟</td><td>≤2016</td></tr>
+        <tr><td>自定义 &gt;7天</td><td>1 小时</td><td>视天数</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">6.3 图表优化对照</div>
+    <table>
+        <tr><th>当前问题</th><th>优化方案</th></tr>
+        <tr><td>缓存相关 3 个图（命中次数/命中率/Token占比）过于分散</td><td>合并为 1 个组合图，左轴命中次数柱状，右轴命中率+Token占比折线</td></tr>
+        <tr><td>流式 TTFT 和非流式耗时分两个图</td><td>合并为 1 个图，通过图例 toggle 切换"流式/非流式"</td></tr>
+        <tr><td>成功率无基准线，37% 看不出好坏</td><td>增加 95% 绿色虚线参考线</td></tr>
+        <tr><td>错误突增时图表无标记</td><td>错误率突增时间点标橙色竖线 + 气泡提示</td></tr>
+        <tr><td>无维度拆分视角（只有时间轴）</td><td>新增底部"维度分布区"（详见第7节）</td></tr>
+    </table>
+</div>
+
+<h2 id="s8">8. 维度分布区（新增优化）</h2>
+
+<div class="card">
+    <div class="card-title">7.1 设计目的</div>
+    <div class="highlight-blue highlight">
+        <strong>补充视角</strong>：当前看板只有时间维度（趋势），缺少"按模型"和"按密钥"的分布分析。新增维度分布区，回答"钱花在哪了？哪个密钥用得最多？"
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">7.2 布局与切换</div>
+    <p>位于趋势图下方，提供维度切换按钮：</p>
+    <table>
+        <tr><th>维度</th><th>左侧：占比饼图</th><th>右侧：排名柱状图</th></tr>
+        <tr><td><strong>按模型</strong>（默认）</td><td>各模型费用占比环形图</td><td>模型排名 Top5（可切换指标：请求数/Token/费用）</td></tr>
+        <tr><td><strong>按密钥</strong></td><td>各密钥费用占比环形图</td><td>密钥排名 Top5（可切换指标：请求数/Token/费用）</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">7.3 交互行为</div>
+    <ul>
+        <li><strong>点击排名条目</strong> → 顶部筛选器自动切换到该模型/密钥，所有趋势图联动过滤，相当于 drill-down</li>
+        <li><strong>点击"查看全部"</strong> → 展开显示全部模型/密钥排名（折叠 Top5 以外的）</li>
+        <li><strong>条目旁"→"图标</strong> → 跳转到对应管理页（密钥管理/日志管理）</li>
+        <li>饼图悬停 → tooltip 展示该项的请求数、Token、费用绝对值</li>
+    </ul>
+</div>
+
+<h2 id="s9">9. 异常提示设计</h2>
+
+<div class="card">
+    <div class="card-title">8.1 KPI 卡片异常标记</div>
+    <table>
+        <tr><th>指标</th><th>条件</th><th>表现</th></tr>
+        <tr><td>成功率</td><td>&lt; 95%</td><td>数值橙色 + 卡片左边框橙色</td></tr>
+        <tr><td>成功率</td><td>&lt; 80%</td><td>数值红色 + 卡片左边框红色 + "异常"角标</td></tr>
+        <tr><td>总消耗</td><td>&gt; 近7日日均×2</td><td>数值橙色 + "费用突增"标签</td></tr>
+        <tr><td>平均延迟</td><td>P95 &gt; 5000ms</td><td>数值橙色</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">8.2 图表内异常标注</div>
+    <ul>
+        <li><strong>橙色竖线</strong>：RPM 图上，5分钟窗口错误率 &gt; 10% 时自动标注</li>
+        <li><strong>红色背景区域</strong>：延迟图中 P95 超 5s 的时段用半透明红色背景覆盖</li>
+        <li><strong>绿色虚线</strong>：成功率图 95% 参考线</li>
+        <li><strong>灰色虚线</strong>：费用图的日均参考线</li>
+    </ul>
+</div>
+
+<div class="card">
+    <div class="card-title">8.3 全局通知条（系统公告入口）</div>
+    <p>页面最顶部可展示一条系统公告横幅（非看板功能，是全局组件）：</p>
+    <ul>
+        <li>有紧急/重要公告时展示，可关闭</li>
+        <li>右上角铃铛 badge 提示未读公告数量</li>
+        <li>后续对接消息中心后由消息中心统一管控</li>
+    </ul>
+</div>
+
+<h2 id="s10">10. 交互规范与暗色主题</h2>
+
+<div class="card">
+    <div class="card-title">9.1 图表通用交互</div>
+    <table>
+        <tr><th>交互</th><th>说明</th></tr>
+        <tr><td>Hover tooltip</td><td>十字线 + 精确数值气泡</td></tr>
+        <tr><td>多图联动</td><td>hover 一个图时其他图同步显示同时刻十字线</td></tr>
+        <tr><td>图例开关</td><td>点击图例项 toggle 显隐对应数据线</td></tr>
+        <tr><td>框选缩放</td><td>鼠标拖拽框选时间段缩放，双击恢复</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">9.2 暗色主题配色（匹配 ClawdRouter）</div>
+    <table>
+        <tr><th>用途</th><th>色值</th><th>说明</th></tr>
+        <tr><td>页面背景</td><td>#0f1629</td><td>深蓝黑</td></tr>
+        <tr><td>卡片/图表背景</td><td>#1a2035</td><td>深灰蓝</td></tr>
+        <tr><td>主色/主线条</td><td>#667eea</td><td>蓝紫（品牌色）</td></tr>
+        <tr><td>成功/正向</td><td>#4ade80</td><td>绿色</td></tr>
+        <tr><td>错误/失败</td><td>#f87171</td><td>红色</td></tr>
+        <tr><td>警告/429</td><td>#fbbf24</td><td>橙黄</td></tr>
+        <tr><td>辅助1</td><td>#a78bfa</td><td>浅紫</td></tr>
+        <tr><td>辅助2</td><td>#06b6d4</td><td>青色</td></tr>
+        <tr><td>主文字</td><td>#e2e8f0</td><td>浅灰白</td></tr>
+        <tr><td>次要文字</td><td>#94a3b8</td><td>灰色</td></tr>
+        <tr><td>边框/分割</td><td>#2a3352</td><td>深蓝灰</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">9.3 加载与空状态</div>
+    <ul>
+        <li>首屏加载 → 骨架屏（灰色脉冲占位块）</li>
+        <li>自动刷新中 → KPI 数值轻微淡入动画，不阻断浏览</li>
+        <li>无数据 → 图表区"所选时间段暂无数据，请调整筛选条件"</li>
+    </ul>
+</div>
+
+<h2 id="s11">11. 数据指标定义</h2>
+
+<div class="card">
+    <div class="card-title">10.1 指标口径</div>
+    <table>
+        <tr><th>指标</th><th>计算</th><th>口径说明</th></tr>
+        <tr><td>总消耗</td><td>SUM(请求费用)</td><td>费用=输入Token×输入单价+输出Token×输出单价</td></tr>
+        <tr><td>RPM</td><td>COUNT / 分钟</td><td>含成功+失败，不含客户端取消</td></tr>
+        <tr><td>成功率</td><td>2xx / all × 100%</td><td>400/401/403 不计为失败（客户端错误）</td></tr>
+        <tr><td>总Token</td><td>SUM(prompt+completion)</td><td>含 cache tokens</td></tr>
+        <tr><td>平均延迟</td><td>P50(TTFT)</td><td>仅统计 2xx 成功请求</td></tr>
+        <tr><td>缓存命中率</td><td>有cache请求数/总数</td><td>仅统计支持缓存的模型</td></tr>
+        <tr><td>缓存Token占比</td><td>cache_tokens/all_tokens</td><td>含 creation + read</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">10.2 错误码归类</div>
+    <table>
+        <tr><th>图例/分类</th><th>错误码</th><th>计入失败率</th></tr>
+        <tr><td>成功</td><td>200, 201</td><td>否（分母）</td></tr>
+        <tr><td>限流</td><td>429</td><td>是</td></tr>
+        <tr><td>服务端错误</td><td>500, 502, 503, 504</td><td>是</td></tr>
+        <tr><td>客户端错误</td><td>400, 401, 403</td><td>否</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-title">10.3 性能要求</div>
+    <table>
+        <tr><th>场景</th><th>指标</th></tr>
+        <tr><td>KPI 卡片首次加载</td><td>&lt; 1 秒</td></tr>
+        <tr><td>图表首次加载</td><td>&lt; 2 秒</td></tr>
+        <tr><td>筛选切换刷新</td><td>&lt; 1.5 秒</td></tr>
+        <tr><td>30s 自动刷新</td><td>增量更新 &lt; 500ms</td></tr>
+    </table>
+</div>
+
+</div>
+</body>
+</html>

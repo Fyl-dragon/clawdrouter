@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Price Center - 控制台原型</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --panel: #ffffff;
+            --line: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --success: #16a34a;
+            --warning: #d97706;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); }
+        .page { max-width: 1440px; margin: 0 auto; padding: 24px; }
+        .hero { background: linear-gradient(135deg, #1d4ed8, #4338ca); color: #fff; border-radius: 18px; padding: 28px; margin-bottom: 18px; }
+        .hero h1 { font-size: 28px; margin-bottom: 8px; }
+        .hero p { font-size: 14px; line-height: 1.7; opacity: 0.95; max-width: 860px; }
+        .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+        .kpi, .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+        .kpi { padding: 16px; }
+        .kpi .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+        .kpi .value { font-size: 28px; font-weight: 700; }
+        .toolbar { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+        .chip, .search { height: 36px; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--muted); font-size: 13px; }
+        .search { flex: 1 1 280px; padding: 0 12px; min-width: 260px; }
+        .chip { padding: 0 12px; }
+        .content { display: grid; grid-template-columns: 1fr 340px; gap: 16px; }
+        .table-head, .row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr 180px; gap: 12px; padding: 14px 16px; align-items: center; }
+        .table-head { color: var(--muted); font-size: 12px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+        .row { border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+        .row:last-child { border-bottom: none; }
+        .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .badge.primary { background: var(--primary-soft); color: var(--primary); }
+        .badge.success { background: #ecfdf5; color: var(--success); }
+        .badge.warning { background: #fff7ed; color: var(--warning); }
+        .side { padding: 16px; }
+        .side h3 { font-size: 15px; margin-bottom: 12px; }
+        .side .item { padding: 10px 0; border-bottom: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
+        .side .item:last-child { border-bottom: none; }
+        @media (max-width: 1100px) {
+            .kpis { grid-template-columns: repeat(2, 1fr); }
+            .content { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <section class="hero">
+            <h1>Model Price Center</h1>
+            <p>这里放功能定位、业务边界和页面价值说明。建议补充模型、渠道、计费、异步任务或结算相关约束，而不是只写界面说明。</p>
+        </section>
+
+        <section class="kpis">
+            <div class="kpi"><div class="label">核心对象总数</div><div class="value">128</div></div>
+            <div class="kpi"><div class="label">活跃中</div><div class="value">24</div></div>
+            <div class="kpi"><div class="label">异常待处理</div><div class="value">6</div></div>
+            <div class="kpi"><div class="label">本月成本变化</div><div class="value">+8.3%</div></div>
+        </section>
+
+        <section class="toolbar">
+            <div class="search">搜索关键词 / 模型 / 租户 / 渠道 / 任务编号</div>
+            <div class="chip">模型家族</div>
+            <div class="chip">渠道类型</div>
+            <div class="chip">状态</div>
+            <div class="chip">时间范围</div>
+        </section>
+
+        <section class="content">
+            <div class="panel">
+                <div class="table-head">
+                    <div>对象</div>
+                    <div>模型 / 渠道</div>
+                    <div>计费单位</div>
+                    <div>状态</div>
+                    <div>最近更新时间</div>
+                    <div>操作</div>
+                </div>
+                <div class="row">
+                    <div>示例记录 A</div>
+                    <div><span class="badge primary">Claude / AWS</span></div>
+                    <div>USD / 1M tokens</div>
+                    <div><span class="badge success">正常</span></div>
+                    <div>2026-05-20 18:30</div>
+                    <div>查看详情 / 编辑</div>
+                </div>
+                <div class="row">
+                    <div>示例记录 B</div>
+                    <div><span class="badge primary">Seedance / 火山</span></div>
+                    <div>按任务 / 时长</div>
+                    <div><span class="badge warning">待处理</span></div>
+                    <div>2026-05-20 17:12</div>
+                    <div>查看详情 / 处理</div>
+                </div>
+            </div>
+
+            <aside class="panel side">
+                <h3>设计提醒</h3>
+                <div class="item">明确这个页面的核心对象，是模型、渠道、任务、合同还是结算单。</div>
+                <div class="item">把官方价格、渠道成本和客户报价分开展示。</div>
+                <div class="item">异步能力需要有结果生命周期、过期和回调说明。</div>
+                <div class="item">跨云厂商场景要保留 region / project / subscription / account 等字段差异。</div>
+            </aside>
+        </section>
+    </div>
+</body>
+</html>

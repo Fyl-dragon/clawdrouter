@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资源池动态路由策略 - 产品设计文档 V4.0</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --success: #34a853;
+            --warning: #f9ab00;
+            --danger: #ea4335;
+            --purple: #7c3aed;
+            --gray-50: #f8f9fa;
+            --gray-100: #f1f3f4;
+            --gray-200: #e8eaed;
+            --gray-300: #dadce0;
+            --gray-600: #5f6368;
+            --gray-800: #3c4043;
+            --gray-900: #202124;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            line-height: 1.8;
+            color: var(--gray-900);
+            background: #fff;
+            padding: 40px 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        h2 { font-size: 22px; font-weight: 600; margin-top: 48px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); }
+        h3 { font-size: 18px; font-weight: 600; margin-top: 32px; margin-bottom: 12px; color: var(--gray-800); }
+        h4 { font-size: 15px; font-weight: 600; margin-top: 24px; margin-bottom: 8px; color: var(--gray-600); }
+        p { margin-bottom: 12px; color: var(--gray-800); }
+
+        .doc-meta { color: var(--gray-600); font-size: 14px; margin-bottom: 32px; }
+        .doc-meta span { margin-right: 24px; }
+
+        table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 14px; }
+        th, td { padding: 10px 14px; text-align: left; border: 1px solid var(--gray-300); }
+        th { background: var(--gray-100); font-weight: 600; color: var(--gray-800); }
+        tr:hover td { background: var(--gray-50); }
+        .highlight-row { background: #e8f0fe !important; }
+
+        code { background: var(--gray-100); padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: 'SF Mono', 'Fira Code', monospace; }
+        pre { background: var(--gray-900); color: #e8eaed; padding: 20px 24px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 16px 0 24px; }
+
+        .callout { padding: 16px 20px; border-radius: 8px; margin: 16px 0; font-size: 14px; }
+        .callout-info { background: #e8f0fe; border-left: 4px solid var(--primary); }
+        .callout-warning { background: #fef7e0; border-left: 4px solid var(--warning); }
+        .callout-danger { background: #fce8e6; border-left: 4px solid var(--danger); }
+        .callout-success { background: #e6f4ea; border-left: 4px solid var(--success); }
+        .callout-purple { background: #f3e8ff; border-left: 4px solid var(--purple); }
+
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+        .badge-primary { background: #e8f0fe; color: var(--primary); }
+        .badge-success { background: #e6f4ea; color: var(--success); }
+        .badge-warning { background: #fef7e0; color: #e37400; }
+        .badge-danger { background: #fce8e6; color: var(--danger); }
+        .badge-purple { background: #f3e8ff; color: var(--purple); }
+
+        ul, ol { margin: 8px 0 16px 24px; }
+        li { margin-bottom: 6px; }
+
+        .flow-diagram { background: var(--gray-50); border: 1px solid var(--gray-300); border-radius: 8px; padding: 24px; margin: 16px 0 24px; font-family: 'SF Mono', monospace; font-size: 13px; line-height: 1.5; overflow-x: auto; white-space: pre; }
+
+        .config-panel { background: #fff; border: 1px solid var(--gray-300); border-radius: 12px; padding: 32px; margin: 24px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .config-panel h4 { margin-top: 0; font-size: 16px; color: var(--gray-900); }
+        .config-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--gray-200); }
+        .config-section:first-of-type { margin-top: 16px; padding-top: 0; border-top: none; }
+        .config-section-title { font-size: 15px; font-weight: 600; color: var(--gray-800); margin-bottom: 16px; }
+
+        .config-row { display: flex; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+        .config-label { width: 140px; font-size: 14px; color: var(--gray-600); flex-shrink: 0; text-align: right; padding-right: 12px; }
+        .config-input { padding: 6px 12px; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 14px; width: 80px; text-align: center; background: #fff; }
+        .config-select { padding: 6px 12px; border: 1px solid var(--gray-300); border-radius: 6px; font-size: 14px; background: #fff; min-width: 140px; }
+        .config-unit { font-size: 13px; color: var(--gray-600); margin-left: 4px; }
+        .config-desc { font-size: 12px; color: var(--gray-600); margin-left: 16px; }
+
+        .radio-group { display: flex; gap: 20px; align-items: center; }
+        .radio-group label { display: flex; align-items: center; gap: 4px; font-size: 14px; cursor: pointer; }
+
+        .model-channels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0 24px; }
+        .model-card { border: 1px solid var(--gray-300); border-radius: 8px; padding: 16px 20px; }
+        .model-card h5 { font-size: 14px; font-weight: 600; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--gray-200); }
+        .model-card ul { list-style: none; margin: 0; padding: 0; }
+        .model-card li { font-size: 13px; padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+
+        .channel-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .dot-low { background: var(--success); }
+        .dot-mid { background: var(--warning); }
+        .dot-high { background: var(--danger); }
+
+        .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+        .compare-card { border: 1px solid var(--gray-300); border-radius: 12px; padding: 24px; }
+        .compare-card.recommended { border-color: var(--purple); border-width: 2px; position: relative; }
+        .compare-card.recommended::after { content: "推荐"; position: absolute; top: -10px; right: 16px; background: var(--purple); color: #fff; padding: 2px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+        .compare-card h5 { font-size: 16px; margin-bottom: 12px; }
+        .compare-card ul { font-size: 13px; }
+
+        .zone-bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; margin: 16px 0; font-size: 12px; font-weight: 500; }
+        .zone-bar div { display: flex; align-items: center; justify-content: center; color: #fff; }
+        .zone-danger { background: var(--danger); }
+        .zone-warning { background: var(--warning); color: var(--gray-900) !important; }
+        .zone-success { background: var(--success); }
+
+        .scenario-card { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 20px 24px; margin: 12px 0; }
+        .scenario-card h5 { font-size: 15px; margin-bottom: 8px; }
+        .scenario-metrics { display: flex; gap: 24px; margin: 8px 0; flex-wrap: wrap; }
+        .metric { font-size: 13px; }
+        .metric-label { color: var(--gray-600); }
+        .metric-value { font-weight: 600; margin-left: 4px; }
+
+        .toc { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 24px 32px; margin: 24px 0 40px; }
+        .toc h3 { margin-top: 0; margin-bottom: 12px; }
+        .toc ol { margin: 0; padding-left: 20px; }
+        .toc li { margin-bottom: 4px; font-size: 14px; }
+        .toc a { color: var(--primary); text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+
+        .auto-dashboard { background: linear-gradient(135deg, #f8f9ff 0%, #f0f4ff 100%); border: 1px solid #c7d2fe; border-radius: 12px; padding: 24px 32px; margin: 24px 0; }
+        .auto-dashboard h5 { color: var(--purple); margin-bottom: 16px; font-size: 15px; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .dashboard-item { background: #fff; border-radius: 8px; padding: 14px 16px; border: 1px solid #e0e7ff; }
+        .dashboard-item .label { font-size: 12px; color: var(--gray-600); }
+        .dashboard-item .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+        .dashboard-item .trend { font-size: 11px; margin-top: 2px; }
+        .trend-up { color: var(--danger); }
+        .trend-down { color: var(--success); }
+
+        @media print { body { padding: 20px; } .config-panel { break-inside: avoid; } }
+    </style>
+</head>
+<body>
+
+<h1>资源池动态路由策略 产品设计文档</h1>
+<div class="doc-meta">
+    <span>版本：V4.0</span>
+    <span>日期：2026-05-20</span>
+    <span>状态：Draft</span>
+    <span>核心变更：新增客户折扣驱动的货源分层路由</span>
+</div>
+
+<div class="toc">
+    <h3>目录</h3>
+    <ol>
+        <li><a href="#s1">背景与目标</a></li>
+        <li><a href="#s2">各模型系列货源渠道</a></li>
+        <li><a href="#s3">路由策略总览</a></li>
+        <li><a href="#s4">全自动智能路由 — 核心设计</a></li>
+        <li><a href="#s4a">客户折扣驱动的货源分层</a></li>
+        <li><a href="#s5">自动健康评估引擎</a></li>
+        <li><a href="#s6">自动流量调度算法</a></li>
+        <li><a href="#s7">自动降级与恢复</a></li>
+        <li><a href="#s8">强制重试规则</a></li>
+        <li><a href="#s9">运营配置界面（极简版）</a></li>
+        <li><a href="#s10">系统自动决策看板</a></li>
+        <li><a href="#s11">场景举例</a></li>
+        <li><a href="#s12">监控与告警</a></li>
+    </ol>
+</div>
+
+<!-- ==================== Section 1 ==================== -->
+<h2 id="s1">1. 背景与目标</h2>
+
+<h3>1.1 业务背景</h3>
+<p>平台对接 OpenAI、Claude、Gemini、豆包等主流模型，通过资源池聚合多个货源渠道提升并发。不同模型系列的渠道数量和特征不同：</p>
+<ul>
+    <li>OpenAI/Claude 系列：低价第三方渠道 + 正规官方渠道（2 渠道）</li>
+    <li>Google 系列：AIStudio + VertexAI + PT（3 渠道）</li>
+    <li>豆包系列：火山方舟官方（本期 1 渠道，后续可扩第三方）</li>
+</ul>
+
+<p>随着客户报价体系成熟，同一个模型不再只存在"统一路由"问题，还会出现<strong>同模型、不同客户、不同成交折扣</strong>下的货源匹配问题。例如客户 A 以 65 折成交，客户 B 以 8 折成交，如果两者都长期使用同一条高质量正规货源，平台毛利会被压缩；如果两者都走低价第三方货源，高折扣客户的质量体验又不匹配其价格。</p>
+
+<div class="callout callout-warning">
+    <strong>新的业务矛盾</strong>：客户会通过缓存命中、首字延迟、错误特征、上下文一致性等方式反向测试平台背后是否频繁替换货源，或者是否使用第三方低价货源。因此路由策略不仅要算成本和质量，还要控制客户感知到的货源稳定性。
+</div>
+
+<h3>1.2 核心问题</h3>
+<div class="callout callout-warning">
+    <strong>现有手动配置策略的痛点：</strong>
+    <ul style="margin-top:8px;">
+        <li>运营人员需要理解"健康分权重"、"降级阈值"、"熔断区间"等技术概念</li>
+        <li>阈值设置需要经验判断，设错了要么成本浪费要么质量下降</li>
+        <li>不同模型、不同时段的最优参数不同，人工难以跟踪调整</li>
+        <li>运营只想"把货源配好，系统自己跑"，不想当调度专家</li>
+    </ul>
+</div>
+
+<h3>1.3 设计目标</h3>
+<ol>
+    <li><strong>零配置调度</strong>：运营只需录入货源、指定重试渠道，无需设置任何阈值或权重</li>
+    <li><strong>自动最优</strong>：系统根据实时 + 历史数据自动学习最优路由分配</li>
+    <li><strong>质量保底</strong>：低价渠道报错时强制重试到正规渠道，不丢请求</li>
+    <li><strong>成本最优</strong>：在保障质量的前提下自动最大化低成本渠道使用率</li>
+    <li><strong>可观测</strong>：运营可以看到系统在做什么决策，但不需要干预</li>
+    <li><strong>价格分层</strong>：根据客户成交折扣、客户等级和毛利要求，自动匹配不同质量档位的货源组合</li>
+    <li><strong>货源稳定</strong>：为客户维持相对稳定的货源指纹，避免频繁切换导致客户通过缓存或延迟特征感知异常</li>
+</ol>
+
+<h3>1.4 为什么不采用"100% 低价 + 报错重试"？</h3>
+
+<div class="callout callout-info">
+    <strong>设计权衡</strong>：直觉上"全部打低价，报错了再重试"是成本最低的方案。为什么不直接这样做？
+</div>
+
+<p>答案是：<strong>低错误率时两者几乎等价，高错误率时纯重试策略有严重问题</strong>。</p>
+
+<table>
+    <thead>
+        <tr><th>问题</th><th>影响</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>超时型错误的延迟代价</strong></td>
+            <td>用户等待时间翻3-10倍</td>
+            <td>504超时需等10-30s才知道失败，再重试又等1-2s。用户可能已经关页面了</td>
+        </tr>
+        <tr>
+            <td><strong>重试渠道并发冲击</strong></td>
+            <td>可能引发级联故障</td>
+            <td>低价渠道突发40%错误率 → 40%流量瞬间涌入重试渠道 → 重试渠道可能被打满</td>
+        </tr>
+        <tr>
+            <td><strong>Streaming中断无法重试</strong></td>
+            <td>响应中断，用户体验极差</td>
+            <td>流式输出到一半连接断了，无法无缝续传</td>
+        </tr>
+        <tr>
+            <td><strong>实际成本未必更低</strong></td>
+            <td>重复计费</td>
+            <td>失败请求也可能被上游计费 + 重试又花一次钱 = 一个请求花两份钱</td>
+        </tr>
+        <tr>
+            <td><strong>P95延迟恶化</strong></td>
+            <td>SLA风险</td>
+            <td>5%错误率意味着5%用户的延迟是正常值的2-10倍，P95指标爆表</td>
+        </tr>
+    </tbody>
+</table>
+
+<h4>本方案的平衡策略</h4>
+
+<p>自动动态路由实际上在低价渠道健康时<strong>接近 100% 打低价</strong>：</p>
+
+<pre>低价渠道健康分 96 → 可用度 0.96 → 系统自动分配约 96% 流量到低价渠道
+
+效果上接近"100%低价+重试"，但多了一层保护：
+当系统检测到错误率开始上升时，提前把部分流量切走，
+而不是等报错打到用户脸上才去重试。
+
+对比：
+- 纯重试模式：100个请求 → 10个报错 → 10个用户感受到延迟翻倍 → 然后重试
+- 自动动态：检测到错误率上升 → 主动减少到低价的流量 → 只有极少用户感受到重试延迟</pre>
+
+<div class="callout callout-success">
+    <strong>总结</strong>：自动动态策略的本质是"<strong>预防式分流</strong>"而非"<strong>事后重试</strong>"。
+    正常时它和"100%低价"没区别；异常时它比"100%低价+重试"体验更好——因为它在错误率刚抬头时就开始分流，而不是让用户一个个去撞墙再重试。
+</div>
+
+<!-- ==================== Section 2 ==================== -->
+<h2 id="s2">2. 各模型系列货源渠道</h2>
+
+<div class="model-channels">
+    <div class="model-card">
+        <h5>OpenAI 系列</h5>
+        <ul>
+            <li><span class="channel-dot dot-low"></span> 第三方低价渠道</li>
+            <li><span class="channel-dot dot-high"></span> Azure OpenAI <span class="badge badge-primary">重试渠道</span></li>
+        </ul>
+    </div>
+    <div class="model-card">
+        <h5>Claude 系列</h5>
+        <ul>
+            <li><span class="channel-dot dot-low"></span> 第三方低价渠道</li>
+            <li><span class="channel-dot dot-high"></span> AWS Claude <span class="badge badge-primary">重试渠道</span></li>
+        </ul>
+    </div>
+    <div class="model-card">
+        <h5>Google 系列</h5>
+        <ul>
+            <li><span class="channel-dot dot-low"></span> AIStudio</li>
+            <li><span class="channel-dot dot-mid"></span> VertexAI</li>
+            <li><span class="channel-dot dot-high"></span> PT <span class="badge badge-primary">重试渠道</span></li>
+        </ul>
+    </div>
+    <div class="model-card">
+        <h5>豆包系列</h5>
+        <ul>
+            <li><span class="channel-dot dot-high"></span> 火山方舟官方 <span class="badge badge-primary">当前主渠道</span></li>
+            <li><span class="channel-dot dot-low"></span> 第三方渠道 <span class="badge badge-warning">预留扩展</span></li>
+        </ul>
+    </div>
+</div>
+
+<!-- ==================== Section 3 ==================== -->
+<h2 id="s3">3. 路由策略总览</h2>
+
+<div class="compare-grid">
+    <div class="compare-card">
+        <h5>手动动态路由（V2）</h5>
+        <p style="font-size:13px; color:var(--gray-600);">适合有技术背景的运营团队</p>
+        <ul>
+            <li>需要手动配置健康分权重</li>
+            <li>需要手动配置降级阈值</li>
+            <li>需要理解区间概念</li>
+            <li>参数调优依赖经验</li>
+            <li>不同模型需要不同配置</li>
+        </ul>
+    </div>
+    <div class="compare-card recommended">
+        <h5>全自动智能路由（V4）</h5>
+        <p style="font-size:13px; color:var(--purple);">推荐 — 适合所有运营人员</p>
+        <ul>
+            <li><strong>运营只需配置：货源渠道 + 重试渠道 + 客户折扣档位</strong></li>
+            <li>系统自动学习最优权重和阈值</li>
+            <li>系统根据客户折扣自动选择货源质量档</li>
+            <li>基于历史数据持续优化</li>
+            <li>控制客户可感知的货源切换频率</li>
+            <li>自动适应不同模型和客户价格特征</li>
+        </ul>
+    </div>
+</div>
+
+<p>资源池现支持五类路由策略：</p>
+<table>
+    <thead>
+        <tr><th>策略</th><th>配置复杂度</th><th>说明</th><th>适用场景</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>成本优先</td><td>无需配置</td><td>始终走最低成本渠道</td><td>批量/离线任务</td></tr>
+        <tr><td>加权轮训</td><td>低</td><td>按固定比例分配</td><td>固定分流</td></tr>
+        <tr><td>延迟优先</td><td>无需配置</td><td>始终走最低延迟渠道</td><td>实时对话</td></tr>
+        <tr><td>手动动态</td><td><span class="badge badge-warning">高</span></td><td>手动配置阈值和权重</td><td>需要精细控制的场景</td></tr>
+        <tr class="highlight-row"><td><strong>客户分层自动动态</strong></td><td><span class="badge badge-success">低</span></td><td>系统按客户折扣、毛利底线、渠道健康分和货源稳定性全自动调度</td><td><strong>商业化模型路由（推荐）</strong></td></tr>
+    </tbody>
+</table>
+
+<!-- ==================== Section 4 ==================== -->
+<h2 id="s4">4. 全自动智能路由 — 核心设计</h2>
+
+<h3>4.1 设计理念</h3>
+
+<div class="callout callout-purple">
+    <strong>核心思想</strong>：运营负责"配什么渠道、客户卖什么价"，系统负责"怎么调度"。系统不仅根据路况（健康指标）选择路线（渠道），还要根据客户票价决定座舱等级，并维持客户可感知的货源稳定性。
+</div>
+
+<p><strong>运营只需做的事：</strong></p>
+<ol>
+    <li>将货源渠道录入资源池</li>
+    <li>指定哪个是重试渠道（正规货源）</li>
+    <li>维护客户成交折扣、客户等级或价格策略</li>
+    <li>完成。剩下的交给系统。</li>
+</ol>
+
+<p><strong>系统自动完成的事：</strong></p>
+<ul>
+    <li>自动采集每个渠道的延迟、错误率等指标</li>
+    <li>自动读取客户成交折扣、客户等级、毛利底线和可用货源档位</li>
+    <li>自动计算每个渠道的综合健康分（权重自动学习，无需人工设置）</li>
+    <li>自动决定每个客户在各渠道间的最优分配比例</li>
+    <li>自动降级（渠道变差时减少其流量）和回切（渠道恢复时增加其流量）</li>
+    <li>自动保障底线（报错必重试到正规渠道）</li>
+    <li>自动控制客户级货源粘性，避免单个客户短时间内频繁感知到货源切换</li>
+</ul>
+
+<h3>4.2 自动路由三层架构</h3>
+
+<div class="flow-diagram">
+┌─────────────────────────────────────────────────────────────────────────┐
+│                         Layer 1: 数据采集层                               │
+│                                                                          │
+│   实时采集：渠道健康、客户折扣、客户等级、毛利底线、货源粘性、缓存特征             │
+│   滑动窗口：1分钟（实时）+ 5分钟（短期）+ 1小时（趋势）                       │
+└──────────────────────────────────┬──────────────────────────────────────┘
+                                   │
+                                   ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      Layer 2: 智能决策层（核心）                            │
+│                                                                          │
+│   ┌──────────────┐  ┌──────────────────┐  ┌────────────────────┐       │
+│   │ 健康评估引擎  │  │ 客户分层决策引擎   │  │  货源稳定性控制器   │       │
+│   │ (自动权重)   │  │ (折扣/毛利/档位)   │  │  (粘性/探测风险)   │       │
+│   └──────────────┘  └──────────────────┘  └────────────────────┘       │
+└──────────────────────────────────┬──────────────────────────────────────┘
+                                   │
+                                   ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                       Layer 3: 执行保障层                                 │
+│                                                                          │
+│   ┌──────────────────┐  ┌──────────────┐  ┌────────────────────┐       │
+│   │ 强制重试（报错→  │  │  渐进式调流   │  │  探针恢复机制       │       │
+│   │ 重试渠道）       │  │  (平滑过渡)   │  │  (自动回切)        │       │
+│   └──────────────────┘  └──────────────┘  └────────────────────┘       │
+└─────────────────────────────────────────────────────────────────────────┘
+</div>
+
+<!-- ==================== Section 4A ==================== -->
+<h2 id="s4a">4A. 客户折扣驱动的货源分层</h2>
+
+<h3>4A.1 为什么要按客户折扣分层</h3>
+
+<p>同一个模型对外销售时，不同客户可能拿到不同成交折扣。成交折扣越低，平台可承受的上游成本越低；成交折扣越高，客户对稳定性、延迟和货源质量的预期也越高。因此资源池不能只按"模型"做统一调度，还需要引入<strong>客户级路由画像</strong>。</p>
+
+<table>
+    <thead>
+        <tr><th>客户成交折扣</th><th>客户类型</th><th>推荐货源策略</th><th>平台目标</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>≤ 65 折</strong></td>
+            <td>价格敏感客户 / 低毛利客户</td>
+            <td>优先使用低成本第三方货源，保留少量正规货源兜底和稳定性校准</td>
+            <td>优先保毛利，质量达到基础 SLA</td>
+        </tr>
+        <tr>
+            <td><strong>65 折 - 8 折</strong></td>
+            <td>标准客户 / 中毛利客户</td>
+            <td>低成本货源 + 中高质量货源混合，按健康分动态调节</td>
+            <td>兼顾毛利和体验</td>
+        </tr>
+        <tr>
+            <td><strong>≥ 8 折</strong></td>
+            <td>高价值客户 / 高毛利客户</td>
+            <td>优先使用正规或高稳定货源，低价第三方仅作为补充或低峰时段流量</td>
+            <td>优先保障质量、稳定性和客户信任</td>
+        </tr>
+        <tr>
+            <td><strong>定制价 / 战略客户</strong></td>
+            <td>关键客户</td>
+            <td>可绑定专属货源组、固定主渠道或指定禁用第三方货源</td>
+            <td>按合同承诺交付</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>4A.2 客户级路由画像</h3>
+
+<p>系统为每个客户、每个模型维护一份路由画像，用于决定该客户在资源池中的货源可用范围和分配倾向。</p>
+
+<pre>客户级路由画像 = {
+  tenant_id,
+  model_id,
+  sale_discount,          // 例如 0.65 / 0.80
+  customer_tier,          // 低价 / 标准 / 高价值 / 战略
+  min_gross_margin,       // 最低毛利要求
+  allowed_source_grades,  // 可用货源档位：低价 / 标准 / 优质 / 专属
+  preferred_source_group, // 首选货源组
+  source_stickiness,      // 货源粘性等级：低 / 中 / 高 / 锁定
+  detection_risk_level    // 客户探测风险：普通 / 关注 / 高风险
+}</pre>
+
+<h3>4A.3 货源等级定义</h3>
+
+<table>
+    <thead>
+        <tr><th>货源等级</th><th>典型来源</th><th>成本</th><th>质量</th><th>适配客户</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><span class="badge badge-success">低价货源</span></td>
+            <td>第三方低价渠道、额度型渠道</td>
+            <td>低</td>
+            <td>波动较大</td>
+            <td>低折扣客户、批量任务、可容忍波动场景</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-warning">标准货源</span></td>
+            <td>稳定第三方、常规代理渠道</td>
+            <td>中</td>
+            <td>中等稳定</td>
+            <td>标准客户、常规在线调用</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-primary">优质货源</span></td>
+            <td>Azure OpenAI、AWS Claude、VertexAI 等正规云路线</td>
+            <td>高</td>
+            <td>高稳定</td>
+            <td>高折扣客户、高价值客户、质量敏感场景</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-danger">专属货源</span></td>
+            <td>合同指定、客户专属、保量资源</td>
+            <td>最高</td>
+            <td>最高稳定</td>
+            <td>战略客户、合同承诺客户</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>4A.4 客户探测与货源稳定性</h3>
+
+<p>部分客户会通过缓存、响应速度、错误模式、输出一致性等方式判断平台背后是否使用第三方货源，或是否频繁替换货源。系统需要把这类行为视为<strong>客户探测风险</strong>，并对高风险客户提高货源粘性。</p>
+
+<table>
+    <thead>
+        <tr><th>探测方式</th><th>客户可能观察到的信号</th><th>系统应对策略</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>缓存测试</td>
+            <td>同类请求缓存命中率、响应速度、价格或延迟特征变化</td>
+            <td>同客户同模型优先绑定稳定货源组，减少短时间内跨货源切换</td>
+        </tr>
+        <tr>
+            <td>延迟特征测试</td>
+            <td>TTFT、总耗时、流式输出节奏明显变化</td>
+            <td>切换货源时采用渐进比例，不在高频请求期间突变</td>
+        </tr>
+        <tr>
+            <td>错误模式测试</td>
+            <td>错误码、报错文案、限流特征与官方路线不一致</td>
+            <td>统一平台侧错误封装，内部保留真实渠道审计</td>
+        </tr>
+        <tr>
+            <td>连续请求一致性测试</td>
+            <td>同参数短时间内表现差异过大</td>
+            <td>会话级或时间窗口级货源粘性，降低频繁漂移</td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- ==================== Section 5 ==================== -->
+<h2 id="s5">5. 自动健康评估引擎</h2>
+
+<h3>5.1 自动权重学习</h3>
+
+<p>与手动模式不同，自动模式下<strong>不需要运营配置延迟/报错权重</strong>。系统根据各渠道历史数据自动学习最优权重：</p>
+
+<table>
+    <thead>
+        <tr><th>评估维度</th><th>采集指标</th><th>权重确定方式</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>延迟质量</strong></td>
+            <td>TTFT P50/P95/P99</td>
+            <td rowspan="3">
+                系统自动根据<strong>哪个维度的波动对最终用户体验影响最大</strong>来分配权重。<br>
+                例如：某渠道延迟稳定但偶发 500 错误 → 系统自动加大错误率权重。
+            </td>
+        </tr>
+        <tr>
+            <td><strong>错误率</strong></td>
+            <td>429/500/502/503/504 比例</td>
+        </tr>
+        <tr>
+            <td><strong>可用性</strong></td>
+            <td>成功请求率、超时率</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>5.2 健康分自动计算</h3>
+
+<pre>健康分 = f(延迟指标, 错误率, 可用性)
+
+其中权重由系统通过以下方式自动确定：
+1. 初始阶段（冷启动前72小时）：使用默认权重 延迟40% + 错误率60%
+2. 学习阶段：根据历史数据中"哪些指标恶化时重试率最高"反推权重
+3. 稳定阶段：每小时重新评估权重，微调适应渠道特征变化
+
+自动学习逻辑：
+- 如果某渠道的错误率波动是导致重试的主因 → 自动提高错误率权重
+- 如果某渠道的延迟波动是导致用户体验差的主因 → 自动提高延迟权重
+- 权重每次调整幅度 ≤ 5%，避免剧烈变化</pre>
+
+<h3>5.3 自动基线学习</h3>
+
+<p>系统不需要运营设置"可接受的最大首字延迟"，而是<strong>自动学习每个渠道的正常基线</strong>：</p>
+
+<table>
+    <thead>
+        <tr><th>参数</th><th>手动模式</th><th>自动模式</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>延迟基线</td>
+            <td>运营手动填写 2000ms</td>
+            <td>系统取该渠道近 7 天 P95 延迟的 1.5 倍作为基线，每日更新</td>
+        </tr>
+        <tr>
+            <td>错误率基线</td>
+            <td>运营手动填写阈值</td>
+            <td>系统取该渠道近 7 天错误率均值 + 2倍标准差作为异常线</td>
+        </tr>
+        <tr>
+            <td>降级阈值</td>
+            <td>运营手动设置 90/60</td>
+            <td>系统根据渠道历史稳定性自动确定（稳定渠道阈值高，波动渠道阈值低）</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-info">
+    <strong>自动基线示例</strong>：<br>
+    AIStudio 近7天 TTFT P95 = 800ms → 自动基线 = 800 × 1.5 = 1200ms<br>
+    第三方渠道 近7天 TTFT P95 = 1500ms → 自动基线 = 1500 × 1.5 = 2250ms<br>
+    每个渠道有自己的"正常范围"，而非一刀切的固定值。
+</div>
+
+<!-- ==================== Section 6 ==================== -->
+<h2 id="s6">6. 自动流量调度算法</h2>
+
+<h3>6.1 核心调度逻辑</h3>
+
+<p>系统的调度目标：<strong>在满足客户价格档位和成功率底线的前提下，最大化平台毛利，并维持客户可感知的货源稳定性</strong>。</p>
+
+<pre>调度目标函数：
+  Maximize: 平台毛利 = 客户成交价 - 实际上游成本
+  Subject to:
+    - 整体请求成功率 ≥ 99.5%（含重试后成功）
+    - 单渠道错误率未超过其异常基线
+    - 用户端到端延迟 P95 未超过可接受范围
+    - 当前客户可用货源等级符合成交折扣档位
+    - 同客户同模型短时间内货源切换次数不超过稳定性阈值</pre>
+
+<h3>6.2 自动流量分配规则</h3>
+
+<p>系统先根据客户成交折扣确定该客户可用的货源等级，再根据每个渠道的<strong>实时健康分、成本、毛利和稳定性约束</strong>自动计算流量分配：</p>
+
+<table>
+    <thead>
+        <tr><th>客户/渠道状态</th><th>系统自动行为</th><th>运营视角</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><span class="badge badge-success">低折扣客户 + 所有渠道健康</span></td>
+            <td>优先走低成本货源，保留少量优质货源兜底和稳定性校准</td>
+            <td>看到：低成本货源占比高，毛利达标</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-primary">高折扣客户 + 所有渠道健康</span></td>
+            <td>优先走优质或正规货源，低价货源仅作为补充，不追求最低成本</td>
+            <td>看到：客户体验优先，毛利仍在可接受区间</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-warning">客户当前主货源轻度异常</span></td>
+            <td>系统先在客户允许的货源等级内分流，必要时临时提升到更高等级货源</td>
+            <td>看到：该客户成本上升但体验稳定</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-danger">客户探测风险高</span></td>
+            <td>提高货源粘性，减少跨货源切换，切换时采用会话级或窗口级渐进策略</td>
+            <td>看到：该客户货源切换频率受控</td>
+        </tr>
+    </tbody>
+</table>
+
+<h3>6.3 自动分配算法</h3>
+
+<pre>算法：基于客户价格档位 + 健康分的自适应流量分配
+
+输入：客户成交折扣 + 客户等级 + 各渠道实时健康分 + 渠道成本 + 历史货源指纹
+输出：该客户在当前模型资源池内的货源分配比例
+
+Step 0: 计算客户可用货源集合
+  客户档位 = f(成交折扣, 客户等级, 合同承诺, 最低毛利要求)
+  可用货源 = 该档位允许的货源等级 ∩ 当前健康可用渠道
+  如果客户存在专属货源组 → 优先限制在专属货源组内
+
+Step 1: 计算各渠道"可用度"
+  可用度(i) = 健康分(i) / 100
+  如果健康分 < 自动熔断线 → 可用度 = 0（仅保留探针）
+
+Step 2: 计算客户级渠道得分
+  渠道得分(i) =
+    健康分(i) × 质量权重
+    + 毛利贡献(i) × 毛利权重
+    + 货源粘性(i) × 稳定性权重
+    - 探测风险惩罚(i)
+
+  低折扣客户：毛利权重更高
+  高折扣客户：质量权重和稳定性权重更高
+  探测风险高客户：稳定性权重更高，跨货源切换惩罚更高
+
+Step 3: 在可用货源集合内按渠道得分分配
+  剩余流量 = 100%
+  for 渠道 in 按得分排序（高→低）:
+    if 渠道 == 重试渠道:
+      continue  // 重试渠道的流量由重试和兜底自然产生
+    分配量 = 剩余流量 × 可用度(渠道) × 档位允许比例(渠道)
+    渠道.流量 = 分配量
+    剩余流量 -= 分配量
+
+Step 4: 剩余流量分配给该客户允许的最高等级兜底渠道
+  重试渠道.流量 += 剩余流量
+
+Step 5: 平滑处理和货源粘性控制
+  实际分配 = 0.8 × 新计算分配 + 0.2 × 上一周期分配（防止突变）
+  如果同客户同模型在稳定窗口内已切换过货源 → 提高切换门槛</pre>
+
+<div class="callout callout-success">
+    <strong>算法效果示例</strong>：<br><br>
+    <strong>客户 A（65 折）</strong>：低价渠道健康分95 → 可用度0.95 → 低价渠道约90%+，优质渠道少量兜底<br>
+    <strong>客户 B（8 折）</strong>：优质渠道健康分98 → 优质渠道约70%-90%，低价渠道仅承担低峰或探针流量<br>
+    <strong>客户 C（探测风险高）</strong>：即使低价渠道成本更优，也优先维持最近稳定货源，避免短时间内频繁漂移<br><br>
+    同一个资源池不再只有一套全局比例，而是根据客户价格档位生成客户级分配比例。
+</div>
+
+<h3>6.4 自动熔断线的确定</h3>
+
+<p>系统不使用固定的60分作为熔断线，而是<strong>根据渠道历史表现自动确定</strong>：</p>
+
+<pre>自动熔断线 = 该渠道近7天健康分的 P5（第5百分位）
+
+含义：只有当健康分跌破历史最差5%的水平时才熔断
+效果：
+  - 稳定渠道（历史分都在85-100）→ 自动熔断线约为85×一个系数≈50
+  - 波动渠道（历史分在40-90）→ 自动熔断线约为40
+  - 避免了"一刀切60分"对不同渠道的不适配问题
+
+保底规则：自动熔断线的范围限制在 [30, 70] 之间，防止极端值</pre>
+
+<!-- ==================== Section 7 ==================== -->
+<h2 id="s7">7. 自动降级与恢复</h2>
+
+<h3>7.1 全自动降级流程</h3>
+
+<div class="flow-diagram">
+请求到达
+    │
+    ▼
+┌───────────────────────────────────────┐
+│  系统查询当前自动流量分配比例            │
+│  (由调度算法每30秒更新一次)             │
+└───────────────────┬───────────────────┘
+                    │
+                    ▼
+        ┌───────────────────┐
+        │  按分配比例选择渠道  │
+        │  (加权随机)         │
+        └─────────┬─────────┘
+                  │
+    ┌─────────────┼─────────────┐
+    ▼             ▼             ▼
+┌────────┐  ┌────────┐   ┌──────────┐
+│ 主渠道  │  │ 备渠道  │   │ 重试渠道  │
+│(低成本) │  │(中成本) │   │ (正规)   │
+└────┬───┘  └────┬───┘   └─────┬────┘
+     │           │              │
+     ├─成功→返回  ├─成功→返回     ├─成功→返回
+     │           │              │
+     └─报错──────┴──报错────────→│ 强制重试
+                                │
+                                ├─成功→返回
+                                └─失败→返回错误
+</div>
+
+<h3>7.2 自动恢复流程</h3>
+
+<p>系统自动检测渠道恢复并渐进回切，整个过程无需人工操作：</p>
+
+<table>
+    <thead>
+        <tr><th>阶段</th><th>系统自动行为</th><th>判断标准</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><strong>熔断中</strong></td>
+            <td>保留1%探针流量到该渠道</td>
+            <td>健康分低于自动熔断线</td>
+        </tr>
+        <tr>
+            <td><strong>检测恢复</strong></td>
+            <td>探针连续成功，健康分开始回升</td>
+            <td>连续2个评估周期(2分钟)健康分上升</td>
+        </tr>
+        <tr>
+            <td><strong>试探回切</strong></td>
+            <td>流量从1%提升到10%</td>
+            <td>健康分回升到熔断线以上</td>
+        </tr>
+        <tr>
+            <td><strong>渐进恢复</strong></td>
+            <td>10% → 30% → 60% → 自动最优分配</td>
+            <td>每步观察60秒，健康分持续正常则继续</td>
+        </tr>
+        <tr>
+            <td><strong>完全恢复</strong></td>
+            <td>恢复到正常的自动最优分配比例</td>
+            <td>健康分恢复到正常水平并稳定5分钟</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-info">
+    <strong>渐进回切的安全机制</strong>：在任何恢复阶段中如果健康分再次下降，系统立即回退到上一阶段。不会出现"刚恢复又全量打过去导致二次故障"的问题。
+</div>
+
+<!-- ==================== Section 8 ==================== -->
+<h2 id="s8">8. 强制重试规则</h2>
+
+<div class="callout callout-danger">
+    <strong>不可变规则</strong>：无论系统如何自动调度，以下重试行为是<strong>写死的底线规则</strong>，不受自动策略影响。
+</div>
+
+<table>
+    <thead>
+        <tr><th>错误码</th><th>行为</th><th>重试目标</th><th>备注</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>429</td><td><strong>强制重试</strong></td><td>重试渠道</td><td>限流</td></tr>
+        <tr><td>500</td><td><strong>强制重试</strong></td><td>重试渠道</td><td>服务端错误</td></tr>
+        <tr><td>502</td><td><strong>强制重试</strong></td><td>重试渠道</td><td>网关错误</td></tr>
+        <tr><td>503</td><td><strong>强制重试</strong></td><td>重试渠道</td><td>服务不可用</td></tr>
+        <tr><td>504</td><td><strong>强制重试</strong></td><td>重试渠道</td><td>超时</td></tr>
+        <tr><td>400</td><td>不重试</td><td>—</td><td>客户端错误</td></tr>
+        <tr><td>401/403</td><td>不重试</td><td>—</td><td>认证问题</td></tr>
+    </tbody>
+</table>
+
+<p><strong>重试策略</strong>：</p>
+<ul>
+    <li>重试次数：1 次（主/备渠道报错 → 重试渠道，共 1 次重试机会）</li>
+    <li>重试方式：立即重试，不等待</li>
+    <li>3渠道模式下：主渠道报错 → 重试渠道（跳过备渠道直接到正规渠道）</li>
+    <li>重试结果不论成功失败，都纳入对应渠道的健康分统计</li>
+</ul>
+
+<!-- ==================== Section 9 ==================== -->
+<h2 id="s9">9. 运营配置界面（极简版）</h2>
+
+<h3>9.1 配置界面对比</h3>
+
+<div class="compare-grid">
+    <div class="compare-card">
+        <h5>手动动态模式 — 需配置项</h5>
+        <ul>
+            <li>渠道优先级选择 (3项)</li>
+            <li>延迟分权重</li>
+            <li>报错分权重</li>
+            <li>最大首字延迟</li>
+            <li>报错检查间隔</li>
+            <li>主渠道健康阈值</li>
+            <li>主渠道降级下限</li>
+            <li>备渠道健康阈值</li>
+            <li>备渠道降级下限</li>
+            <li>熔断分数线</li>
+            <li>兜底告警线</li>
+            <li style="color:var(--danger); font-weight:600;">共 12+ 项配置</li>
+        </ul>
+    </div>
+    <div class="compare-card recommended">
+        <h5>自动动态模式 — 需配置项</h5>
+        <ul>
+            <li>选择渠道（从已录入货源中选）</li>
+            <li>指定重试渠道</li>
+            <li>配置客户折扣档位与货源等级关系</li>
+            <li style="color:var(--success); font-weight:600; margin-top:16px;">核心配置仍保持低复杂度，其余全自动</li>
+        </ul>
+    </div>
+</div>
+
+<h3>9.2 自动动态模式配置界面</h3>
+
+<div class="config-panel">
+    <h4>路由规则</h4>
+
+    <div class="config-row" style="margin-top:16px;">
+        <span class="config-label" style="color:var(--danger);">*路由策略：</span>
+        <div class="radio-group">
+            <label><input type="radio" name="strategy"> 成本优先</label>
+            <label><input type="radio" name="strategy"> 加权轮训</label>
+            <label><input type="radio" name="strategy"> 延迟优先</label>
+            <label><input type="radio" name="strategy"> 手动动态</label>
+            <label><input type="radio" name="strategy" checked> <strong style="color:var(--purple);">自动动态</strong></label>
+        </div>
+    </div>
+
+    <div class="config-section">
+        <div class="config-section-title">渠道配置 <span style="font-weight:normal; font-size:12px; color:var(--gray-600);">仅需配置以下内容，其余由系统自动管理</span></div>
+
+        <div class="config-row">
+            <span class="config-label" style="color:var(--danger);">*重试渠道：</span>
+            <select class="config-select"><option>Azure OpenAI</option></select>
+            <span class="config-desc">报错时强制重试到此渠道（正规货源）</span>
+        </div>
+
+        <div style="margin-top:20px; padding:16px 20px; background:var(--gray-50); border-radius:8px;">
+            <div style="font-size:14px; font-weight:500; margin-bottom:10px;">资源池内渠道（系统自动识别成本高低排序）</div>
+            <table style="margin:0; font-size:13px;">
+                <thead>
+                    <tr><th>渠道名称</th><th>类型</th><th>成本等级</th><th>角色（自动）</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>第三方低价渠道</td>
+                        <td>第三方</td>
+                        <td><span class="badge badge-success">低</span></td>
+                        <td>低折扣客户主渠道 / 高折扣客户补充渠道</td>
+                    </tr>
+                    <tr>
+                        <td>稳定第三方渠道</td>
+                        <td>第三方</td>
+                        <td><span class="badge badge-warning">中</span></td>
+                        <td>标准客户主渠道</td>
+                    </tr>
+                    <tr>
+                        <td>Azure OpenAI</td>
+                        <td>原厂</td>
+                        <td><span class="badge badge-danger">高</span></td>
+                        <td><span class="badge badge-primary">高价值客户主渠道 / 重试渠道</span>（运营指定）</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="config-section">
+        <div class="config-section-title">客户折扣与货源档位 <span style="font-weight:normal; font-size:12px; color:var(--gray-600);">按客户成交价自动决定可用货源范围</span></div>
+        <table style="margin:0; font-size:13px;">
+            <thead>
+                <tr><th>客户档位</th><th>成交折扣</th><th>默认货源组合</th><th>货源粘性</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>低价客户</td>
+                    <td>≤ 65 折</td>
+                    <td>低价货源为主，优质货源兜底</td>
+                    <td>中</td>
+                </tr>
+                <tr>
+                    <td>标准客户</td>
+                    <td>65 折 - 8 折</td>
+                    <td>稳定第三方 + 优质货源混合</td>
+                    <td>中高</td>
+                </tr>
+                <tr>
+                    <td>高价值客户</td>
+                    <td>≥ 8 折</td>
+                    <td>优质货源为主，低价货源限量补充</td>
+                    <td>高</td>
+                </tr>
+                <tr>
+                    <td>战略客户</td>
+                    <td>合同指定</td>
+                    <td>专属货源组或指定正规货源</td>
+                    <td>锁定</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="config-section">
+        <div class="config-section-title" style="color:var(--gray-600);">
+            高级设置（可选，通常无需修改）
+        </div>
+        <div style="font-size:13px; color:var(--gray-600); margin-bottom:12px;">以下参数系统会自动学习最优值，仅在有特殊需求时手动覆盖：</div>
+        <div class="config-row">
+            <span class="config-label">探针流量：</span>
+            <input class="config-input" value="1" style="background:var(--gray-100);">
+            <span class="config-unit">%</span>
+            <span class="config-desc">熔断后保留的探测流量（默认1%，通常无需修改）</span>
+        </div>
+        <div class="config-row">
+            <span class="config-label">最大重试次数：</span>
+            <input class="config-input" value="1" style="background:var(--gray-100);">
+            <span class="config-unit">次</span>
+            <span class="config-desc">报错后重试到重试渠道的次数（默认1次）</span>
+        </div>
+        <div class="config-row">
+            <span class="config-label">客户稳定窗口：</span>
+            <input class="config-input" value="30" style="background:var(--gray-100);">
+            <span class="config-unit">分钟</span>
+            <span class="config-desc">同客户同模型在该时间窗口内尽量保持货源组稳定</span>
+        </div>
+        <div class="config-row">
+            <span class="config-label">探测风险阈值：</span>
+            <input class="config-input" value="高" style="background:var(--gray-100);">
+            <span class="config-desc">触发后提高货源粘性，减少跨货源切换</span>
+        </div>
+    </div>
+</div>
+
+<div class="callout callout-success">
+    <strong>对比</strong>：运营人员从需要配置12+项技术参数，变为维护<strong>重试渠道 + 客户折扣档位 + 货源等级</strong>这类业务可理解配置。系统自动根据历史数据学习所有调度参数。
+</div>
+
+<!-- ==================== Section 10 ==================== -->
+<h2 id="s10">10. 系统自动决策看板</h2>
+
+<p>虽然运营不需要干预调度，但需要<strong>看到系统在做什么</strong>。提供只读的自动决策看板：</p>
+
+<h3>10.1 实时状态看板</h3>
+
+<div class="auto-dashboard">
+    <h5>资源池: pool_gpt-4o &nbsp;&nbsp;<span class="badge badge-success">客户分层自动动态模式运行中</span></h5>
+    <div class="dashboard-grid">
+        <div class="dashboard-item">
+            <div class="label">低价客户流量分配</div>
+            <div class="value" style="font-size:16px;">低价 86% | 标准 10% | 优质 4%</div>
+            <div class="trend trend-down">毛利达标，优质货源仅兜底</div>
+        </div>
+        <div class="dashboard-item">
+            <div class="label">高价值客户流量分配</div>
+            <div class="value" style="font-size:16px;">优质 78% | 标准 18% | 低价 4%</div>
+            <div class="trend">体验优先，低价货源限量</div>
+        </div>
+        <div class="dashboard-item">
+            <div class="label">低价渠道健康分</div>
+            <div class="value" style="color:var(--warning);">74</div>
+            <div class="trend trend-up">↓ 较1小时前降低12分</div>
+        </div>
+        <div class="dashboard-item">
+            <div class="label">优质渠道健康分</div>
+            <div class="value" style="color:var(--success);">96</div>
+            <div class="trend">稳定</div>
+        </div>
+        <div class="dashboard-item">
+            <div class="label">客户货源切换风险</div>
+            <div class="value" style="color:var(--warning);">中</div>
+            <div class="trend">3 个客户进入高粘性窗口</div>
+        </div>
+        <div class="dashboard-item">
+            <div class="label">系统当前决策</div>
+            <div class="value" style="font-size:13px; color:var(--primary);">降低低价渠道对高价值客户的占比</div>
+            <div class="trend">原因：低价渠道健康分下降 + 客户探测风险上升</div>
+        </div>
+    </div>
+</div>
+
+<h3>10.2 系统决策日志（只读）</h3>
+
+<p>运营可以查看系统的自动决策历史，了解"为什么这样调度"：</p>
+
+<div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:8px; padding:20px; margin:16px 0; font-size:13px;">
+    <div style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--gray-200);">
+        <span style="color:var(--gray-600);">10:32:00</span>&nbsp;&nbsp;
+        <span class="badge badge-warning">自动调流</span>&nbsp;&nbsp;
+        低价渠道健康分降至74，系统将高价值客户的低价渠道占比从12%降至4%，优质渠道提升至78%
+    </div>
+    <div style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--gray-200);">
+        <span style="color:var(--gray-600);">10:30:00</span>&nbsp;&nbsp;
+        <span class="badge badge-primary">基线更新</span>&nbsp;&nbsp;
+        系统自动更新低价渠道延迟基线: 1200ms → 1350ms（近7天P95变化）
+    </div>
+    <div style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--gray-200);">
+        <span style="color:var(--gray-600);">10:25:00</span>&nbsp;&nbsp;
+        <span class="badge badge-warning">权重调整</span>&nbsp;&nbsp;
+        系统检测到客户缓存探测频次上升，提高该客户稳定性权重: 稳定性40% 质量35% 毛利25%
+    </div>
+    <div>
+        <span style="color:var(--gray-600);">09:15:00</span>&nbsp;&nbsp;
+        <span class="badge badge-success">自动恢复</span>&nbsp;&nbsp;
+        低价渠道探针连续成功，健康分回升至92，系统开始对低价客户渐进回切；高价值客户保持优质货源
+    </div>
+</div>
+
+<h3>10.3 看板与手动模式的区别</h3>
+
+<table>
+    <thead>
+        <tr><th>功能</th><th>手动模式</th><th>自动模式</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>配置修改</td><td>运营随时修改参数</td><td>运营只能看，不能改调度参数</td></tr>
+        <tr><td>决策透明度</td><td>运营自己设的参数自己知道</td><td>看板显示系统正在做什么以及为什么</td></tr>
+        <tr><td>异常干预</td><td>运营手动调阈值</td><td>运营只需要处理 P0 告警（全链路异常）</td></tr>
+        <tr><td>配置复杂度</td><td>12+项</td><td>配置重试渠道、客户折扣档位、货源等级映射</td></tr>
+    </tbody>
+</table>
+
+<!-- ==================== Section 11 ==================== -->
+<h2 id="s11">11. 场景举例</h2>
+
+<div class="scenario-card">
+    <h5>场景 1：OpenAI 正常运行 — 系统自动最大化低成本</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(第三方)健康分:</span><span class="metric-value" style="color:var(--success)">96</span></div>
+        <div class="metric"><span class="metric-label">重试渠道(Azure)健康分:</span><span class="metric-value" style="color:var(--success)">98</span></div>
+    </div>
+    <p><strong>系统自动决策</strong>：主渠道可用度96% → 分配96%流量到主渠道，4%到重试渠道</p>
+    <p><strong>运营看到</strong>：几乎全部走低成本渠道，偶发报错被自动重试兜住，成功率99.9%</p>
+    <p><strong>运营需要做</strong>：什么都不需要做</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 2：Claude 第三方渠道质量波动 — 系统自动降流</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(第三方)健康分:</span><span class="metric-value" style="color:var(--warning)">68</span></div>
+        <div class="metric"><span class="metric-label">重试渠道(AWS)健康分:</span><span class="metric-value" style="color:var(--success)">97</span></div>
+        <div class="metric"><span class="metric-label">自动熔断线:</span><span class="metric-value">45</span></div>
+    </div>
+    <p><strong>系统自动决策</strong>：主渠道可用度68% → 分配68%到主渠道，32%到重试渠道</p>
+    <p><strong>重试保障</strong>：主渠道那68%流量中如有报错，立即重试到AWS Claude</p>
+    <p><strong>运营看到</strong>：看板显示"系统正在降低主渠道流量"，成功率仍保持99.7%</p>
+    <p><strong>运营需要做</strong>：什么都不需要做，系统自动处理</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 3：Google AIStudio 严重故障 — 系统自动熔断切换</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道(AIStudio):</span><span class="metric-value" style="color:var(--danger)">25</span></div>
+        <div class="metric"><span class="metric-label">备渠道(VertexAI):</span><span class="metric-value" style="color:var(--success)">91</span></div>
+        <div class="metric"><span class="metric-label">重试渠道(PT):</span><span class="metric-value" style="color:var(--success)">94</span></div>
+        <div class="metric"><span class="metric-label">主渠道自动熔断线:</span><span class="metric-value">48</span></div>
+    </div>
+    <p><strong>系统自动决策</strong>：主渠道健康分25 < 自动熔断线48 → 触发熔断</p>
+    <p><strong>流量分配</strong>：主渠道1%(探针) | 备渠道(VertexAI) 90% | 重试渠道(PT) 9%</p>
+    <p><strong>运营看到</strong>：看板显示"主渠道已熔断，流量已自动切换"，收到P2告警通知</p>
+    <p><strong>运营需要做</strong>：可以关注告警了解情况，但无需操作，系统会自动恢复</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 4：故障恢复 — 系统自动渐进回切</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">10:00 主渠道健康分:</span><span class="metric-value" style="color:var(--danger)">25 (熔断中)</span></div>
+        <div class="metric"><span class="metric-label">10:05 探针检测恢复:</span><span class="metric-value" style="color:var(--warning)">72</span></div>
+        <div class="metric"><span class="metric-label">10:10 渐进回切:</span><span class="metric-value" style="color:var(--success)">88</span></div>
+    </div>
+    <p><strong>系统自动行为时序</strong>：</p>
+    <ul style="font-size:13px;">
+        <li>10:00 — 健康分25，保持熔断，1%探针</li>
+        <li>10:03 — 探针成功率提升，健康分回到55</li>
+        <li>10:05 — 连续2周期回升，健康分72 > 熔断线48 → 进入试探回切，流量提升到10%</li>
+        <li>10:06 — 10%流量下健康分维持72 → 提升到30%</li>
+        <li>10:07 — 30%流量下健康分上升到82 → 提升到60%</li>
+        <li>10:08 — 60%流量下健康分88 → 按正常算法分配约88%</li>
+        <li>10:13 — 健康分稳定在90+超过5分钟 → 完全恢复</li>
+    </ul>
+    <p><strong>运营看到</strong>：看板显示"主渠道恢复中...流量渐进回切"，全自动无需干预</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 5：全链路异常 — 唯一需要运营介入的情况</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">主渠道:</span><span class="metric-value" style="color:var(--danger)">20</span></div>
+        <div class="metric"><span class="metric-label">重试渠道:</span><span class="metric-value" style="color:var(--danger)">35</span></div>
+    </div>
+    <p><strong>系统自动决策</strong>：主渠道熔断，全部流量走重试渠道。但重试渠道也异常。</p>
+    <p><strong>告警</strong>：触发<strong>P0 电话告警</strong>，通知运营介入</p>
+    <p><strong>运营需要做</strong>：排查重试渠道（正规货源）为什么出问题，联系供应商</p>
+    <div class="callout callout-danger" style="margin-top:12px;">
+        这是<strong>唯一需要运营介入的场景</strong> — 当正规渠道（最后防线）也出问题时。其他所有情况系统都自动处理。
+    </div>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 6：同模型不同成交折扣 — 客户 A 65 折，客户 B 8 折</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">客户 A 成交折扣:</span><span class="metric-value" style="color:var(--success)">65 折</span></div>
+        <div class="metric"><span class="metric-label">客户 B 成交折扣:</span><span class="metric-value" style="color:var(--primary)">8 折</span></div>
+        <div class="metric"><span class="metric-label">低价渠道健康分:</span><span class="metric-value" style="color:var(--success)">91</span></div>
+        <div class="metric"><span class="metric-label">优质渠道健康分:</span><span class="metric-value" style="color:var(--success)">98</span></div>
+    </div>
+    <p><strong>系统自动决策</strong>：客户 A 以低价第三方渠道为主，优质渠道兜底；客户 B 以 Azure / AWS / VertexAI / 火山方舟等优质货源为主，低价渠道仅承担少量低峰补充流量。</p>
+    <p><strong>流量分配</strong>：客户 A：低价 88% | 标准 8% | 优质 4%；客户 B：优质 80% | 标准 16% | 低价 4%。</p>
+    <p><strong>运营看到</strong>：同一个模型资源池中，不同客户生成不同的客户级路由比例；低折扣客户毛利达标，高折扣客户体验稳定。</p>
+    <p><strong>运营需要做</strong>：维护客户成交折扣和客户等级，系统自动完成货源匹配。</p>
+</div>
+
+<div class="scenario-card">
+    <h5>场景 7：客户通过缓存测试探测货源 — 系统提高货源粘性</h5>
+    <div class="scenario-metrics">
+        <div class="metric"><span class="metric-label">客户探测风险:</span><span class="metric-value" style="color:var(--warning)">高</span></div>
+        <div class="metric"><span class="metric-label">稳定窗口:</span><span class="metric-value">30 分钟</span></div>
+        <div class="metric"><span class="metric-label">最近货源切换:</span><span class="metric-value" style="color:var(--warning)">2 次</span></div>
+    </div>
+    <p><strong>系统识别</strong>：客户短时间内发起多组相似请求，并观察缓存命中、TTFT 和错误特征，疑似在判断背后是否使用第三方货源或频繁替换货源。</p>
+    <p><strong>系统自动决策</strong>：进入高粘性模式，同客户同模型优先维持当前稳定货源组；除非健康分跌破熔断线，否则不做跨等级货源突变。</p>
+    <p><strong>额外处理</strong>：统一平台侧错误封装，避免把上游渠道特有错误文案直接透出；审计日志仍保留真实渠道，便于内部追踪。</p>
+    <p><strong>运营看到</strong>：该客户被标记为"探测风险高"，看板展示其货源切换频率、当前粘性窗口和最近调度原因。</p>
+</div>
+
+<!-- ==================== Section 12 ==================== -->
+<h2 id="s12">12. 监控与告警</h2>
+
+<h3>12.1 告警规则（精简）</h3>
+
+<p>自动模式下，告警也简化为运营<strong>真正需要关注</strong>的事项：</p>
+
+<table>
+    <thead>
+        <tr><th>等级</th><th>触发条件</th><th>通知</th><th>运营动作</th></tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><span class="badge badge-danger">P0 紧急</span></td>
+            <td>重试渠道（正规货源）健康分异常</td>
+            <td>电话+短信</td>
+            <td><strong>必须介入</strong>：最后防线异常，需排查</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-warning">P1 通知</span></td>
+            <td>主渠道触发熔断（已自动切走）</td>
+            <td>IM通知</td>
+            <td>知晓即可，系统已自动处理</td>
+        </tr>
+        <tr>
+            <td><span class="badge badge-primary">P2 信息</span></td>
+            <td>主渠道恢复 / 系统自动回切完成</td>
+            <td>IM通知</td>
+            <td>无需操作</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="callout callout-success">
+    <strong>告警哲学</strong>：只在"系统兜不住了"的时候才叫人。系统能自动处理的情况只发通知不要求操作。
+</div>
+
+<h3>12.2 关键监控指标</h3>
+
+<table>
+    <thead>
+        <tr><th>指标</th><th>含义</th><th>运营关注度</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>请求成功率（含重试后）</td><td>用户最终看到的成功率</td><td><strong>核心指标</strong></td></tr>
+        <tr><td>重试触发率</td><td>有多少请求触发了重试</td><td>高 — 反映主渠道质量</td></tr>
+        <tr><td>各渠道流量分配</td><td>当前流量怎么分的</td><td>中 — 了解成本趋势</td></tr>
+        <tr><td>客户档位流量分配</td><td>不同折扣客户分别走了哪些货源等级</td><td>高 — 反映价格策略是否生效</td></tr>
+        <tr><td>客户级毛利率</td><td>客户成交价减去实际路由成本后的毛利</td><td><strong>核心指标</strong></td></tr>
+        <tr><td>货源切换频率</td><td>同客户同模型在稳定窗口内切换货源的次数</td><td>高 — 反映客户感知稳定性</td></tr>
+        <tr><td>探测风险客户数</td><td>疑似通过缓存、延迟、错误特征探测货源的客户数量</td><td>中 — 运营需关注重点客户</td></tr>
+        <tr><td>各渠道健康分</td><td>每个渠道的质量评分</td><td>低 — 系统自动处理</td></tr>
+        <tr><td>成本占比</td><td>重试渠道（高成本）的流量占比</td><td>中 — 控制成本</td></tr>
+    </tbody>
+</table>
+
+<h3>12.3 审计日志</h3>
+
+<pre>{
+  "request_id": "req_abc123",
+  "timestamp": "2026-05-20T10:32:15Z",
+  "resource_pool": "pool_gpt-4o",
+  "routing_mode": "auto_dynamic",
+  "customer_context": {
+    "tenant_id": "tenant_a",
+    "sale_discount": 0.65,
+    "customer_tier": "low_price",
+    "min_gross_margin": 0.18,
+    "detection_risk_level": "normal"
+  },
+  "auto_decision": {
+    "allowed_source_grades": ["low_cost", "standard", "premium_retry"],
+    "preferred_source_group": "low_cost_group_a",
+    "source_stickiness": "medium",
+    "primary_channel": "third_party_low_cost",
+    "primary_health_score": 74,
+    "primary_availability": 0.74,
+    "retry_channel": "azure_openai",
+    "retry_health_score": 96,
+    "auto_circuit_break_line": 48,
+    "auto_weights": { "quality": 0.35, "gross_margin": 0.45, "stickiness": 0.20 },
+    "traffic_distribution": { "low_cost": 0.86, "standard": 0.10, "premium_retry": 0.04 }
+  },
+  "execution": {
+    "selected_channel": "third_party_low_cost",
+    "source_grade": "low_cost",
+    "result": "error_429",
+    "retried_to": "azure_openai",
+    "retry_result": "success",
+    "final_ttft_ms": 1600,
+    "source_switched_in_stability_window": false
+  }
+}</pre>
+
+<!-- ==================== Summary ==================== -->
+<h2 style="border-bottom-color: var(--purple);">总结：自动动态路由的核心价值</h2>
+
+<table>
+    <thead>
+        <tr><th>维度</th><th>运营体验</th></tr>
+    </thead>
+    <tbody>
+        <tr><td><strong>配置复杂度</strong></td><td>从12+项技术参数降为业务参数：货源等级、重试渠道、客户折扣档位</td></tr>
+        <tr><td><strong>技术门槛</strong></td><td>无需理解"健康分"、"熔断"、"阈值"等底层调度概念</td></tr>
+        <tr><td><strong>日常操作</strong></td><td>录入货源 → 配置货源等级 → 维护客户折扣 → 系统自动调度</td></tr>
+        <tr><td><strong>异常处理</strong></td><td>只有P0（正规渠道出问题）才需介入，其他全自动</td></tr>
+        <tr><td><strong>可观测性</strong></td><td>看板实时展示系统决策，但不需要操作</td></tr>
+        <tr><td><strong>质量保障</strong></td><td>报错强制重试到正规渠道（硬规则），成功率 > 99.5%</td></tr>
+        <tr><td><strong>成本优化</strong></td><td>系统按客户折扣自动平衡上游成本、客户体验和毛利</td></tr>
+        <tr><td><strong>客户稳定性</strong></td><td>系统控制同客户同模型的货源切换频率，降低客户通过缓存和延迟测试感知异常的风险</td></tr>
+    </tbody>
+</table>
+
+</body>
+</html>

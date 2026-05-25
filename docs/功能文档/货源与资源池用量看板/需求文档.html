@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>货源与资源池用量看板 - 原型与PRD</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #e8f0fe;
+            --success: #34a853;
+            --success-light: #e6f4ea;
+            --warning: #f9ab00;
+            --warning-light: #fef7e0;
+            --danger: #ea4335;
+            --danger-light: #fce8e6;
+            --purple: #7c3aed;
+            --purple-light: #f3e8ff;
+            --gray-50: #f8f9fa;
+            --gray-100: #f1f3f4;
+            --gray-150: #edf0f2;
+            --gray-200: #e8eaed;
+            --gray-300: #dadce0;
+            --gray-400: #bdc1c6;
+            --gray-500: #9aa0a6;
+            --gray-600: #5f6368;
+            --gray-700: #3c4043;
+            --gray-800: #202124;
+            --radius: 8px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f5f6f8;
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .doc-shell {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 32px 28px 56px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #1a73e8 0%, #7c3aed 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 36px 40px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 28px rgba(26, 115, 232, 0.18);
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 14px;
+            opacity: 0.92;
+            max-width: 920px;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .hero-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.16);
+            font-size: 12px;
+        }
+
+        .toc, .doc-card, .proto-shell {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .toc {
+            padding: 24px 28px;
+            margin-bottom: 28px;
+        }
+
+        .toc h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .toc ul {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px 20px;
+        }
+
+        .toc a {
+            text-decoration: none;
+            color: var(--gray-700);
+            font-size: 14px;
+        }
+
+        .toc a:hover {
+            color: var(--primary);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 34px 0 16px;
+        }
+
+        .section-title h2 {
+            font-size: 24px;
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge.primary { background: var(--primary-light); color: var(--primary); }
+        .badge.success { background: var(--success-light); color: var(--success); }
+        .badge.warning { background: var(--warning-light); color: #b06000; }
+        .badge.purple { background: var(--purple-light); color: var(--purple); }
+
+        .proto-shell {
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .proto-topbar {
+            background: #fff;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .proto-topbar h3 {
+            font-size: 20px;
+        }
+
+        .proto-topbar .sub {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-top: 2px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 220px minmax(0, 1fr);
+            min-height: 400px;
+        }
+
+        .sidebar {
+            background: #fbfcfe;
+            border-right: 1px solid var(--gray-200);
+            padding: 18px 14px;
+        }
+
+        .sidebar-logo {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .nav-section {
+            font-size: 11px;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin: 18px 10px 8px;
+        }
+
+        .nav-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+
+        .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .content {
+            padding: 22px;
+            background: #f7f8fa;
+        }
+
+        .crumb {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-bottom: 10px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .page-header h4 {
+            font-size: 22px;
+            margin-bottom: 4px;
+        }
+
+        .page-header p {
+            color: var(--gray-600);
+            font-size: 13px;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-300);
+            background: #fff;
+            font-size: 13px;
+            color: var(--gray-700);
+        }
+
+        .btn.primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .panel {
+            background: #fff;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .panel-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .panel-title h5 {
+            font-size: 16px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-bottom: 6px;
+        }
+
+        .field-hint {
+            margin-top: 5px;
+            font-size: 11px;
+            color: var(--gray-500);
+            line-height: 1.45;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 13px;
+            background: #fff;
+            color: var(--gray-700);
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .info-item {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .info-item .label {
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-bottom: 4px;
+        }
+
+        .info-item .value {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .kpi-card {
+            background: linear-gradient(180deg, #fff 0%, #fbfcfe 100%);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .kpi-card .label {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-bottom: 10px;
+        }
+
+        .kpi-card .value {
+            font-size: 26px;
+            line-height: 1.1;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .kpi-card .meta {
+            font-size: 11px;
+            color: var(--gray-500);
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .chart-card {
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 14px;
+            background: #fff;
+        }
+
+        .chart-card .chart-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .chart-card .chart-head strong {
+            font-size: 14px;
+        }
+
+        .chart-card .chart-head span {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .chart-box {
+            height: 180px;
+            border-radius: 10px;
+            border: 1px dashed var(--gray-300);
+            background:
+                linear-gradient(to bottom, rgba(26,115,232,0.04), rgba(124,58,237,0.03)),
+                repeating-linear-gradient(0deg, #fff, #fff 35px, #f3f5f7 35px, #f3f5f7 36px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .line-a, .line-b, .bars, .area-fill {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+        }
+
+        .area-fill {
+            bottom: 14px;
+            height: 112px;
+            background: linear-gradient(to top, rgba(26,115,232,0.20), rgba(26,115,232,0));
+            clip-path: polygon(0 100%, 0 62%, 10% 58%, 18% 65%, 30% 48%, 42% 55%, 54% 36%, 66% 42%, 76% 24%, 88% 31%, 100% 12%, 100% 100%);
+        }
+
+        .line-a {
+            bottom: 26px;
+            height: 108px;
+            background: var(--primary);
+            clip-path: polygon(0 72%, 12% 64%, 24% 70%, 36% 50%, 48% 58%, 62% 34%, 76% 44%, 88% 20%, 100% 28%, 100% 32%, 88% 24%, 76% 48%, 62% 38%, 48% 62%, 36% 54%, 24% 74%, 12% 68%, 0 76%);
+            border-radius: 8px;
+        }
+
+        .line-b {
+            bottom: 14px;
+            height: 122px;
+            background: rgba(124,58,237,0.88);
+            clip-path: polygon(0 82%, 14% 74%, 28% 80%, 42% 66%, 56% 72%, 70% 56%, 84% 44%, 100% 36%, 100% 40%, 84% 48%, 70% 60%, 56% 76%, 42% 70%, 28% 84%, 14% 78%, 0 86%);
+            border-radius: 8px;
+            opacity: 0.88;
+        }
+
+        .bars {
+            bottom: 12px;
+            height: 130px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .bars i {
+            display: block;
+            flex: 1;
+            border-radius: 6px 6px 0 0;
+            background: linear-gradient(180deg, rgba(26,115,232,0.75), rgba(26,115,232,0.35));
+        }
+
+        .tabs {
+            display: inline-flex;
+            border: 1px solid var(--gray-300);
+            border-radius: 999px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .tabs span,
+        .tabs button {
+            padding: 7px 14px;
+            font-size: 12px;
+            color: var(--gray-600);
+            border-right: 1px solid var(--gray-200);
+            background: transparent;
+            border-top: 0;
+            border-bottom: 0;
+            border-left: 0;
+            cursor: pointer;
+        }
+
+        .tabs span:last-child,
+        .tabs button:last-child { border-right: none; }
+        .tabs span.active,
+        .tabs button.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .detail-view { display: none; }
+        .detail-view.active { display: block; }
+        .dimension-view { display: none; }
+        .dimension-view.active { display: block; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--gray-200);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            background: var(--gray-50);
+            color: var(--gray-700);
+            font-weight: 600;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .pill.success { background: var(--success-light); color: var(--success); }
+        .pill.warning { background: var(--warning-light); color: #a15c00; }
+        .pill.primary { background: var(--primary-light); color: var(--primary); }
+
+        .split-note {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 18px;
+        }
+
+        .doc-card {
+            padding: 28px;
+            margin-bottom: 18px;
+        }
+
+        .doc-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .doc-card p {
+            color: var(--gray-700);
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .doc-card ul {
+            margin: 6px 0 0 20px;
+        }
+
+        .doc-card li {
+            margin-bottom: 8px;
+            color: var(--gray-700);
+            font-size: 14px;
+        }
+
+        .doc-card table {
+            margin-top: 12px;
+        }
+
+        .callout {
+            padding: 14px 16px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            background: #f4f8ff;
+            font-size: 14px;
+            color: var(--gray-700);
+            margin-top: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--gray-500);
+            margin-top: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .filters-grid,
+            .info-grid,
+            .kpi-grid,
+            .chart-grid,
+            .split-note,
+            .toc ul {
+                grid-template-columns: 1fr;
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="doc-shell">
+    <div class="hero">
+        <h1>货源与资源池用量看板</h1>
+        <p>本文件同时包含货源用量看板原型、资源池用量看板原型，以及可直接给设计与研发评审的 PRD 说明。页面以“查询指定资源 / 资源池的消耗金额、请求数、Token 用量、模型分布”为核心目标。</p>
+        <div class="hero-meta">
+            <span>版本 V1.0</span>
+            <span>文档类型 HTML 原型 + PRD</span>
+            <span>风格 运营后台</span>
+            <span>状态 Draft</span>
+        </div>
+    </div>
+
+    <div class="toc">
+        <h2>目录</h2>
+        <ul>
+            <li><a href="#prototype-source">1. 货源用量看板原型</a></li>
+            <li><a href="#prototype-pool">2. 资源池用量看板原型</a></li>
+            <li><a href="#prd-background">3. PRD - 产品背景与目标</a></li>
+            <li><a href="#prd-source">4. PRD - 货源用量看板说明</a></li>
+            <li><a href="#prd-pool">5. PRD - 资源池用量看板说明</a></li>
+            <li><a href="#prd-metrics">6. PRD - 指标定义</a></li>
+            <li><a href="#prd-fields">7. PRD - 字段与接口</a></li>
+            <li><a href="#prd-rules">8. PRD - 交互规则与空状态</a></li>
+        </ul>
+    </div>
+
+    <div id="prototype-source" class="section-title">
+        <h2>货源用量看板原型</h2>
+        <div class="badge-row">
+            <span class="badge primary">查询对象：单资源 / 多资源聚合</span>
+            <span class="badge success">支持资源名称查询</span>
+            <span class="badge warning">支持渠道标识 / Base URL 联动</span>
+        </div>
+    </div>
+
+    <div class="proto-shell">
+        <div class="proto-topbar">
+            <div>
+                <h3>ClawdRouter</h3>
+                <div class="sub">货源管理 / 货源用量看板</div>
+            </div>
+            <div class="badge-row">
+                <span class="badge primary">浅色后台风格</span>
+                <span class="badge purple">HTML 静态原型</span>
+            </div>
+        </div>
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">ClawdRouter</div>
+                <div class="nav-item">统计看板</div>
+                <div class="nav-item">客户管理</div>
+                <div class="nav-section">货源管理</div>
+                <div class="nav-item active">货源用量看板</div>
+                <div class="nav-item">OpenAI 货源</div>
+                <div class="nav-item">Anthropic 货源</div>
+                <div class="nav-item">Google 货源</div>
+                <div class="nav-item">豆包资源</div>
+                <div class="nav-section">资源池管理</div>
+                <div class="nav-item">资源池列表</div>
+                <div class="nav-item">客户资源池</div>
+            </aside>
+            <main class="content">
+                <div class="crumb">首页 / 货源管理 / 货源用量看板</div>
+                <div class="page-header">
+                    <div>
+                        <h4>货源用量看板</h4>
+                        <p>用于查询单个资源或某类资源在指定时间范围内的消耗金额、请求数、Token 用量，以及各模型消耗分布。</p>
+                    </div>
+                    <div class="action-row">
+                        <button class="btn">导出结果</button>
+                        <button class="btn primary">保存查询视图</button>
+                    </div>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>查询条件</h5>
+                        <span class="badge primary">资源名称 + 渠道标识组合查询</span>
+                    </div>
+                    <div class="filters-grid">
+                        <div class="field">
+                            <label>模型厂商</label>
+                            <select>
+                                <option>OpenAI</option>
+                                <option>Anthropic</option>
+                                <option>Google</option>
+                                <option>豆包</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>货源渠道</label>
+                            <select>
+                                <option>Azure</option>
+                                <option>AWS</option>
+                                <option>VertexAI</option>
+                                <option>AI Studio</option>
+                                <option>火山方舟</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>资源名称</label>
+                            <input type="text" value="AOAI-CHUH-20260312-SDC-001" />
+                        </div>
+                        <div class="field">
+                            <label>渠道标识 / Base URL</label>
+                            <input type="text" value="subscription-9f31-2d1c-az-001" />
+                            <div class="field-hint">AWS 填账号ID，Azure 填订阅ID，VertexAI / AI Studio 填项目ID，火山方舟可展示 Base URL 或接入标识。</div>
+                        </div>
+                        <div class="field">
+                            <label>时间范围</label>
+                            <select>
+                                <option>近30天</option>
+                                <option>今日</option>
+                                <option>昨日</option>
+                                <option>近7天</option>
+                                <option>自定义</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>模型</label>
+                            <select>
+                                <option>全部</option>
+                                <option>gpt-4.1</option>
+                                <option>gpt-4o</option>
+                                <option>gpt-image-1</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>地区</label>
+                            <select>
+                                <option>全部</option>
+                                <option>eastus2</option>
+                                <option>swedencentral</option>
+                                <option>japaneast</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>状态</label>
+                            <select>
+                                <option>全部</option>
+                                <option>已启用</option>
+                                <option>已禁用</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn">重置</button>
+                        <button class="btn primary">查询</button>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>基础信息</h5>
+                        <span class="pill success">已启用</span>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item"><div class="label">资源名称</div><div class="value">AOAI-CHUH-20260312-SDC-001</div></div>
+                        <div class="info-item"><div class="label">货源渠道</div><div class="value">Azure</div></div>
+                        <div class="info-item"><div class="label">渠道标识 / Base URL</div><div class="value">subscription-9f31-2d1c-az-001</div></div>
+                        <div class="info-item"><div class="label">模型厂商</div><div class="value">OpenAI</div></div>
+                        <div class="info-item"><div class="label">供应商</div><div class="value">微软 Azure 官方</div></div>
+                        <div class="info-item"><div class="label">地区</div><div class="value">swedencentral</div></div>
+                        <div class="info-item"><div class="label">关联模型数</div><div class="value">6 个</div></div>
+                        <div class="info-item"><div class="label">关联资源池数</div><div class="value">3 个</div></div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>汇总卡片</h5>
+                        <span class="badge warning">统计口径：近30天</span>
+                    </div>
+                    <div class="kpi-grid">
+                        <div class="kpi-card"><div class="label">总消耗金额</div><div class="value">¥ 86,420</div><div class="meta">环比 +12.8%</div></div>
+                        <div class="kpi-card"><div class="label">总请求数</div><div class="value">128,450</div><div class="meta">环比 +9.6%</div></div>
+                        <div class="kpi-card"><div class="label">输入 Token</div><div class="value">418M</div><div class="meta">Prompt tokens</div></div>
+                        <div class="kpi-card"><div class="label">输出 Token</div><div class="value">296M</div><div class="meta">Completion tokens</div></div>
+                        <div class="kpi-card"><div class="label">总 Token</div><div class="value">714M</div><div class="meta">输入 + 输出</div></div>
+                        <div class="kpi-card"><div class="label">活跃模型数</div><div class="value">6</div><div class="meta">最近调用 2026-05-18 09:42</div></div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>趋势图</h5>
+                        <span class="badge primary">4 张核心趋势图</span>
+                    </div>
+                    <div class="chart-grid">
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>消耗金额趋势</strong><span>按日</span></div>
+                            <div class="chart-box">
+                                <div class="area-fill"></div>
+                                <div class="line-a"></div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>请求数趋势</strong><span>按日</span></div>
+                            <div class="chart-box">
+                                <div class="bars">
+                                    <i style="height: 44%;"></i><i style="height: 52%;"></i><i style="height: 61%;"></i><i style="height: 57%;"></i><i style="height: 70%;"></i><i style="height: 86%;"></i><i style="height: 74%;"></i><i style="height: 92%;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>Token 趋势</strong><span>输入 / 输出</span></div>
+                            <div class="chart-box">
+                                <div class="line-a"></div>
+                                <div class="line-b"></div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>模型消耗趋势</strong><span>Top 3 模型</span></div>
+                            <div class="chart-box">
+                                <div class="line-a"></div>
+                                <div class="line-b" style="opacity:0.58;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>模型消耗明细表</h5>
+                        <span class="badge success">支持按金额 / 请求数 / Token 排序</span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>模型名称</th>
+                                <th>请求数</th>
+                                <th>输入 Token</th>
+                                <th>输出 Token</th>
+                                <th>总 Token</th>
+                                <th>消耗金额</th>
+                                <th>金额占比</th>
+                                <th>最近调用时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>gpt-4.1</td><td>36,220</td><td>152M</td><td>101M</td><td>253M</td><td>¥ 32,840</td><td>38.0%</td><td>2026-05-18 09:42</td></tr>
+                            <tr><td>gpt-4o</td><td>28,905</td><td>120M</td><td>79M</td><td>199M</td><td>¥ 24,180</td><td>28.0%</td><td>2026-05-18 09:35</td></tr>
+                            <tr><td>gpt-image-1</td><td>4,830</td><td>16M</td><td>9M</td><td>25M</td><td>¥ 12,460</td><td>14.4%</td><td>2026-05-18 09:18</td></tr>
+                            <tr><td>gpt-4.1-mini</td><td>31,600</td><td>98M</td><td>74M</td><td>172M</td><td>¥ 10,560</td><td>12.2%</td><td>2026-05-18 09:40</td></tr>
+                            <tr><td>text-embedding-3-large</td><td>26,895</td><td>32M</td><td>0</td><td>32M</td><td>¥ 6,380</td><td>7.4%</td><td>2026-05-18 08:57</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>客户消耗分析</h5>
+                        <span class="badge purple">辅助视角，不影响主明细表</span>
+                    </div>
+                    <div class="split-note">
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>Top 客户金额占比</strong><span>单资源下客户归因</span></div>
+                            <div class="chart-box">
+                                <div class="bars">
+                                    <i style="height: 86%;"></i><i style="height: 67%;"></i><i style="height: 48%;"></i><i style="height: 36%;"></i><i style="height: 24%;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>客户消耗明细表</strong><span>请求数 / Token / 金额占比</span></div>
+                            <table>
+                                <thead>
+                                    <tr><th>客户名称</th><th>请求数</th><th>总 Token</th><th>消耗金额</th><th>金额占比</th><th>最近调用时间</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>上海宁寻</td><td>22,430</td><td>142M</td><td>¥ 28,960</td><td>33.5%</td><td>2026-05-18 09:42</td></tr>
+                                    <tr><td>Longhu</td><td>19,870</td><td>119M</td><td>¥ 19,420</td><td>22.5%</td><td>2026-05-18 09:37</td></tr>
+                                    <tr><td>广州国家实验室</td><td>15,610</td><td>96M</td><td>¥ 14,650</td><td>17.0%</td><td>2026-05-18 09:31</td></tr>
+                                    <tr><td>华东师范大学</td><td>11,480</td><td>72M</td><td>¥ 10,880</td><td>12.6%</td><td>2026-05-18 09:20</td></tr>
+                                    <tr><td>其他客户</td><td>59,060</td><td>285M</td><td>¥ 12,510</td><td>14.4%</td><td>2026-05-18 08:57</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div id="prototype-pool" class="section-title">
+        <h2>资源池用量看板原型</h2>
+        <div class="badge-row">
+            <span class="badge primary">查询对象：单资源池 / 多资源池聚合</span>
+            <span class="badge success">支持按模型 / 按资源 / 按客户切换</span>
+            <span class="badge warning">明细表支持三视角</span>
+        </div>
+    </div>
+
+    <div class="proto-shell">
+        <div class="proto-topbar">
+            <div>
+                <h3>ClawdRouter</h3>
+                <div class="sub">资源池管理 / 资源池用量看板</div>
+            </div>
+            <div class="badge-row">
+                <span class="badge primary">统计维度类似</span>
+                <span class="badge purple">对象切换为资源池</span>
+            </div>
+        </div>
+        <div class="layout">
+            <aside class="sidebar">
+                <div class="sidebar-logo">ClawdRouter</div>
+                <div class="nav-item">统计看板</div>
+                <div class="nav-item">客户管理</div>
+                <div class="nav-section">货源管理</div>
+                <div class="nav-item">货源用量看板</div>
+                <div class="nav-item">OpenAI 货源</div>
+                <div class="nav-item">Anthropic 货源</div>
+                <div class="nav-item">Google 货源</div>
+                <div class="nav-item">豆包资源</div>
+                <div class="nav-section">资源池管理</div>
+                <div class="nav-item active">资源池用量看板</div>
+                <div class="nav-item">资源池列表</div>
+                <div class="nav-item">客户资源池</div>
+            </aside>
+            <main class="content">
+                <div class="crumb">首页 / 资源池管理 / 资源池用量看板</div>
+                <div class="page-header">
+                    <div>
+                        <h4>资源池用量看板</h4>
+                        <p>用于查询单个资源池或多个资源池在指定时间范围内的总体消耗，并查看模型、资源与客户三个维度的用量拆分。</p>
+                    </div>
+                    <div class="action-row">
+                        <button class="btn">导出当前视图</button>
+                        <button class="btn primary">订阅日报</button>
+                    </div>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>查询条件</h5>
+                        <span class="badge primary">资源池条件 + 厂商 / 渠道筛选</span>
+                    </div>
+                    <div class="filters-grid">
+                        <div class="field">
+                            <label>资源池名称</label>
+                            <input type="text" value="OpenAI-图像生成共享池" />
+                        </div>
+                        <div class="field">
+                            <label>资源池ID</label>
+                            <input type="text" value="pool-openai-image-001" />
+                        </div>
+                        <div class="field">
+                            <label>模型厂商</label>
+                            <select>
+                                <option>OpenAI</option>
+                                <option>Anthropic</option>
+                                <option>Google</option>
+                                <option>豆包</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>货源渠道</label>
+                            <select>
+                                <option>Azure</option>
+                                <option>AWS</option>
+                                <option>VertexAI</option>
+                                <option>AI Studio</option>
+                                <option>火山方舟</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>模型</label>
+                            <select>
+                                <option>gpt-image-1</option>
+                                <option>gpt-4.1</option>
+                                <option>gpt-4o</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>时间范围</label>
+                            <select>
+                                <option>近30天</option>
+                                <option>今日</option>
+                                <option>近7天</option>
+                                <option>自定义</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>状态</label>
+                            <select>
+                                <option>全部</option>
+                                <option>已启用</option>
+                                <option>已禁用</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>分配模式</label>
+                            <select>
+                                <option>共享</option>
+                                <option>独享</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn">重置</button>
+                        <button class="btn primary">查询</button>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>基础信息</h5>
+                        <span class="pill success">共享 / 已启用</span>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-item"><div class="label">资源池名称</div><div class="value">OpenAI-图像生成共享池</div></div>
+                        <div class="info-item"><div class="label">资源池ID</div><div class="value">pool-openai-image-001</div></div>
+                        <div class="info-item"><div class="label">模型厂商</div><div class="value">OpenAI</div></div>
+                        <div class="info-item"><div class="label">路由策略</div><div class="value">自动动态</div></div>
+                        <div class="info-item"><div class="label">分配模式</div><div class="value">共享</div></div>
+                        <div class="info-item"><div class="label">状态</div><div class="value">已启用</div></div>
+                        <div class="info-item"><div class="label">关联资源数</div><div class="value">8 个</div></div>
+                        <div class="info-item"><div class="label">使用客户数</div><div class="value">46 个</div></div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>汇总卡片</h5>
+                        <span class="badge warning">统计口径：近30天</span>
+                    </div>
+                    <div class="kpi-grid">
+                        <div class="kpi-card"><div class="label">总消耗金额</div><div class="value">¥ 268,900</div><div class="meta">环比 +16.2%</div></div>
+                        <div class="kpi-card"><div class="label">总请求数</div><div class="value">356,820</div><div class="meta">环比 +11.4%</div></div>
+                        <div class="kpi-card"><div class="label">输入 Token</div><div class="value">1.28B</div><div class="meta">Prompt tokens</div></div>
+                        <div class="kpi-card"><div class="label">输出 Token</div><div class="value">842M</div><div class="meta">Completion tokens</div></div>
+                        <div class="kpi-card"><div class="label">总 Token</div><div class="value">2.12B</div><div class="meta">输入 + 输出</div></div>
+                        <div class="kpi-card"><div class="label">活跃资源数</div><div class="value">8</div><div class="meta">最近调用 2026-05-18 09:43</div></div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>趋势图</h5>
+                        <span class="badge primary">资源池整体趋势</span>
+                    </div>
+                    <div class="chart-grid">
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>消耗金额趋势</strong><span>按日</span></div>
+                            <div class="chart-box">
+                                <div class="area-fill"></div>
+                                <div class="line-a"></div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>请求数趋势</strong><span>按日</span></div>
+                            <div class="chart-box">
+                                <div class="bars">
+                                    <i style="height: 38%;"></i><i style="height: 49%;"></i><i style="height: 58%;"></i><i style="height: 63%;"></i><i style="height: 68%;"></i><i style="height: 79%;"></i><i style="height: 83%;"></i><i style="height: 94%;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>Token 趋势</strong><span>输入 / 输出</span></div>
+                            <div class="chart-box">
+                                <div class="line-a"></div>
+                                <div class="line-b"></div>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="chart-head"><strong>模型 / 资源 / 客户消耗趋势</strong><span>维度切换联动</span></div>
+                            <div class="chart-box">
+                                <div class="line-a"></div>
+                                <div class="line-b" style="opacity:0.62;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>维度切换</h5>
+                        <div class="tabs" data-tabs="pool-dimension">
+                            <button type="button" class="active" data-target="dimension-model-view">按模型</button>
+                            <button type="button" data-target="dimension-resource-view">按资源</button>
+                            <button type="button" data-target="dimension-customer-view">按客户</button>
+                        </div>
+                    </div>
+                    <div id="dimension-model-view" class="dimension-view active">
+                        <div class="split-note">
+                            <div class="chart-card">
+                                <div class="chart-head"><strong>按模型消耗占比</strong><span>金额占比</span></div>
+                                <div class="chart-box">
+                                    <div class="bars">
+                                        <i style="height: 90%;"></i><i style="height: 66%;"></i><i style="height: 54%;"></i><i style="height: 40%;"></i><i style="height: 28%;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <div class="chart-head"><strong>按模型消费明细</strong><span>请求数 / Token / 金额占比</span></div>
+                                <table>
+                                    <thead>
+                                        <tr><th>模型</th><th>请求数</th><th>Token</th><th>金额占比</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>gpt-image-1</td><td>58,220</td><td>486M</td><td>42%</td></tr>
+                                        <tr><td>gpt-4.1</td><td>86,410</td><td>732M</td><td>31%</td></tr>
+                                        <tr><td>gpt-4o</td><td>96,080</td><td>581M</td><td>19%</td></tr>
+                                        <tr><td>其他</td><td>116,110</td><td>321M</td><td>8%</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dimension-resource-view" class="dimension-view">
+                        <div class="split-note">
+                            <div class="chart-card">
+                                <div class="chart-head"><strong>按资源消耗占比</strong><span>金额占比</span></div>
+                                <div class="chart-box">
+                                    <div class="bars">
+                                        <i style="height: 82%;"></i><i style="height: 63%;"></i><i style="height: 48%;"></i><i style="height: 37%;"></i><i style="height: 29%;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <div class="chart-head"><strong>按资源消费明细</strong><span>请求数 / Token / 金额占比</span></div>
+                                <table>
+                                    <thead>
+                                        <tr><th>资源</th><th>请求数</th><th>Token</th><th>金额占比</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>AOAI-CHUH-20260312-SDC-001</td><td>82,400</td><td>608M</td><td>32.1%</td></tr>
+                                        <tr><td>AOAI-CHUH-20260312-POLC-001</td><td>74,180</td><td>472M</td><td>23.9%</td></tr>
+                                        <tr><td>AOAI-SDC-IMAGE-003</td><td>52,930</td><td>391M</td><td>18.2%</td></tr>
+                                        <tr><td>AOAI-PROXY-IMAGE-007</td><td>41,020</td><td>286M</td><td>14.2%</td></tr>
+                                        <tr><td>其他</td><td>106,290</td><td>363M</td><td>11.6%</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="dimension-customer-view" class="dimension-view">
+                        <div class="split-note">
+                            <div class="chart-card">
+                                <div class="chart-head"><strong>按客户消耗占比</strong><span>金额占比</span></div>
+                                <div class="chart-box">
+                                    <div class="bars">
+                                        <i style="height: 88%;"></i><i style="height: 69%;"></i><i style="height: 56%;"></i><i style="height: 43%;"></i><i style="height: 31%;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-card">
+                                <div class="chart-head"><strong>按客户消费明细</strong><span>请求数 / Token / 金额占比</span></div>
+                                <table>
+                                    <thead>
+                                        <tr><th>客户</th><th>请求数</th><th>Token</th><th>金额占比</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr><td>上海宁寻</td><td>96,220</td><td>706M</td><td>27.4%</td></tr>
+                                        <tr><td>广州国家实验室</td><td>74,510</td><td>518M</td><td>20.6%</td></tr>
+                                        <tr><td>Longhu</td><td>58,600</td><td>402M</td><td>16.8%</td></tr>
+                                        <tr><td>华东师范大学</td><td>44,930</td><td>291M</td><td>11.9%</td></tr>
+                                        <tr><td>其他客户</td><td>82,560</td><td>203M</td><td>23.3%</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-title">
+                        <h5>明细表</h5>
+                        <div class="tabs" data-tabs="pool-detail">
+                            <button type="button" class="active" data-target="model-detail-view">模型明细表</button>
+                            <button type="button" data-target="resource-detail-view">资源明细表</button>
+                            <button type="button" data-target="customer-detail-view">客户明细表</button>
+                        </div>
+                    </div>
+                    <div id="model-detail-view" class="detail-view active">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>模型名称</th>
+                                    <th>请求数</th>
+                                    <th>输入 Token</th>
+                                    <th>输出 Token</th>
+                                    <th>总 Token</th>
+                                    <th>消耗金额</th>
+                                    <th>金额占比</th>
+                                    <th>最近调用时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>gpt-image-1</td><td>58,220</td><td>302M</td><td>184M</td><td>486M</td><td>¥ 112,940</td><td>42.0%</td><td>2026-05-18 09:41</td></tr>
+                                <tr><td>gpt-4.1</td><td>86,410</td><td>428M</td><td>304M</td><td>732M</td><td>¥ 83,360</td><td>31.0%</td><td>2026-05-18 09:43</td></tr>
+                                <tr><td>gpt-4o</td><td>96,080</td><td>338M</td><td>243M</td><td>581M</td><td>¥ 51,090</td><td>19.0%</td><td>2026-05-18 09:40</td></tr>
+                                <tr><td>gpt-4.1-mini</td><td>72,540</td><td>126M</td><td>97M</td><td>223M</td><td>¥ 16,130</td><td>6.0%</td><td>2026-05-18 09:37</td></tr>
+                                <tr><td>text-embedding-3-large</td><td>43,570</td><td>98M</td><td>0</td><td>98M</td><td>¥ 5,380</td><td>2.0%</td><td>2026-05-18 09:16</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="resource-detail-view" class="detail-view">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>资源名称</th>
+                                    <th>货源渠道</th>
+                                    <th>渠道标识 / Base URL</th>
+                                    <th>请求数</th>
+                                    <th>总 Token</th>
+                                    <th>消耗金额</th>
+                                    <th>占比</th>
+                                    <th>最近调用时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>AOAI-CHUH-20260312-SDC-001</td><td>Azure</td><td>subscription-9f31-2d1c-az-001</td><td>82,400</td><td>608M</td><td>¥ 86,420</td><td>32.1%</td><td>2026-05-18 09:42</td></tr>
+                                <tr><td>AOAI-CHUH-20260312-POLC-001</td><td>Azure</td><td>subscription-2aa9-7fd1-az-002</td><td>74,180</td><td>472M</td><td>¥ 64,310</td><td>23.9%</td><td>2026-05-18 09:39</td></tr>
+                                <tr><td>AOAI-SDC-IMAGE-003</td><td>Azure</td><td>subscription-7ce3-1ea0-az-003</td><td>52,930</td><td>391M</td><td>¥ 48,870</td><td>18.2%</td><td>2026-05-18 09:28</td></tr>
+                                <tr><td>AOAI-PROXY-IMAGE-007</td><td>Azure</td><td>subscription-8a02-114f-az-004</td><td>41,020</td><td>286M</td><td>¥ 38,150</td><td>14.2%</td><td>2026-05-18 09:17</td></tr>
+                                <tr><td>AOAI-CHUH-EDGE-002</td><td>Azure</td><td>subscription-4b0c-a108-az-005</td><td>35,210</td><td>221M</td><td>¥ 31,150</td><td>11.6%</td><td>2026-05-18 09:11</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="customer-detail-view" class="detail-view">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>客户名称</th>
+                                    <th>客户ID</th>
+                                    <th>请求数</th>
+                                    <th>输入 Token</th>
+                                    <th>输出 Token</th>
+                                    <th>总 Token</th>
+                                    <th>消耗金额</th>
+                                    <th>金额占比</th>
+                                    <th>最近调用时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>上海宁寻</td><td>cust-sh-nx-001</td><td>96,220</td><td>401M</td><td>305M</td><td>706M</td><td>¥ 73,580</td><td>27.4%</td><td>2026-05-18 09:43</td></tr>
+                                <tr><td>广州国家实验室</td><td>cust-gz-nlab-003</td><td>74,510</td><td>288M</td><td>230M</td><td>518M</td><td>¥ 55,380</td><td>20.6%</td><td>2026-05-18 09:40</td></tr>
+                                <tr><td>Longhu</td><td>cust-longhu-007</td><td>58,600</td><td>219M</td><td>183M</td><td>402M</td><td>¥ 45,170</td><td>16.8%</td><td>2026-05-18 09:37</td></tr>
+                                <tr><td>华东师范大学</td><td>cust-ecnu-012</td><td>44,930</td><td>164M</td><td>127M</td><td>291M</td><td>¥ 31,990</td><td>11.9%</td><td>2026-05-18 09:28</td></tr>
+                                <tr><td>明略科技</td><td>cust-mininglamp-016</td><td>29,420</td><td>112M</td><td>77M</td><td>189M</td><td>¥ 18,460</td><td>6.9%</td><td>2026-05-18 09:11</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="section-title" id="prd-background">
+        <h2>PRD 说明</h2>
+        <div class="badge-row">
+            <span class="badge primary">产品说明</span>
+            <span class="badge success">字段口径</span>
+            <span class="badge warning">交互规则</span>
+        </div>
+    </div>
+
+    <div class="doc-card">
+        <h3>1. 产品背景与目标</h3>
+        <p>运营需要按单个资源或单个资源池查询一段时间内的用量与消耗，重点回答“花了多少钱”“哪些模型消耗最多”“哪个资源或资源池在消耗预算”。因此本方案设计两张查询型分析页，统一承接资源用量分析诉求。</p>
+        <table>
+            <thead>
+                <tr><th>目标</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>查询指定资源消耗金额</td><td>支持按资源名称查询，也支持按渠道标识精确查询，如 AWS 账号ID、Azure 订阅ID、Google 项目ID、火山方舟 Base URL。</td></tr>
+                <tr><td>查看资源的各模型消耗</td><td>支持按模型查看请求数、输入 Token、输出 Token、总 Token 和消耗金额。</td></tr>
+                <tr><td>查询指定资源池整体消耗</td><td>支持资源池名称、资源池ID、模型厂商、货源渠道、模型和时间范围组合过滤。</td></tr>
+                <tr><td>查看客户消耗归因</td><td>支持查看单资源下的客户消耗辅助分析，以及资源池下按客户维度的金额、请求数和 Token 分布。</td></tr>
+                <tr><td>查看资源池的维度拆分</td><td>资源池页支持按模型、按资源、按客户三个维度查看用量与金额分布。</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="doc-card" id="prd-source">
+        <h3>2. 页面一：货源用量看板</h3>
+        <p>货源用量看板是单资源查询页，页面名可暂时保留“货源用量看板”，但页面展示对象统一使用“资源”命名。</p>
+        <table>
+            <thead>
+                <tr><th>模块</th><th>内容</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>查询条件</td><td>模型厂商、货源渠道、资源名称、渠道标识值、时间范围、模型、地区、状态。</td></tr>
+                <tr><td>模型厂商</td><td>OpenAI / Anthropic / Google / 豆包。</td></tr>
+                <tr><td>货源渠道</td><td>AWS / Azure / VertexAI / AI Studio / 火山方舟。</td></tr>
+                <tr><td>账号标识规则</td><td>AWS 输入账号ID；Azure 输入订阅ID；VertexAI / AI Studio 输入项目ID；火山方舟展示 Base URL 或接入标识。</td></tr>
+                <tr><td>基础信息</td><td>资源名称、货源渠道、渠道标识 / Base URL、模型厂商、供应商、地区或接入区域、状态、关联模型数、关联资源池数。</td></tr>
+                <tr><td>汇总卡片</td><td>总消耗金额、总请求数、输入 Token、输出 Token、总 Token、活跃模型数。</td></tr>
+                <tr><td>趋势图</td><td>消耗金额趋势、请求数趋势、Token 趋势、模型消耗趋势。</td></tr>
+                <tr><td>明细表</td><td>模型消耗明细表，支持金额 / 请求数 / Token 排序和导出。</td></tr>
+                <tr><td>客户辅助分析</td><td>建议在主明细表下方增加客户消耗分析区块，用于查看单资源下 TOP 客户金额、请求数与 Token 占比，不影响主视图结构。</td></tr>
+            </tbody>
+        </table>
+        <div class="callout">推荐联动关系：OpenAI 默认关联渠道 Azure；Anthropic 默认关联渠道 AWS；Google 默认关联渠道 VertexAI / AI Studio；豆包默认关联渠道火山方舟。</div>
+    </div>
+
+    <div class="doc-card" id="prd-pool">
+        <h3>3. 页面二：资源池用量看板</h3>
+        <p>资源池用量看板与货源页保持一致的信息层级，但将分析对象从“单资源”切换为“资源池”。页面除了基础信息和汇总卡片外，重点增加“按模型 / 按资源 / 按客户”的维度拆分能力。</p>
+        <table>
+            <thead>
+                <tr><th>模块</th><th>内容</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>查询条件</td><td>资源池名称、资源池ID、模型厂商、货源渠道、模型、时间范围、状态、分配模式。</td></tr>
+                <tr><td>基础信息</td><td>资源池名称、资源池ID、模型厂商、路由策略、分配模式、状态、关联资源数、使用客户数。</td></tr>
+                <tr><td>汇总卡片</td><td>总消耗金额、总请求数、输入 Token、输出 Token、总 Token、活跃资源数。</td></tr>
+                <tr><td>趋势图</td><td>消耗金额趋势、请求数趋势、Token 趋势、模型 / 资源 / 客户消耗趋势。</td></tr>
+                <tr><td>维度切换</td><td>按模型、按资源、按客户。</td></tr>
+                <tr><td>明细表</td><td>模型明细表、资源明细表、客户明细表。</td></tr>
+                <tr><td>资源明细字段</td><td>资源名称、货源渠道、渠道标识 / Base URL、请求数、总 Token、消耗金额、占比、最近调用时间。</td></tr>
+                <tr><td>客户明细字段</td><td>客户名称、客户ID、请求数、输入 Token、输出 Token、总 Token、消耗金额、金额占比、最近调用时间。</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="doc-card" id="prd-metrics">
+        <h3>4. 指标定义</h3>
+        <p>两张看板必须使用统一的统计口径，避免货源页与资源池页的金额、Token、请求数出现对不上的情况。</p>
+        <table>
+            <thead>
+                <tr><th>指标</th><th>定义</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>总消耗金额</td><td>时间范围内请求费用汇总</td><td>用于评估资源或资源池在一段时间内的预算消耗。</td></tr>
+                <tr><td>请求数</td><td>时间范围内调用次数</td><td>建议统一是否包含失败请求与取消请求的口径。</td></tr>
+                <tr><td>输入 Token</td><td>prompt tokens 汇总</td><td>用于统计输入侧的资源消耗。</td></tr>
+                <tr><td>输出 Token</td><td>completion tokens 汇总</td><td>用于统计输出侧的资源消耗。</td></tr>
+                <tr><td>总 Token</td><td>输入 Token + 输出 Token</td><td>总量口径。</td></tr>
+                <tr><td>活跃模型数</td><td>有调用记录的模型数量</td><td>用于货源页汇总卡片。</td></tr>
+                <tr><td>活跃资源数</td><td>有调用记录的资源数量</td><td>用于资源池页汇总卡片。</td></tr>
+                <tr><td>活跃客户数</td><td>时间范围内有调用记录的客户数量</td><td>用于客户消耗分析与资源池客户视角。</td></tr>
+                <tr><td>最近调用时间</td><td>最后一次有调用记录的时间</td><td>用于判断资源或资源池活跃状态。</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="doc-card" id="prd-fields">
+        <h3>5. 字段与接口建议</h3>
+        <table>
+            <thead>
+                <tr><th>分类</th><th>字段</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>货源看板查询字段</td><td>model_vendor, source_channel, resource_name, resource_identifier, aws_account_id, azure_subscription_id, google_project_id, base_url, model, region, status, start_time, end_time</td><td>用于资源级查询。</td></tr>
+                <tr><td>货源看板基础信息字段</td><td>resource_name, source_channel, resource_identifier, model_vendor, vendor_name, region, status, related_model_count, related_pool_count</td><td>用于顶部基础信息区。</td></tr>
+                <tr><td>资源池看板查询字段</td><td>pool_name, pool_id, model_vendor, source_channel, model, status, start_time, end_time</td><td>用于资源池级查询。</td></tr>
+                <tr><td>通用统计字段</td><td>cost_amount, request_count, prompt_tokens, completion_tokens, total_tokens, active_model_count, active_resource_count, active_customer_count, last_used_at</td><td>两张看板共用，客户视角补充 active_customer_count。</td></tr>
+                <tr><td>明细字段</td><td>model_name, resource_name, source_channel, resource_identifier, customer_name, customer_id, request_count, prompt_tokens, completion_tokens, total_tokens, cost_amount, cost_ratio, last_used_at</td><td>用于模型明细表、资源明细表和客户明细表。</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="doc-card" id="prd-rules">
+        <h3>6. 交互规则与空状态</h3>
+        <table>
+            <thead>
+                <tr><th>类型</th><th>规则</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>模型厂商联动</td><td>切换模型厂商后，货源渠道下拉可联动过滤，降低误选概率。</td></tr>
+                <tr><td>渠道联动</td><td>切换货源渠道后，标识输入框文案联动变化：AWS 显示账号ID，Azure 显示订阅ID，VertexAI / AI Studio 显示项目ID，火山方舟显示 Base URL 或接入标识。</td></tr>
+                <tr><td>资源名称查询</td><td>支持资源名称模糊查询，也支持与渠道标识同时输入进行组合过滤。</td></tr>
+                <tr><td>时间联动</td><td>时间范围切换后，基础信息、汇总卡片、趋势图、明细表同步刷新。</td></tr>
+                <tr><td>资源页客户分析</td><td>资源页中的客户消耗分析作为辅助模块展示，不改变顶部汇总卡片和主明细表的主视角。</td></tr>
+                <tr><td>维度切换</td><td>资源池页切换“按模型 / 按资源 / 按客户”时，只切换下方图表和明细，不影响顶部汇总卡片。</td></tr>
+                <tr><td>表格能力</td><td>表格支持排序与导出，默认按消耗金额倒序。</td></tr>
+                <tr><td>默认引导</td><td>未输入查询条件时，页面展示默认引导文案，提示可按资源名称或渠道标识进行查询。</td></tr>
+                <tr><td>空状态</td><td>输入资源名称或渠道标识无结果时，展示“未找到匹配资源，请检查输入条件”。</td></tr>
+                <tr><td>无数据状态</td><td>时间范围内无调用数据时，展示“当前时间范围暂无数据，请调整时间范围”。</td></tr>
+                <tr><td>时间跨度提示</td><td>当时间跨度过大时，提示建议缩小范围，以提升查询速度和图表可读性。</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">ClawdRouter 用量看板 HTML 原型与 PRD 文档</div>
+    <script>
+        document.querySelectorAll('.tabs[data-tabs="pool-detail"], .tabs[data-tabs="pool-dimension"]').forEach(function(tabGroup) {
+            var buttons = tabGroup.querySelectorAll('button[data-target]');
+            buttons.forEach(function(button) {
+                button.addEventListener('click', function() {
+                    buttons.forEach(function(item) { item.classList.remove('active'); });
+                    button.classList.add('active');
+
+                    var panel = tabGroup.closest('.panel');
+                    panel.querySelectorAll('.detail-view, .dimension-view').forEach(function(view) {
+                        view.classList.remove('active');
+                    });
+
+                    var target = panel.querySelector('#' + button.dataset.target);
+                    if (target) {
+                        target.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</div>
+</body>
+</html>

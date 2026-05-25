@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新增资源池 - 原型设计</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-light: #e8f0fe;
+            --success: #34a853;
+            --success-light: #e6f4ea;
+            --warning: #f9ab00;
+            --warning-light: #fef7e0;
+            --danger: #ea4335;
+            --danger-light: #fce8e6;
+            --purple: #7c3aed;
+            --purple-light: #f3e8ff;
+            --gray-50: #f8f9fa;
+            --gray-100: #f1f3f4;
+            --gray-200: #e8eaed;
+            --gray-300: #dadce0;
+            --gray-400: #bdc1c6;
+            --gray-500: #9aa0a6;
+            --gray-600: #5f6368;
+            --gray-700: #3c4043;
+            --gray-800: #202124;
+            --radius: 8px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f6f8;
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        /* Layout */
+        .page-header {
+            background: #fff;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .page-header .breadcrumb {
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        .page-header .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .page-content {
+            padding: 24px 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Card */
+        .card {
+            background: #fff;
+            border-radius: var(--radius);
+            border: 1px solid var(--gray-200);
+            padding: 24px 28px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title .step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Form Elements */
+        .form-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 14px;
+            color: var(--gray-700);
+            white-space: nowrap;
+        }
+
+        .form-label.required::before {
+            content: "*";
+            color: var(--danger);
+            margin-right: 2px;
+        }
+
+        .form-input {
+            padding: 8px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        .form-input-lg {
+            width: 240px;
+        }
+
+        .form-select {
+            padding: 8px 32px 8px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235f6368' d='M2 4l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            min-width: 140px;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Radio Group */
+        .radio-group {
+            display: flex;
+            gap: 4px;
+            background: var(--gray-100);
+            border-radius: 6px;
+            padding: 3px;
+        }
+
+        .radio-option {
+            padding: 6px 16px;
+            font-size: 13px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: var(--gray-600);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .radio-option:hover {
+            color: var(--gray-800);
+        }
+
+        .radio-option.active {
+            background: #fff;
+            color: var(--primary);
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+        }
+
+        .radio-option.active-purple {
+            background: var(--purple);
+            color: #fff;
+            font-weight: 500;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        /* Tag */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            gap: 4px;
+        }
+
+        .tag-success { background: var(--success-light); color: var(--success); }
+        .tag-warning { background: var(--warning-light); color: #b45309; }
+        .tag-danger { background: var(--danger-light); color: var(--danger); }
+        .tag-primary { background: var(--primary-light); color: var(--primary); }
+        .tag-purple { background: var(--purple-light); color: var(--purple); }
+
+        /* Table */
+        .table-wrapper {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .table-toolbar-right {
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        .table-toolbar-right strong {
+            color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: var(--gray-50);
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 500;
+            color: var(--gray-600);
+            border-bottom: 1px solid var(--gray-200);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 12px;
+            border-bottom: 1px solid var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        tr:hover td {
+            background: var(--gray-50);
+        }
+
+        tr.selected td {
+            background: var(--primary-light);
+        }
+
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* Route Config Panel */
+        .route-config {
+            background: var(--purple-light);
+            border: 1px solid #ddd6fe;
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            margin-top: 16px;
+        }
+
+        .route-config-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .route-config-header h5 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--purple);
+        }
+
+        .route-config-header .auto-badge {
+            background: var(--purple);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .route-config-body {
+            display: flex;
+            align-items: flex-start;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .route-config-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .route-config-item .label {
+            font-size: 13px;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .route-config-item .label.required::before {
+            content: "*";
+            color: var(--danger);
+            margin-right: 2px;
+        }
+
+        .route-auto-desc {
+            font-size: 12px;
+            color: var(--gray-600);
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #ddd6fe;
+            line-height: 1.8;
+        }
+
+        .route-auto-desc ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .route-auto-desc li {
+            padding: 2px 0;
+        }
+
+        .route-auto-desc li::before {
+            content: "✓ ";
+            color: var(--purple);
+            font-weight: 600;
+        }
+
+        /* Channel Role Indicator */
+        .channel-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .role-primary { background: var(--success-light); color: var(--success); border: 1px solid #b7e1cd; }
+        .role-retry { background: var(--primary-light); color: var(--primary); border: 1px solid #aecbfa; }
+        .role-none { background: var(--gray-100); color: var(--gray-500); }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #1557b0;
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-50);
+        }
+
+        .btn-sm {
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+
+        /* Footer Actions */
+        .page-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 20px 0;
+            border-top: 1px solid var(--gray-200);
+            margin-top: 8px;
+        }
+
+        /* Tooltip */
+        .tooltip-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gray-300);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: help;
+        }
+
+        /* Summary Bar */
+        .summary-bar {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 12px 16px;
+            background: var(--gray-50);
+            border-radius: 6px;
+            margin-top: 16px;
+            font-size: 13px;
+            color: var(--gray-600);
+        }
+
+        .summary-bar .item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .summary-bar .item strong {
+            color: var(--gray-800);
+        }
+
+        /* Distribution Mode */
+        .dist-mode {
+            display: flex;
+            gap: 12px;
+        }
+
+        .dist-mode label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* Divider */
+        .divider {
+            border-top: 1px solid var(--gray-200);
+            margin: 20px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-content { padding: 16px; }
+            .model-channels { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <div class="breadcrumb"><a href="#">资源池管理</a> / 新增资源池</div>
+        <h1>新增资源池</h1>
+    </div>
+</div>
+
+<div class="page-content">
+
+    <!-- Step 1: 基本信息 -->
+    <div class="card">
+        <div class="card-title">
+            <span class="step-num">1</span>
+            资源池信息
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label required">资源池名称</label>
+                <input type="text" class="form-input form-input-lg" placeholder="请输入资源池名称">
+            </div>
+
+            <div class="form-group" style="margin-left: 32px;">
+                <label class="form-label required">路由策略</label>
+                <div class="radio-group">
+                    <span class="radio-option">成本优先</span>
+                    <span class="radio-option">加权轮训</span>
+                    <span class="radio-option">延迟优先</span>
+                    <span class="radio-option">手动动态</span>
+                    <span class="radio-option active-purple">自动动态</span>
+                </div>
+                <span class="tooltip-icon" title="自动动态：系统根据渠道实时表现自动分配流量，报错时强制重试到正规渠道。无需手动配置阈值。">?</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: 分配货源 -->
+    <div class="card">
+        <div class="card-title">
+            <span class="step-num">2</span>
+            分配货源
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="table-wrapper">
+            <div class="table-toolbar">
+                <div class="table-toolbar-left">
+                    <div class="form-group">
+                        <label class="form-label" style="font-size:13px;">模型厂商:</label>
+                        <select class="form-select" style="min-width:120px;">
+                            <option>全部</option>
+                            <option>OpenAI</option>
+                            <option>Anthropic</option>
+                            <option>Google</option>
+                            <option>豆包</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-size:13px;">模型:</label>
+                        <select class="form-select" style="min-width:120px;">
+                            <option>全部</option>
+                            <option>gpt-4o</option>
+                            <option>claude-3.5-sonnet</option>
+                            <option>doubao-1-5-pro-32k</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-size:13px;">货源渠道:</label>
+                        <select class="form-select" style="min-width:120px;">
+                            <option>全部</option>
+                            <option>第三方</option>
+                            <option>Azure OpenAI</option>
+                            <option>AWS Claude</option>
+                            <option>AIStudio</option>
+                            <option>VertexAI</option>
+                            <option>火山方舟</option>
+                            <option>PT</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-size:13px;">地区:</label>
+                        <select class="form-select" style="min-width:100px;">
+                            <option>全部</option>
+                            <option>美东</option>
+                            <option>美西</option>
+                            <option>日本东</option>
+                            <option>欧洲</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-size:13px;">分配模式:</label>
+                        <div class="dist-mode">
+                            <label><input type="radio" name="dist" checked> 共享</label>
+                            <label><input type="radio" name="dist"> 独享</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-toolbar-right">
+                    已选 <strong>3</strong> 条 | RPM: <strong>1,300</strong> | TPM: <strong>2.00M</strong>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:40px;"><input type="checkbox" class="checkbox"></th>
+                        <th>序号</th>
+                        <th>资源名称</th>
+                        <th>货源渠道</th>
+                        <th>分配模式</th>
+                        <th>并发限制</th>
+                        <th>采购折扣</th>
+                        <th>供应商</th>
+                        <th>地区</th>
+                        <th>响应</th>
+                        <th>消耗金额</th>
+                        <th style="text-align:center;">渠道角色</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="selected">
+                        <td><input type="checkbox" class="checkbox" checked></td>
+                        <td>1</td>
+                        <td>第三方资源001</td>
+                        <td>第三方</td>
+                        <td>共享</td>
+                        <td>RPM:500<br>TPM:1000</td>
+                        <td>3折</td>
+                        <td>渠道商A</td>
+                        <td>美东</td>
+                        <td>650ms</td>
+                        <td>—</td>
+                        <td style="text-align:center;">
+                            <span class="channel-role role-primary">低价渠道</span>
+                        </td>
+                    </tr>
+                    <tr class="selected">
+                        <td><input type="checkbox" class="checkbox" checked></td>
+                        <td>2</td>
+                        <td>第三方资源002</td>
+                        <td>第三方</td>
+                        <td>共享</td>
+                        <td>RPM:300<br>TPM:500</td>
+                        <td>4折</td>
+                        <td>渠道商B</td>
+                        <td>美西</td>
+                        <td>720ms</td>
+                        <td>—</td>
+                        <td style="text-align:center;">
+                            <span class="channel-role role-primary">低价渠道</span>
+                        </td>
+                    </tr>
+                    <tr class="selected">
+                        <td><input type="checkbox" class="checkbox" checked></td>
+                        <td>3</td>
+                        <td>aws资源001</td>
+                        <td>AWS Claude</td>
+                        <td>共享</td>
+                        <td>RPM:500<br>TPM:500</td>
+                        <td>7折</td>
+                        <td>AWS官方</td>
+                        <td>美东</td>
+                        <td>850ms</td>
+                        <td>$5000</td>
+                        <td style="text-align:center;">
+                            <span class="channel-role role-retry">重试渠道 ✓</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td>4</td>
+                        <td>第三方资源003</td>
+                        <td>第三方</td>
+                        <td>共享</td>
+                        <td>—</td>
+                        <td>3.5折</td>
+                        <td>渠道商C</td>
+                        <td>日本东</td>
+                        <td>900ms</td>
+                        <td>—</td>
+                        <td style="text-align:center;">
+                            <span class="channel-role role-none">未选择</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><input type="checkbox" class="checkbox"></td>
+                        <td>5</td>
+                        <td>aws资源002</td>
+                        <td>AWS Claude</td>
+                        <td>独享</td>
+                        <td>GSU:5</td>
+                        <td>6折</td>
+                        <td>AWS官方</td>
+                        <td>美西</td>
+                        <td>800ms</td>
+                        <td>$8000</td>
+                        <td style="text-align:center;">
+                            <span class="channel-role role-none">未选择</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-bar">
+            <div class="item">已选货源: <strong>3 条</strong></div>
+            <div class="item">低价渠道: <strong>2 条</strong>（第三方）</div>
+            <div class="item">重试渠道: <strong>1 条</strong>（AWS Claude）</div>
+            <div class="item">合计 RPM: <strong>1,300</strong></div>
+            <div class="item">合计 TPM: <strong>2.00M</strong></div>
+        </div>
+    </div>
+
+    <!-- Step 3: 路由配置 -->
+    <div class="card">
+        <div class="card-title">
+            <span class="step-num">3</span>
+            路由配置
+            <span class="tag tag-purple" style="margin-left:8px;">自动动态</span>
+        </div>
+
+        <!-- 自动动态模式 - 极简配置 -->
+        <div class="route-config">
+            <div class="route-config-header">
+                <h5>自动动态路由配置</h5>
+                <span class="auto-badge">系统自动调度</span>
+            </div>
+
+            <div class="route-config-body">
+                <div class="route-config-item">
+                    <span class="label required">重试渠道</span>
+                    <select class="form-select" style="border-color:#a78bfa;">
+                        <option>AWS Claude（已选货源中自动识别）</option>
+                    </select>
+                    <span class="tooltip-icon" title="低价渠道报错时强制重试到此渠道。必须选择一个正规官方渠道。">?</span>
+                </div>
+            </div>
+
+            <div class="route-auto-desc">
+                <ul>
+                    <li>系统自动将流量优先分配给低价渠道，最大化成本节约</li>
+                    <li>低价渠道报错（429/500/502/503/504）时自动重试到重试渠道，保障成功率</li>
+                    <li>当低价渠道持续异常时，系统自动将流量切换到重试渠道，无需人工干预</li>
+                    <li>低价渠道恢复后系统自动渐进回切，全程无需运营操作</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 高级设置（折叠） -->
+        <details style="margin-top:16px;">
+            <summary style="font-size:13px; color:var(--gray-600); cursor:pointer; user-select:none;">
+                ▶ 高级设置（通常无需修改）
+            </summary>
+            <div style="padding:16px 0 0 16px; display:flex; gap:32px; flex-wrap:wrap;">
+                <div class="form-group">
+                    <label class="form-label" style="font-size:13px;">探针流量比例:</label>
+                    <input type="text" class="form-input" style="width:60px;" value="1">
+                    <span style="font-size:12px; color:var(--gray-600);">%</span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" style="font-size:13px;">最大重试次数:</label>
+                    <input type="text" class="form-input" style="width:60px;" value="1">
+                    <span style="font-size:12px; color:var(--gray-600);">次</span>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!-- Page Footer -->
+    <div class="page-footer">
+        <button class="btn btn-outline">取消</button>
+        <button class="btn btn-outline">保存草稿</button>
+        <button class="btn btn-primary">确认创建</button>
+    </div>
+
+</div>
+
+<!-- ==================== 交互说明 ==================== -->
+<div style="max-width:1400px; margin:0 auto; padding:0 32px 40px;">
+    <div style="border-top:2px solid var(--gray-200); padding-top:32px;">
+        <h2 style="font-size:20px; margin-bottom:24px; color:var(--gray-800);">交互设计说明</h2>
+
+        <!-- 说明1 -->
+        <div style="margin-bottom:24px;">
+            <h3 style="font-size:15px; margin-bottom:8px; color:var(--gray-700);">1. 路由策略切换行为</h3>
+            <table style="font-size:13px; border-collapse:collapse; width:100%;">
+                <thead>
+                    <tr>
+                        <th style="padding:8px 12px; text-align:left; background:var(--gray-50); border:1px solid var(--gray-200);">选择的策略</th>
+                        <th style="padding:8px 12px; text-align:left; background:var(--gray-50); border:1px solid var(--gray-200);">路由配置区域显示内容</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td style="padding:8px 12px; border:1px solid var(--gray-200);">成本优先</td><td style="padding:8px 12px; border:1px solid var(--gray-200);">仅显示重试渠道选择（报错重试为通用规则）</td></tr>
+                    <tr><td style="padding:8px 12px; border:1px solid var(--gray-200);">加权轮训</td><td style="padding:8px 12px; border:1px solid var(--gray-200);">显示各渠道权重配置 + 重试渠道选择</td></tr>
+                    <tr><td style="padding:8px 12px; border:1px solid var(--gray-200);">延迟优先</td><td style="padding:8px 12px; border:1px solid var(--gray-200);">仅显示重试渠道选择</td></tr>
+                    <tr><td style="padding:8px 12px; border:1px solid var(--gray-200);">手动动态</td><td style="padding:8px 12px; border:1px solid var(--gray-200);">显示完整阈值配置（V2方案的全部配置项）</td></tr>
+                    <tr style="background:var(--purple-light);"><td style="padding:8px 12px; border:1px solid var(--gray-200);"><strong>自动动态</strong></td><td style="padding:8px 12px; border:1px solid var(--gray-200);"><strong>仅显示重试渠道选择 + 高级设置（折叠）</strong></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 说明2 -->
+        <div style="margin-bottom:24px;">
+            <h3 style="font-size:15px; margin-bottom:8px; color:var(--gray-700);">2. "渠道角色"列的逻辑</h3>
+            <ul style="font-size:13px; color:var(--gray-700); padding-left:20px; line-height:2;">
+                <li>系统根据货源的<strong>货源渠道</strong>字段自动标识角色：第三方 = "低价渠道"，官方渠道 = 可选为"重试渠道"</li>
+                <li>运营在"路由配置"中选择重试渠道后，表格中对应货源自动标记 <span class="channel-role role-retry" style="font-size:10px;">重试渠道 ✓</span></li>
+                <li>未被选中的货源显示为 <span class="channel-role role-none" style="font-size:10px;">未选择</span></li>
+                <li>"渠道角色"列仅在路由策略为"自动动态"或"手动动态"时显示</li>
+            </ul>
+        </div>
+
+        <!-- 说明3 -->
+        <div style="margin-bottom:24px;">
+            <h3 style="font-size:15px; margin-bottom:8px; color:var(--gray-700);">3. 重试渠道下拉框联动</h3>
+            <ul style="font-size:13px; color:var(--gray-700); padding-left:20px; line-height:2;">
+                <li>下拉选项 = 已选货源中的<strong>非第三方渠道</strong>（只有正规官方渠道可作为重试渠道）</li>
+                <li>如果已选货源中没有正规渠道，显示警告："请至少选择一条正规渠道货源作为重试渠道"</li>
+                <li>如果已选货源中只有一条正规渠道，自动选中并锁定</li>
+            </ul>
+        </div>
+
+        <!-- 说明4 -->
+        <div style="margin-bottom:24px;">
+            <h3 style="font-size:15px; margin-bottom:8px; color:var(--gray-700);">4. 校验规则</h3>
+            <table style="font-size:13px; border-collapse:collapse; width:100%;">
+                <thead>
+                    <tr>
+                        <th style="padding:8px 12px; text-align:left; background:var(--gray-50); border:1px solid var(--gray-200);">校验项</th>
+                        <th style="padding:8px 12px; text-align:left; background:var(--gray-50); border:1px solid var(--gray-200);">规则</th>
+                        <th style="padding:8px 12px; text-align:left; background:var(--gray-50); border:1px solid var(--gray-200);">错误提示</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">资源池名称</td>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">非空，≤50字符，不重复</td>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">"请输入资源池名称" / "名称已存在"</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">货源选择</td>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">至少选择2条货源（低价+正规各至少1条）</td>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">"至少需要选择1条低价货源和1条正规货源"</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">重试渠道</td>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">必须选择（自动动态模式下）</td>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">"请选择重试渠道"</td>
+                    </tr>
+                    <tr>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">渠道类型</td>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">重试渠道必须是正规官方渠道</td>
+                        <td style="padding:8px 12px; border:1px solid var(--gray-200);">"重试渠道仅支持选择正规官方渠道"</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 说明5 -->
+        <div>
+            <h3 style="font-size:15px; margin-bottom:8px; color:var(--gray-700);">5. 创建后的系统行为</h3>
+            <ul style="font-size:13px; color:var(--gray-700); padding-left:20px; line-height:2;">
+                <li>资源池创建后立即生效，系统自动开始采集各渠道健康指标</li>
+                <li>冷启动期（前72小时）：默认约95%流量走低价渠道，报错自动重试到正规渠道</li>
+                <li>稳定期：系统根据学习到的各渠道特征自动优化流量分配</li>
+                <li>运营可在"资源池详情"页面查看自动决策看板，了解系统当前调度状态</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

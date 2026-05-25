@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>下载中心 - 视频任务异步下载原型</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: #f5f7fb; color: #1f2937; }
+        .app { display: flex; min-height: 100vh; }
+        .sidebar { width: 154px; background: #fff; border-right: 1px solid #eef1f6; padding: 12px 8px; }
+        .logo { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px 12px; font-size: 14px; font-weight: 600; color: #334155; }
+        .logo-mark { width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #6d7cff, #98a2ff); }
+        .nav { display: grid; gap: 4px; }
+        .nav-item { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: 10px; color: #667085; font-size: 13px; }
+        .nav-item.active { background: #eef2ff; color: #5964f2; font-weight: 600; }
+        .nav-item .icon { width: 12px; text-align: center; opacity: 0.75; }
+        .main { flex: 1; }
+        .topbar { height: 48px; background: rgba(255,255,255,0.86); border-bottom: 1px solid #eef1f6; display: flex; align-items: center; justify-content: flex-end; padding: 0 20px; gap: 18px; font-size: 12px; color: #667085; }
+        .top-pill { padding: 6px 12px; border-radius: 999px; background: #eef2ff; color: #4f46e5; font-weight: 600; }
+        .avatar { width: 24px; height: 24px; border-radius: 50%; background: #7c83ff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+        .page { max-width: 1120px; margin: 0 auto; padding: 22px 24px 32px; }
+        .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+        .title-wrap h1 { font-size: 24px; line-height: 1.2; color: #111827; }
+        .title-wrap p { margin-top: 8px; font-size: 13px; color: #667085; }
+        .header-actions { display: flex; gap: 10px; }
+        .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #dbe3f0; background: #fff; color: #334155; font-size: 13px; }
+        .btn.primary { background: linear-gradient(135deg, #6977ff, #8d95ff); border: none; color: #fff; box-shadow: 0 8px 20px rgba(105, 119, 255, 0.18); }
+        .notice { display: flex; align-items: center; justify-content: space-between; gap: 16px; border: 1px solid #dbe4ff; background: linear-gradient(90deg, #f5f7ff, #eef4ff); border-radius: 16px; padding: 16px 18px; margin-bottom: 18px; }
+        .notice strong { display: block; font-size: 14px; color: #2f3e9e; margin-bottom: 4px; }
+        .notice span { font-size: 12px; color: #60708a; }
+        .notice-tag { padding: 6px 10px; border-radius: 999px; background: #fff; color: #5964f2; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .overview { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+        .card { background: #fff; border: 1px solid #eef1f6; border-radius: 16px; padding: 16px; }
+        .card .label { font-size: 12px; color: #667085; margin-bottom: 10px; }
+        .card .value { font-size: 26px; font-weight: 700; color: #111827; }
+        .card .sub { margin-top: 6px; font-size: 11px; color: #98a2b3; }
+        .card.emphasis { background: linear-gradient(135deg, #ffffff, #f3f5ff); border-color: #dfe4ff; }
+        .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .filter { height: 36px; padding: 0 12px; border: 1px solid #e5e7eb; background: #fff; border-radius: 10px; color: #667085; font-size: 12px; display: flex; align-items: center; }
+        .layout-grid { display: grid; grid-template-columns: 1fr 292px; gap: 16px; align-items: start; }
+        .table-card { background: #fff; border: 1px solid #eef1f6; border-radius: 18px; overflow: hidden; }
+        .table-header { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 150px; padding: 14px 18px; font-size: 12px; color: #98a2b3; border-bottom: 1px solid #f2f4f7; background: #fcfcfd; }
+        .row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1fr 1fr 150px; padding: 16px 18px; align-items: center; border-bottom: 1px solid #f6f7fb; }
+        .row:last-child { border-bottom: none; }
+        .name { min-width: 0; }
+        .name strong { display: block; font-size: 13px; color: #111827; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .name span, .cell-sub { font-size: 11px; color: #98a2b3; }
+        .cell { font-size: 13px; color: #334155; }
+        .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .status.processing { background: #fff7ed; color: #c2410c; }
+        .status.pending { background: #ecfdf3; color: #027a48; }
+        .status.success { background: #eef2ff; color: #4338ca; }
+        .status.failed { background: #fef3f2; color: #b42318; }
+        .status.expired { background: #f4f4f5; color: #52525b; }
+        .ops { display: flex; gap: 8px; }
+        .mini-btn { height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #dbe3f0; background: #fff; font-size: 12px; color: #475467; }
+        .mini-btn.primary { background: #5964f2; border-color: #5964f2; color: #fff; }
+        .side-stack { display: grid; gap: 14px; }
+        .timeline { background: #fff; border: 1px solid #eef1f6; border-radius: 18px; padding: 16px; }
+        .timeline h3, .tips h3 { font-size: 14px; color: #111827; margin-bottom: 12px; }
+        .step { display: flex; gap: 10px; margin-bottom: 14px; }
+        .step:last-child { margin-bottom: 0; }
+        .step-dot { width: 22px; height: 22px; border-radius: 50%; background: #eef2ff; color: #5964f2; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; margin-top: 1px; }
+        .step strong { display: block; font-size: 12px; color: #344054; margin-bottom: 3px; }
+        .step p { font-size: 11px; color: #98a2b3; line-height: 1.5; }
+        .tips { background: #fff; border: 1px solid #eef1f6; border-radius: 18px; padding: 16px; }
+        .tip { padding: 12px 0; border-bottom: 1px dashed #edf0f5; }
+        .tip:last-child { border-bottom: none; padding-bottom: 0; }
+        .tip strong { display: block; font-size: 12px; color: #344054; margin-bottom: 4px; }
+        .tip span { font-size: 11px; color: #98a2b3; line-height: 1.5; display: block; }
+        .footer-note { text-align: center; color: #98a2b3; font-size: 11px; padding-top: 20px; }
+        @media (max-width: 1280px) {
+            .layout-grid { grid-template-columns: 1fr; }
+            .overview { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-mark"></div>
+            <span>ClawdRouter</span>
+        </div>
+        <nav class="nav">
+            <div class="nav-item"><span class="icon">◫</span> 统计看板</div>
+            <div class="nav-item"><span class="icon">◌</span> 账户信息</div>
+            <div class="nav-item"><span class="icon">⌘</span> 密钥管理</div>
+            <div class="nav-item"><span class="icon">≋</span> 日志管理</div>
+            <div class="nav-item"><span class="icon">◇</span> 模型广场</div>
+            <div class="nav-item"><span class="icon">◧</span> 账单管理</div>
+            <div class="nav-item"><span class="icon">⌁</span> 工单管理</div>
+            <div class="nav-item"><span class="icon">⋄</span> 模型调用</div>
+            <div class="nav-item"><span class="icon">✦</span> 意见反馈</div>
+            <div class="nav-item active"><span class="icon">⤓</span> 下载中心</div>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="topbar">
+            <span>首页</span>
+            <span>文档</span>
+            <span class="top-pill">控制台</span>
+            <span>◦</span>
+            <span>未读 3</span>
+            <div class="avatar">C</div>
+        </div>
+
+        <div class="page">
+            <div class="header">
+                <div class="title-wrap">
+                    <h1>下载中心</h1>
+                    <p>统一管理视频生成结果。任务处理完成后，系统会自动通知您到这里下载，不需要长时间停留在生成页面等待。</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn">下载说明</button>
+                    <button class="btn primary">前往模型生成</button>
+                </div>
+            </div>
+
+            <div class="notice">
+                <div>
+                    <strong>新完成任务提醒</strong>
+                    <span>您有 2 个视频任务已生成完成，建议尽快下载。视频文件默认保留 7 天，到期后会自动失效。</span>
+                </div>
+                <div class="notice-tag">2 个待下载</div>
+            </div>
+
+            <div class="overview">
+                <div class="card emphasis">
+                    <div class="label">待下载</div>
+                    <div class="value">12</div>
+                    <div class="sub">本周新完成 +4</div>
+                </div>
+                <div class="card">
+                    <div class="label">生成中</div>
+                    <div class="value">5</div>
+                    <div class="sub">预计 10~15 分钟</div>
+                </div>
+                <div class="card">
+                    <div class="label">已下载</div>
+                    <div class="value">38</div>
+                    <div class="sub">支持再次下载</div>
+                </div>
+                <div class="card">
+                    <div class="label">下载失败</div>
+                    <div class="value">2</div>
+                    <div class="sub">可重试恢复</div>
+                </div>
+                <div class="card">
+                    <div class="label">即将过期</div>
+                    <div class="value">3</div>
+                    <div class="sub">24 小时内失效</div>
+                </div>
+            </div>
+
+            <div class="filters">
+                <div class="filter">任务类型: 视频生成</div>
+                <div class="filter">下载状态: 全部状态</div>
+                <div class="filter">生成模型: 全部模型</div>
+                <div class="filter">时间范围: 最近 30 天</div>
+                <div class="filter">任务编号 / 文件名搜索</div>
+            </div>
+
+            <div class="layout-grid">
+                <section class="table-card">
+                    <div class="table-header">
+                        <div>文件 / 任务</div>
+                        <div>模型</div>
+                        <div>生成状态</div>
+                        <div>下载状态</div>
+                        <div>文件信息</div>
+                        <div>到期时间</div>
+                        <div>操作</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="name">
+                            <strong>品牌短片_2026-05-18_01.mp4</strong>
+                            <span>task_v_20260518_001 · 2026-05-18 10:42 完成</span>
+                        </div>
+                        <div class="cell">Kling 2.1</div>
+                        <div class="cell"><span class="status success">已完成</span></div>
+                        <div class="cell"><span class="status pending">待下载</span></div>
+                        <div class="cell">18s · 1080P · 82MB</div>
+                        <div class="cell">05-25 10:42</div>
+                        <div class="ops">
+                            <button class="mini-btn primary">下载</button>
+                            <button class="mini-btn">详情</button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="name">
+                            <strong>宣传片镜头_夜景版本.mp4</strong>
+                            <span>task_v_20260518_002 · 2026-05-18 10:51 完成</span>
+                        </div>
+                        <div class="cell">Runway Gen-4</div>
+                        <div class="cell"><span class="status success">已完成</span></div>
+                        <div class="cell"><span class="status success">已下载</span></div>
+                        <div class="cell">12s · 720P · 46MB</div>
+                        <div class="cell">05-25 10:51</div>
+                        <div class="ops">
+                            <button class="mini-btn primary">再次下载</button>
+                            <button class="mini-btn">详情</button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="name">
+                            <strong>人物转场测试_v3.mp4</strong>
+                            <span>task_v_20260518_003 · 处理中 08 分 14 秒</span>
+                        </div>
+                        <div class="cell">Veo 3</div>
+                        <div class="cell"><span class="status processing">生成中</span></div>
+                        <div class="cell"><span class="status processing">未就绪</span></div>
+                        <div class="cell">预计 15s · 1080P</div>
+                        <div class="cell">-</div>
+                        <div class="ops">
+                            <button class="mini-btn">查看任务</button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="name">
+                            <strong>产品展示_横版成片.mp4</strong>
+                            <span>task_v_20260517_089 · 2026-05-17 18:21 完成</span>
+                        </div>
+                        <div class="cell">Kling 2.1</div>
+                        <div class="cell"><span class="status success">已完成</span></div>
+                        <div class="cell"><span class="status failed">下载失败</span></div>
+                        <div class="cell">20s · 1080P · 104MB</div>
+                        <div class="cell">05-24 18:21</div>
+                        <div class="ops">
+                            <button class="mini-btn primary">重试下载</button>
+                            <button class="mini-btn">原因</button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="name">
+                            <strong>节日活动片头_首版.mp4</strong>
+                            <span>task_v_20260510_021 · 2026-05-10 15:03 完成</span>
+                        </div>
+                        <div class="cell">Runway Gen-4</div>
+                        <div class="cell"><span class="status success">已完成</span></div>
+                        <div class="cell"><span class="status expired">已过期</span></div>
+                        <div class="cell">10s · 1080P · 58MB</div>
+                        <div class="cell">05-17 15:03</div>
+                        <div class="ops">
+                            <button class="mini-btn">重新生成</button>
+                            <button class="mini-btn">详情</button>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="side-stack">
+                    <section class="timeline">
+                        <h3>异步下载流程</h3>
+                        <div class="step">
+                            <div class="step-dot">1</div>
+                            <div>
+                                <strong>提交视频生成</strong>
+                                <p>前台立即返回任务编号，不要求用户停留等待。</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-dot">2</div>
+                            <div>
+                                <strong>后台异步处理</strong>
+                                <p>模型侧完成生成后，平台自动拉取并转存视频文件。</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-dot">3</div>
+                            <div>
+                                <strong>通知客户取回</strong>
+                                <p>站内信、未读角标或 Webhook 告知“视频已完成，可下载”。</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-dot">4</div>
+                            <div>
+                                <strong>下载中心统一管理</strong>
+                                <p>客户在控制台查看状态、下载文件、处理失败或过期记录。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="tips">
+                        <h3>交互说明</h3>
+                        <div class="tip">
+                            <strong>待下载是主状态</strong>
+                            <span>视频生成完成后，不直接强制浏览器下载，而是进入下载中心等待客户主动取回，更适合大文件场景。</span>
+                        </div>
+                        <div class="tip">
+                            <strong>消息要能直达记录</strong>
+                            <span>点击通知后，建议自动定位到对应任务，减少客户查找成本。</span>
+                        </div>
+                        <div class="tip">
+                            <strong>过期规则要明确可见</strong>
+                            <span>默认保留 7 天，并在即将过期时提醒，避免客户误以为文件永久保存。</span>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+
+            <div class="footer-note">建议与消息中心联动：视频完成后自动生成站内信，并在导航角标展示未读数量。</div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

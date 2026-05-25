@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>消息中心 PRD - 大模型聚合平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #0f1419;
+            color: #e7e9ea;
+            line-height: 1.6;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+
+        /* Header */
+        .header { text-align: center; margin-bottom: 60px; position: relative; }
+        .header::after { content: ''; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); width: 120px; height: 3px; background: linear-gradient(90deg, #667eea, #764ba2); border-radius: 2px; }
+        .header h1 { font-size: 36px; font-weight: 700; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+        .header .subtitle { font-size: 16px; color: #8899a6; }
+        .header .version { font-size: 13px; color: #546e7a; margin-top: 8px; }
+
+        /* Section */
+        .section { margin-bottom: 80px; }
+        .section-title { font-size: 24px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+        .section-title .icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .section-desc { color: #8899a6; margin-bottom: 32px; font-size: 15px; }
+
+        /* Divider */
+        .divider { height: 1px; background: linear-gradient(90deg, transparent, #2d3f50, transparent); margin: 60px 0; }
+
+        /* Architecture Diagram */
+        .arch-diagram { background: #1a2332; border-radius: 16px; padding: 40px; border: 1px solid #2d3f50; overflow-x: auto; }
+        .arch-layers { display: flex; flex-direction: column; gap: 24px; min-width: 900px; }
+        .arch-layer { border-radius: 12px; padding: 20px; }
+        .layer-producer { background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(76, 175, 80, 0.05)); border: 1px solid rgba(76, 175, 80, 0.3); }
+        .layer-core { background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.05)); border: 1px solid rgba(102, 126, 234, 0.3); }
+        .layer-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; color: #b0bec5; text-transform: uppercase; letter-spacing: 1px; }
+        .layer-nodes { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+        .node { padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; text-align: center; min-width: 120px; transition: transform 0.2s; }
+        .node:hover { transform: translateY(-2px); }
+        .node-producer { background: rgba(76, 175, 80, 0.2); border: 1px solid rgba(76, 175, 80, 0.4); color: #81c784; }
+        .node-core { background: rgba(102, 126, 234, 0.2); border: 1px solid rgba(102, 126, 234, 0.4); color: #9fa8da; }
+        .node-queue { background: rgba(156, 39, 176, 0.2); border: 1px solid rgba(156, 39, 176, 0.4); color: #ce93d8; }
+        .node-worker { background: rgba(255, 152, 0, 0.2); border: 1px solid rgba(255, 152, 0, 0.4); color: #ffb74d; }
+        .node-external { background: rgba(233, 30, 99, 0.2); border: 1px solid rgba(233, 30, 99, 0.4); color: #f48fb1; }
+        .node-storage { background: rgba(0, 188, 212, 0.2); border: 1px solid rgba(0, 188, 212, 0.4); color: #80deea; }
+        .flow-arrow { text-align: center; padding: 8px 0; color: #546e7a; font-size: 20px; }
+
+        /* Callback Flow */
+        .callback-flow { display: flex; flex-direction: column; gap: 0; }
+        .flow-step { display: flex; align-items: center; gap: 16px; padding: 16px 20px; position: relative; }
+        .flow-step::before { content: ''; position: absolute; left: 36px; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, #667eea, #764ba2); opacity: 0.3; }
+        .flow-step:first-child::before { top: 50%; }
+        .flow-step:last-child::before { bottom: 50%; }
+        .step-number { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0; z-index: 1; background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .step-content { flex: 1; background: #1e2d3d; border-radius: 10px; padding: 14px 18px; border: 1px solid #2d3f50; }
+        .step-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .step-desc { font-size: 13px; color: #8899a6; }
+        .step-time { font-size: 11px; color: #667eea; margin-top: 4px; font-weight: 500; }
+
+        /* Cards Grid */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .card { background: #1a2332; border-radius: 12px; padding: 24px; border: 1px solid #2d3f50; transition: transform 0.2s, border-color 0.2s; }
+        .card:hover { transform: translateY(-3px); border-color: #667eea; }
+        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+        .card-desc { font-size: 13px; color: #8899a6; line-height: 1.8; }
+
+        /* Table */
+        .msg-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; overflow: hidden; background: #1a2332; border: 1px solid #2d3f50; }
+        .msg-table th { background: #1e2d3d; padding: 14px 16px; text-align: left; font-size: 13px; font-weight: 600; color: #b0bec5; border-bottom: 1px solid #2d3f50; }
+        .msg-table td { padding: 12px 16px; font-size: 13px; border-bottom: 1px solid rgba(45, 63, 80, 0.5); }
+        .msg-table tr:last-child td { border-bottom: none; }
+        .priority-tag { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .priority-p0 { background: rgba(244, 67, 54, 0.2); color: #ef5350; }
+        .priority-p1 { background: rgba(255, 152, 0, 0.2); color: #ffa726; }
+        .priority-p2 { background: rgba(33, 150, 243, 0.2); color: #42a5f5; }
+        .priority-p3 { background: rgba(158, 158, 158, 0.2); color: #bdbdbd; }
+        .channel-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+        .channel-badge { padding: 2px 6px; border-radius: 3px; font-size: 11px; font-weight: 500; }
+        .badge-webhook { background: rgba(76, 175, 80, 0.2); color: #81c784; }
+        .badge-inbox { background: rgba(102, 126, 234, 0.2); color: #9fa8da; }
+        .badge-sms { background: rgba(255, 152, 0, 0.2); color: #ffb74d; }
+        .badge-email { background: rgba(233, 30, 99, 0.2); color: #f48fb1; }
+        .badge-im { background: rgba(0, 188, 212, 0.2); color: #80deea; }
+
+        /* Retry Timeline */
+        .retry-timeline { display: flex; align-items: center; gap: 0; padding: 20px; overflow-x: auto; background: #1a2332; border-radius: 12px; border: 1px solid #2d3f50; }
+        .retry-node { display: flex; flex-direction: column; align-items: center; min-width: 80px; }
+        .retry-dot { width: 16px; height: 16px; border-radius: 50%; margin-bottom: 8px; position: relative; z-index: 1; }
+        .retry-dot-active { background: #ef5350; box-shadow: 0 0 8px rgba(239, 83, 80, 0.5); }
+        .retry-dot-waiting { background: #ffa726; box-shadow: 0 0 8px rgba(255, 167, 38, 0.3); }
+        .retry-dot-dead { background: #78909c; }
+        .retry-label { font-size: 11px; color: #8899a6; text-align: center; white-space: nowrap; }
+        .retry-time { font-size: 10px; color: #546e7a; margin-top: 2px; }
+        .retry-line { flex: 1; height: 2px; min-width: 30px; background: linear-gradient(90deg, #546e7a, #37474f); margin-bottom: 30px; }
+
+        /* Signature */
+        .sig-flow { display: flex; align-items: center; gap: 12px; padding: 24px; background: #1a2332; border-radius: 12px; border: 1px solid #2d3f50; flex-wrap: wrap; justify-content: center; }
+        .sig-box { padding: 12px 16px; border-radius: 8px; text-align: center; font-size: 12px; }
+        .sig-input { background: rgba(33, 150, 243, 0.15); border: 1px solid rgba(33, 150, 243, 0.4); color: #90caf9; }
+        .sig-op { background: rgba(156, 39, 176, 0.15); border: 1px solid rgba(156, 39, 176, 0.4); color: #ce93d8; font-weight: 600; }
+        .sig-output { background: rgba(76, 175, 80, 0.15); border: 1px solid rgba(76, 175, 80, 0.4); color: #81c784; }
+        .sig-arrow { color: #546e7a; font-size: 18px; }
+
+        /* Protocol Box */
+        .protocol-box { background: #1a2332; border-radius: 12px; border: 1px solid #2d3f50; overflow: hidden; }
+        .protocol-header { display: flex; align-items: center; gap: 8px; padding: 12px 20px; background: #1e2d3d; border-bottom: 1px solid #2d3f50; }
+        .protocol-method { padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 700; background: rgba(76, 175, 80, 0.2); color: #81c784; }
+        .protocol-url { font-size: 13px; color: #b0bec5; font-family: 'SF Mono', 'Fira Code', monospace; }
+        .protocol-body { padding: 20px; }
+        .code-block { background: #0d1b2a; border-radius: 8px; padding: 16px; font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; font-size: 12px; line-height: 1.8; overflow-x: auto; color: #b0bec5; }
+        .code-key { color: #81c784; }
+        .code-string { color: #ffcc80; }
+        .code-number { color: #90caf9; }
+        .code-comment { color: #546e7a; font-style: italic; }
+
+        /* Two column */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+        /* Tech Stack */
+        .tech-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .tech-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #1e2d3d; border-radius: 8px; border: 1px solid #2d3f50; }
+        .tech-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .tech-name { font-size: 13px; font-weight: 600; }
+        .tech-role { font-size: 11px; color: #8899a6; }
+
+        /* ========== PRD Section Styles ========== */
+        .prd-section { margin-top: 80px; }
+        .prd-section-header { text-align: center; margin-bottom: 40px; }
+        .prd-section-header h2 { font-size: 30px; font-weight: 700; background: linear-gradient(135deg, #ff9800, #f44336); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+        .prd-section-header p { color: #8899a6; font-size: 14px; }
+
+        /* Unified Admin Layout */
+        .admin-layout { display: flex; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 40px rgba(0,0,0,0.4); min-height: 700px; }
+        .admin-sidebar { width: 220px; background: #1a1a2e; padding: 0; flex-shrink: 0; position: sticky; top: 0; align-self: flex-start; }
+        .admin-sidebar-header { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .admin-sidebar-header h3 { font-size: 15px; font-weight: 700; color: #667eea; margin-bottom: 2px; }
+        .admin-sidebar-header p { font-size: 11px; color: #546e7a; }
+        .admin-nav-group { padding: 12px 0; }
+        .admin-nav-group-title { padding: 6px 20px; font-size: 10px; font-weight: 600; color: #546e7a; text-transform: uppercase; letter-spacing: 1px; }
+        .admin-nav-item { padding: 10px 20px; font-size: 13px; color: #8899a6; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.2s; border-left: 3px solid transparent; }
+        .admin-nav-item:hover { background: rgba(102, 126, 234, 0.08); color: #b0bec5; }
+        .admin-nav-item-active { background: rgba(102, 126, 234, 0.12); color: #667eea; border-left-color: #667eea; font-weight: 500; }
+        .admin-nav-badge { background: #f44336; color: white; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 8px; margin-left: auto; }
+
+        .admin-main { flex: 1; display: flex; flex-direction: column; }
+        .admin-page { display: none; padding: 32px; color: #1a1a2e; }
+        .admin-page.active { display: block; }
+        .admin-page-title { font-size: 20px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+        .admin-page-desc { font-size: 13px; color: #888; margin-bottom: 8px; }
+
+        /* PRD Requirements Block */
+        .prd-block { background: #f8f9ff; border: 1px solid #e8ecff; border-radius: 10px; padding: 20px; margin-bottom: 24px; }
+        .prd-block-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .prd-block-title::before { content: ''; width: 4px; height: 16px; background: linear-gradient(180deg, #667eea, #764ba2); border-radius: 2px; }
+        .prd-list { list-style: none; padding: 0; }
+        .prd-list li { font-size: 13px; color: #444; padding: 6px 0; padding-left: 16px; position: relative; line-height: 1.7; }
+        .prd-list li::before { content: ''; position: absolute; left: 0; top: 13px; width: 6px; height: 6px; border-radius: 50%; background: #667eea; opacity: 0.6; }
+        .prd-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+        .prd-table th { background: #f0f2ff; padding: 8px 10px; text-align: left; font-weight: 600; color: #555; border-bottom: 1px solid #e0e0e0; }
+        .prd-table td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; color: #444; }
+        .prd-table tr:last-child td { border-bottom: none; }
+        .prd-acceptance { background: #f0faf0; border: 1px solid #c8e6c9; border-radius: 8px; padding: 14px; margin-top: 12px; }
+        .prd-acceptance-title { font-size: 12px; font-weight: 600; color: #2e7d32; margin-bottom: 8px; }
+        .prd-acceptance li { font-size: 12px; color: #333; padding: 3px 0; padding-left: 14px; position: relative; }
+        .prd-acceptance li::before { content: '✓'; position: absolute; left: 0; color: #4caf50; font-weight: 700; }
+
+        /* Form elements in admin */
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: #333; margin-bottom: 6px; }
+        .form-label .req { color: #f44336; margin-left: 2px; }
+        .form-hint { font-size: 11px; color: #999; margin-top: 4px; }
+        .form-input { width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; color: #333; background: #fafafa; }
+        .form-input:focus { outline: none; border-color: #667eea; background: #fff; }
+        .form-select { padding: 9px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; color: #333; background: #fafafa; }
+        .form-textarea { width: 100%; min-height: 120px; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; color: #333; background: #fafafa; resize: vertical; line-height: 1.6; }
+        .form-row { display: flex; gap: 16px; align-items: flex-start; }
+        .form-row .form-group { flex: 1; }
+        .form-actions { display: flex; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #eee; }
+
+        .btn { padding: 9px 20px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-outline { background: transparent; border: 1px solid #ddd; color: #666; }
+        .btn-outline:hover { border-color: #667eea; color: #667eea; }
+        .btn-danger { background: transparent; border: 1px solid #ffcdd2; color: #e53935; }
+        .btn-success { background: #4caf50; color: white; }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+        .toggle-on { display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: #667eea; position: relative; }
+        .toggle-on::after { content: ''; position: absolute; right: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: white; }
+        .toggle-off { display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: #ddd; position: relative; }
+        .toggle-off::after { content: ''; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: white; }
+
+        .tag-group { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: #f0f0ff; border: 1px solid #e0e0ff; border-radius: 14px; font-size: 12px; color: #5c6bc0; }
+        .tag-remove { cursor: pointer; font-size: 14px; color: #999; }
+
+        /* Status badges (light) */
+        .status-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+        .status-active { background: #e8f5e9; color: #2e7d32; }
+        .status-error { background: #ffebee; color: #c62828; }
+        .status-warning { background: #fff3e0; color: #e65100; }
+        .status-disabled { background: #f5f5f5; color: #757575; }
+        .status-pending { background: #fff8e1; color: #f9a825; }
+
+        /* Rich editor toolbar */
+        .editor-toolbar { display: flex; gap: 2px; padding: 8px 12px; background: #f8f9fa; border: 1px solid #ddd; border-bottom: none; border-radius: 6px 6px 0 0; }
+        .toolbar-btn { width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #555; cursor: pointer; border: none; background: transparent; }
+        .toolbar-btn:hover { background: #e8e8e8; }
+        .toolbar-divider { width: 1px; height: 20px; background: #ddd; margin: 4px 6px; }
+        .editor-body { border: 1px solid #ddd; border-radius: 0 0 6px 6px; min-height: 140px; padding: 14px; font-size: 13px; color: #333; line-height: 1.8; background: #fff; }
+
+        /* Webhook list */
+        .wh-list { border: 1px solid #eee; border-radius: 8px; overflow: hidden; }
+        .wh-item { display: flex; align-items: center; padding: 14px 16px; border-bottom: 1px solid #f0f0f0; gap: 12px; }
+        .wh-item:last-child { border-bottom: none; }
+        .wh-item:hover { background: #fafbff; }
+        .wh-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .wh-dot-ok { background: #4caf50; box-shadow: 0 0 6px rgba(76,175,80,0.4); }
+        .wh-dot-err { background: #f44336; box-shadow: 0 0 6px rgba(244,67,54,0.4); }
+        .wh-info { flex: 1; min-width: 0; }
+        .wh-name { font-size: 13px; font-weight: 600; color: #1a1a2e; }
+        .wh-url { font-size: 11px; color: #888; font-family: 'SF Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .wh-meta { font-size: 11px; color: #aaa; text-align: right; white-space: nowrap; }
+
+        /* Metric cards (light) */
+        .metric-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+        .metric-card-light { border-radius: 8px; padding: 14px; text-align: center; }
+        .metric-card-light .val { font-size: 24px; font-weight: 700; }
+        .metric-card-light .lbl { font-size: 11px; color: #666; margin-bottom: 4px; }
+
+        /* Channel card */
+        .ch-card { border: 1px solid #e0e0e0; border-radius: 10px; padding: 18px; background: white; }
+        .ch-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .ch-card-header strong { font-size: 14px; color: #333; }
+        .ch-card-row { display: flex; justify-content: space-between; font-size: 12px; color: #555; padding: 3px 0; }
+        .ch-card-row span:first-child { color: #888; }
+
+        /* Dead letter item */
+        .dl-item { padding: 16px; border-bottom: 1px solid #ffebee; background: white; }
+        .dl-item:last-child { border-bottom: none; }
+        .dl-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .dl-error-box { background: #fff5f5; border: 1px solid #ffcdd2; border-radius: 6px; padding: 10px; font-size: 11px; margin: 8px 0; }
+
+        /* Ann type tag */
+        .ann-tag { padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+        .ann-tag-notice { background: #e3f2fd; color: #1565c0; }
+        .ann-tag-upgrade { background: #fff3e0; color: #e65100; }
+        .ann-tag-alert { background: #fce4ec; color: #c62828; }
+        .ann-tag-promo { background: #e8f5e9; color: #2e7d32; }
+        .ann-tag-callback { background: #e8f5e9; color: #2e7d32; }
+        .ann-tag-billing { background: #fff3e0; color: #e65100; }
+        .ann-tag-failed { background: #ffebee; color: #c62828; }
+
+        @media (max-width: 768px) {
+            .admin-layout { flex-direction: column; }
+            .admin-sidebar { width: 100%; }
+            .metric-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ============================================================ -->
+        <!-- PART 1: ARCHITECTURE DESIGN                                   -->
+        <!-- ============================================================ -->
+        <div class="header">
+            <h1>消息中心 产品设计文档</h1>
+            <div class="subtitle">大模型聚合平台 | 架构设计 + 功能 PRD + UI 原型</div>
+            <div class="version">版本 V1.0 &nbsp;|&nbsp; 2026-05-12 &nbsp;|&nbsp; Draft</div>
+        </div>
+
+        <!-- ===== Architecture Overview ===== -->
+        <div class="section">
+            <div class="section-title">
+                <div class="icon" style="background: rgba(102, 126, 234, 0.2);">&#x1f3d7;</div>
+                一、系统架构总览
+            </div>
+            <div class="section-desc">消息从业务系统产生，经接入层路由决策，通过消息队列分发到各投递 Worker，最终触达用户</div>
+
+            <div class="arch-diagram">
+                <div class="arch-layers">
+                    <div class="arch-layer layer-producer">
+                        <div class="layer-title">&#x1f4e4; 消息生产者 (Producer)</div>
+                        <div class="layer-nodes">
+                            <div class="node node-producer">&#x1f3ac; 异步模型回调<br><small style="color:#a5d6a7">视频/图片/音频生成</small></div>
+                            <div class="node node-producer">&#x1f4e2; 运营后台<br><small style="color:#a5d6a7">公告/变更通知</small></div>
+                            <div class="node node-producer">&#x1f4b0; 账务系统<br><small style="color:#a5d6a7">充值/账单/欠费</small></div>
+                            <div class="node node-producer">&#x26a0;&#xfe0f; 告警系统<br><small style="color:#a5d6a7">熔断/异常/过期</small></div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">&#x2193; &#x2193; &#x2193; &#x2193;</div>
+                    <div class="arch-layer layer-core">
+                        <div class="layer-title">&#x2699;&#xfe0f; 消息中心核心层</div>
+                        <div class="layer-nodes">
+                            <div class="node node-core">&#x1f50d; 消息校验 &amp; 去重</div>
+                            <div class="node node-core">&#x1f4dd; 模板渲染</div>
+                            <div class="node node-core">&#x1f500; 路由决策 (类型+偏好)</div>
+                            <div class="node node-storage">&#x1f4be; 消息持久化 (MySQL)</div>
+                            <div class="node node-storage">&#x26a1; 实时计数 (Redis)</div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">&#x2193; &#x2193; &#x2193; &#x2193;</div>
+                    <div class="arch-layer" style="background: rgba(156, 39, 176, 0.08); border: 1px solid rgba(156, 39, 176, 0.3); border-radius:12px; padding:20px;">
+                        <div class="layer-title">&#x1f4e8; 消息队列 (RocketMQ)</div>
+                        <div class="layer-nodes">
+                            <div class="node node-queue">msg.in-app</div>
+                            <div class="node node-queue">msg.webhook</div>
+                            <div class="node node-queue">msg.sms</div>
+                            <div class="node node-queue">msg.email</div>
+                            <div class="node node-queue">msg.im</div>
+                            <div class="node" style="background:rgba(69,90,100,0.3);border:1px solid rgba(69,90,100,0.5);color:#90a4ae;">Dead Letter</div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">&#x2193; &#x2193; &#x2193; &#x2193;</div>
+                    <div class="arch-layer" style="background: rgba(255, 152, 0, 0.08); border: 1px solid rgba(255, 152, 0, 0.3); border-radius:12px; padding:20px;">
+                        <div class="layer-title">&#x1f6e0;&#xfe0f; 投递 Worker 集群</div>
+                        <div class="layer-nodes">
+                            <div class="node node-worker">&#x1f4ec; 站内信 Worker</div>
+                            <div class="node node-worker">&#x1f310; Webhook Worker</div>
+                            <div class="node node-worker">&#x1f4f1; 短信 Worker</div>
+                            <div class="node node-worker">&#x1f4e7; 邮件 Worker</div>
+                            <div class="node node-worker">&#x1f4ac; IM Worker</div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">&#x2193; &#x2193; &#x2193; &#x2193;</div>
+                    <div class="arch-layer" style="background: rgba(233, 30, 99, 0.08); border: 1px solid rgba(233, 30, 99, 0.3); border-radius:12px; padding:20px;">
+                        <div class="layer-title">&#x1f30d; 外部触达</div>
+                        <div class="layer-nodes">
+                            <div class="node node-external">&#x1f4f2; 浏览器 (WebSocket)</div>
+                            <div class="node node-external">&#x1f517; 客户 Webhook</div>
+                            <div class="node node-external">&#x1f4de; 短信</div>
+                            <div class="node node-external">&#x1f4e5; 邮件</div>
+                            <div class="node node-external">&#x1f916; 飞书/钉钉</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ===== Async Callback Flow ===== -->
+        <div class="section">
+            <div class="section-title">
+                <div class="icon" style="background: rgba(76, 175, 80, 0.2);">&#x1f504;</div>
+                二、异步模型回调流程
+            </div>
+            <div class="section-desc">视频/图片等异步任务完成后，平台通过 Webhook 主动通知客户，全程可追踪</div>
+            <div class="two-col">
+                <div class="arch-diagram" style="padding: 24px;">
+                    <div class="callback-flow">
+                        <div class="flow-step"><div class="step-number">1</div><div class="step-content"><div class="step-title">客户提交异步请求</div><div class="step-desc">POST /v1/videos/generations</div><div class="step-time">T+0s</div></div></div>
+                        <div class="flow-step"><div class="step-number">2</div><div class="step-content"><div class="step-title">平台受理返回 task_id</div><div class="step-desc">HTTP 202 Accepted</div><div class="step-time">T+200ms</div></div></div>
+                        <div class="flow-step"><div class="step-number">3</div><div class="step-content"><div class="step-title">模型厂商处理中</div><div class="step-desc">视频生成 10~15 分钟</div><div class="step-time">T+10~15min</div></div></div>
+                        <div class="flow-step"><div class="step-number">4</div><div class="step-content"><div class="step-title">平台获取结果</div><div class="step-desc">厂商回调/轮询获取，存储到CDN</div><div class="step-time">T+12min</div></div></div>
+                        <div class="flow-step"><div class="step-number">5</div><div class="step-content"><div class="step-title">消息中心投递通知</div><div class="step-desc">Webhook + 站内信 + 可选短信/邮件</div><div class="step-time">T+12min +3s</div></div></div>
+                        <div class="flow-step"><div class="step-number">6</div><div class="step-content"><div class="step-title">客户确认收到</div><div class="step-desc">返回 200 OK，投递完成</div><div class="step-time">&#x2705; Done</div></div></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="protocol-box" style="margin-bottom: 20px;">
+                        <div class="protocol-header"><span class="protocol-method">POST</span><span class="protocol-url">{客户回调URL}</span></div>
+                        <div class="protocol-body"><div class="code-block"><span class="code-comment">// Headers</span>
+<span class="code-key">X-Platform-Signature</span>: sha256=a1b2c3...
+<span class="code-key">X-Platform-Timestamp</span>: <span class="code-number">1715500000</span>
+<span class="code-key">X-Platform-Event</span>: task.completed
+<span class="code-key">X-Platform-Delivery-Id</span>: dlv_9x8y7z
+
+<span class="code-comment">// Body</span>
+{
+  <span class="code-key">"event"</span>: <span class="code-string">"task.completed"</span>,
+  <span class="code-key">"task_id"</span>: <span class="code-string">"task_abc123"</span>,
+  <span class="code-key">"model"</span>: <span class="code-string">"kling-video-v1"</span>,
+  <span class="code-key">"result"</span>: {
+    <span class="code-key">"url"</span>: <span class="code-string">"https://cdn.../xxx.mp4"</span>,
+    <span class="code-key">"expires_at"</span>: <span class="code-string">"2026-05-19T..."</span>
+  }
+}</div></div>
+                    </div>
+                    <div class="sig-flow">
+                        <div class="sig-box sig-input">Timestamp</div>
+                        <div class="sig-arrow">+</div>
+                        <div class="sig-box sig-input">Body</div>
+                        <div class="sig-arrow">&#x2192;</div>
+                        <div class="sig-box sig-op">HMAC-SHA256</div>
+                        <div class="sig-arrow">&#x2192;</div>
+                        <div class="sig-box sig-output">Signature</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ===== Retry ===== -->
+        <div class="section">
+            <div class="section-title">
+                <div class="icon" style="background: rgba(244, 67, 54, 0.2);">&#x1f501;</div>
+                三、重试与投递保障
+            </div>
+            <div class="section-desc">指数退避重试，最多 8 次覆盖 4 小时窗口</div>
+            <div class="retry-timeline">
+                <div class="retry-node"><div class="retry-dot retry-dot-active"></div><div class="retry-label">首次</div><div class="retry-time">T+0</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-waiting"></div><div class="retry-label">#1</div><div class="retry-time">+1s</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-waiting"></div><div class="retry-label">#2</div><div class="retry-time">+5s</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-waiting"></div><div class="retry-label">#3</div><div class="retry-time">+30s</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-waiting"></div><div class="retry-label">#4</div><div class="retry-time">+2m</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-waiting"></div><div class="retry-label">#5</div><div class="retry-time">+10m</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-waiting"></div><div class="retry-label">#6</div><div class="retry-time">+30m</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-waiting"></div><div class="retry-label">#7</div><div class="retry-time">+1h</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-waiting"></div><div class="retry-label">#8</div><div class="retry-time">+2h</div></div><div class="retry-line"></div>
+                <div class="retry-node"><div class="retry-dot retry-dot-dead"></div><div class="retry-label">死信</div><div class="retry-time">标记失败</div></div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ===== Message Types ===== -->
+        <div class="section">
+            <div class="section-title">
+                <div class="icon" style="background: rgba(255, 152, 0, 0.2);">&#x1f4cb;</div>
+                四、消息类型与渠道
+            </div>
+            <div class="section-desc">不同业务场景对应不同消息优先级和默认投递渠道</div>
+            <table class="msg-table">
+                <thead><tr><th>消息类型</th><th>场景示例</th><th>优先级</th><th>默认渠道</th><th>时效</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>任务完成回调</strong></td><td>视频/图片生成完成</td><td><span class="priority-tag priority-p0">P0</span></td><td><div class="channel-badges"><span class="channel-badge badge-webhook">Webhook</span><span class="channel-badge badge-inbox">站内信</span></div></td><td>&le;5s</td></tr>
+                    <tr><td><strong>任务失败通知</strong></td><td>生成失败+原因</td><td><span class="priority-tag priority-p0">P0</span></td><td><div class="channel-badges"><span class="channel-badge badge-webhook">Webhook</span><span class="channel-badge badge-inbox">站内信</span><span class="channel-badge badge-email">邮件</span></div></td><td>&le;5s</td></tr>
+                    <tr><td><strong>余额不足</strong></td><td>低于阈值提醒</td><td><span class="priority-tag priority-p1">P1</span></td><td><div class="channel-badges"><span class="channel-badge badge-inbox">站内信</span><span class="channel-badge badge-sms">短信</span></div></td><td>&le;1min</td></tr>
+                    <tr><td><strong>API Key 过期</strong></td><td>3天后过期</td><td><span class="priority-tag priority-p1">P1</span></td><td><div class="channel-badges"><span class="channel-badge badge-inbox">站内信</span><span class="channel-badge badge-sms">短信</span></div></td><td>&le;1min</td></tr>
+                    <tr><td><strong>服务公告</strong></td><td>模型升级维护</td><td><span class="priority-tag priority-p2">P2</span></td><td><div class="channel-badges"><span class="channel-badge badge-inbox">站内信</span><span class="channel-badge badge-email">邮件</span></div></td><td>&le;10min</td></tr>
+                    <tr><td><strong>营销活动</strong></td><td>优惠促销</td><td><span class="priority-tag priority-p3">P3</span></td><td><div class="channel-badges"><span class="channel-badge badge-inbox">站内信</span></div></td><td>&le;1h</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- ===== Tech Stack ===== -->
+        <div class="section">
+            <div class="section-title">
+                <div class="icon" style="background: rgba(156, 39, 176, 0.2);">&#x1f9f1;</div>
+                五、技术选型
+            </div>
+            <div class="tech-stack">
+                <div class="tech-item"><div class="tech-icon" style="background:rgba(156,39,176,0.2);color:#ce93d8;">&#x1f4e8;</div><div><div class="tech-name">RocketMQ</div><div class="tech-role">消息队列 + 延迟消息 + 死信</div></div></div>
+                <div class="tech-item"><div class="tech-icon" style="background:rgba(244,67,54,0.2);color:#ef5350;">&#x26a1;</div><div><div class="tech-name">Redis Cluster</div><div class="tech-role">未读计数 + Pub/Sub + 限流</div></div></div>
+                <div class="tech-item"><div class="tech-icon" style="background:rgba(33,150,243,0.2);color:#64b5f6;">&#x1f4be;</div><div><div class="tech-name">MySQL 8.0</div><div class="tech-role">消息存储 + 投递记录</div></div></div>
+                <div class="tech-item"><div class="tech-icon" style="background:rgba(76,175,80,0.2);color:#81c784;">&#x1f310;</div><div><div class="tech-name">Netty WebSocket</div><div class="tech-role">站内信实时推送</div></div></div>
+                <div class="tech-item"><div class="tech-icon" style="background:rgba(255,152,0,0.2);color:#ffb74d;">&#x23f0;</div><div><div class="tech-name">XXL-Job</div><div class="tech-role">定时任务 + 对账</div></div></div>
+                <div class="tech-item"><div class="tech-icon" style="background:rgba(0,188,212,0.2);color:#80deea;">&#x1f4e7;</div><div><div class="tech-name">SendGrid</div><div class="tech-role">邮件投递</div></div></div>
+                <div class="tech-item"><div class="tech-icon" style="background:rgba(233,30,99,0.2);color:#f48fb1;">&#x1f4f1;</div><div><div class="tech-name">阿里云短信</div><div class="tech-role">短信网关</div></div></div>
+                <div class="tech-item"><div class="tech-icon" style="background:rgba(158,158,158,0.2);color:#bdbdbd;">&#x2601;&#xfe0f;</div><div><div class="tech-name">OSS</div><div class="tech-role">附件 + 归档</div></div></div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="divider"></div>
+
+        <!-- ============================================================ -->
+        <!-- PART 2: PRD + UI MOCKUPS (UNIFIED SIDEBAR)                    -->
+        <!-- ============================================================ -->
+        <div class="prd-section">
+            <div class="prd-section-header">
+                <h2>功能 PRD 与 UI 原型</h2>
+                <p>以下为消息中心各功能模块的产品需求说明及界面原型，点击左侧菜单切换查看</p>
+            </div>
+
+            <div class="admin-layout" id="adminLayout">
+                <!-- ===== Unified Sidebar ===== -->
+                <div class="admin-sidebar">
+                    <div class="admin-sidebar-header">
+                        <h3>&#x1f4ec; 消息中心</h3>
+                        <p>运营后台 &amp; 开发者配置</p>
+                    </div>
+                    <div class="admin-nav-group">
+                        <div class="admin-nav-group-title">运营管理</div>
+                        <div class="admin-nav-item admin-nav-item-active" data-page="announcement">&#x1f4e2; 公告管理</div>
+                        <div class="admin-nav-item" data-page="records">&#x1f4cb; 消息记录</div>
+                        <div class="admin-nav-item" data-page="templates">&#x1f4dd; 模板管理</div>
+                        <div class="admin-nav-item" data-page="monitoring">&#x1f4ca; 投递监控</div>
+                        <div class="admin-nav-item" data-page="deadletter">&#x1f4e8; 死信处理 <span class="admin-nav-badge">3</span></div>
+                    </div>
+                    <div class="admin-nav-group">
+                        <div class="admin-nav-group-title">系统配置</div>
+                        <div class="admin-nav-item" data-page="channels">&#x2699;&#xfe0f; 渠道设置</div>
+                        <div class="admin-nav-item" data-page="webhook">&#x1f310; Webhook配置</div>
+                    </div>
+                </div>
+
+                <!-- ===== Main Content Area ===== -->
+                <div class="admin-main">
+
+                    <!-- ========== PAGE: 公告管理 ========== -->
+                    <div class="admin-page active" id="page-announcement">
+                        <div class="admin-page-title">&#x1f4e2; 公告发布管理</div>
+                        <div class="admin-page-desc">创建和管理全平台公告通知</div>
+
+                        <!-- PRD Requirements -->
+                        <div class="prd-block">
+                            <div class="prd-block-title">功能需求说明</div>
+                            <ul class="prd-list">
+                                <li>运营人员可通过后台创建、编辑、发布全平台公告通知</li>
+                                <li>支持富文本编辑（加粗、链接、图片、列表），内容支持 HTML 渲染</li>
+                                <li>支持即时发布和定时发布两种模式，定时发布到时间自动触发投递</li>
+                                <li>支持推送目标选择：全部租户 / 指定租户列表 / 按标签筛选 / VIP 客户</li>
+                                <li>支持选择推送渠道组合：站内信（必选）+ 可选邮件/短信/IM</li>
+                                <li>公告支持置顶功能，置顶公告在客户消息中心顶部固定展示</li>
+                                <li>公告类型分类：系统公告、升级维护、紧急通知、营销活动</li>
+                                <li>运营可查看已发布公告列表及其投递统计（送达租户数、阅读率）</li>
+                                <li>公告支持草稿保存和预览功能，发布前可预览最终展示效果</li>
+                            </ul>
+                            <table class="prd-table">
+                                <tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr>
+                                <tr><td>公告标题</td><td>文本 (≤128字)</td><td>是</td><td>展示在消息列表和邮件主题</td></tr>
+                                <tr><td>公告类型</td><td>枚举</td><td>是</td><td>系统公告/升级维护/紧急通知/营销活动</td></tr>
+                                <tr><td>公告内容</td><td>富文本</td><td>是</td><td>支持 HTML，最大 10KB</td></tr>
+                                <tr><td>推送目标</td><td>枚举+列表</td><td>是</td><td>全部/指定租户ID/标签筛选</td></tr>
+                                <tr><td>推送渠道</td><td>多选</td><td>是</td><td>站内信必选，其他可选</td></tr>
+                                <tr><td>发布方式</td><td>枚举</td><td>是</td><td>立即发布/定时发布</td></tr>
+                                <tr><td>定时时间</td><td>DateTime</td><td>条件必填</td><td>定时发布时必填</td></tr>
+                                <tr><td>优先级</td><td>枚举</td><td>是</td><td>P0/P1/P2/P3</td></tr>
+                                <tr><td>是否置顶</td><td>Boolean</td><td>否</td><td>默认否</td></tr>
+                            </table>
+                            <div class="prd-acceptance">
+                                <div class="prd-acceptance-title">验收标准</div>
+                                <ul class="prd-list" style="padding:0;">
+                                    <li>发布公告后 10 分钟内全部目标租户站内信可见</li>
+                                    <li>定时发布误差不超过 30 秒</li>
+                                    <li>支持发布后撤回（仅撤回站内信展示，已发邮件/短信不可撤回）</li>
+                                    <li>公告列表支持按类型、状态、时间范围筛选</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- UI Mockup -->
+                        <div class="form-row">
+                            <div class="form-group"><label class="form-label">公告标题 <span class="req">*</span></label><input class="form-input" value="GPT-4o 模型升级维护公告"></div>
+                            <div class="form-group" style="flex:0 0 180px;"><label class="form-label">公告类型 <span class="req">*</span></label><select class="form-select" style="width:100%;"><option>系统公告</option><option selected>升级维护</option><option>紧急通知</option><option>营销活动</option></select></div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">公告内容 <span class="req">*</span></label>
+                            <div class="editor-toolbar"><button class="toolbar-btn"><b>B</b></button><button class="toolbar-btn"><i>I</i></button><button class="toolbar-btn"><u>U</u></button><div class="toolbar-divider"></div><button class="toolbar-btn">H1</button><button class="toolbar-btn">H2</button><div class="toolbar-divider"></div><button class="toolbar-btn">&#x1f517;</button><button class="toolbar-btn">&#x1f5bc;</button><div class="toolbar-divider"></div><button class="toolbar-btn">&#x1f441;</button></div>
+                            <div class="editor-body"><p><strong>尊敬的用户：</strong></p><p>GPT-4o 模型将于 <strong>2026年5月15日 02:00-04:00</strong> 进行版本升级，期间服务暂停约 30 分钟。</p><br><p>其他模型不受影响。升级完成后性能提升约 20%。</p></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label class="form-label">推送目标</label><select class="form-select" style="width:100%;"><option selected>全部租户</option><option>指定租户</option><option>VIP 客户</option></select></div>
+                            <div class="form-group"><label class="form-label">推送渠道</label><div class="tag-group"><span class="tag">&#x1f4ec; 站内信 <span class="tag-remove">&times;</span></span><span class="tag">&#x1f4e7; 邮件 <span class="tag-remove">&times;</span></span><span class="tag" style="background:#f5f5f5;border-color:#ddd;color:#999;">+ 添加</span></div></div>
+                            <div class="form-group"><label class="form-label">发布方式</label><select class="form-select" style="width:100%;"><option>立即发布</option><option selected>定时发布</option></select></div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group"><label class="form-label">定时时间</label><input class="form-input" value="2026-05-14 18:00:00"></div>
+                            <div class="form-group"><label class="form-label">优先级</label><select class="form-select" style="width:100%;"><option>P2 普通</option><option selected>P1 重要</option><option>P0 紧急</option></select></div>
+                            <div class="form-group"><label class="form-label">置顶</label><div style="padding-top:4px;"><span class="toggle-on"></span></div></div>
+                        </div>
+                        <div class="form-actions"><button class="btn btn-primary">&#x1f4e4; 确认发布</button><button class="btn btn-outline">&#x1f4be; 存为草稿</button><button class="btn btn-outline">&#x1f441; 预览</button></div>
+                    </div>
+
+                    <!-- ========== PAGE: 消息记录 ========== -->
+                    <div class="admin-page" id="page-records">
+                        <div class="admin-page-title">&#x1f4cb; 消息投递记录</div>
+                        <div class="admin-page-desc">多维度检索所有消息投递状态，支持链路追踪和手动重推</div>
+
+                        <div class="prd-block">
+                            <div class="prd-block-title">功能需求说明</div>
+                            <ul class="prd-list">
+                                <li>运营人员可按租户ID、用户ID、消息类型、投递渠道、投递状态、时间范围组合检索消息记录</li>
+                                <li>支持通过 Message ID 精确定位单条消息</li>
+                                <li>搜索结果展示：消息ID、类型、接收方、渠道、标题摘要、状态、重试次数、时间</li>
+                                <li>点击单条记录可展开投递链路详情：创建 → 入队 → 投递 → 成功/失败 的完整时间线</li>
+                                <li>对投递失败的消息支持手动触发重推操作</li>
+                                <li>支持搜索结果导出 CSV 功能</li>
+                                <li>列表支持分页浏览，默认每页 20 条，支持按时间倒序排列</li>
+                                <li>失败/重试中的消息行高亮展示，便于快速识别问题记录</li>
+                            </ul>
+                            <table class="prd-table">
+                                <tr><th>筛选条件</th><th>类型</th><th>说明</th></tr>
+                                <tr><td>租户ID / 名称</td><td>模糊搜索</td><td>支持ID精确匹配或名称模糊</td></tr>
+                                <tr><td>用户ID</td><td>精确匹配</td><td>可选</td></tr>
+                                <tr><td>消息类型</td><td>下拉单选</td><td>全部/任务回调/系统公告/账务/营销</td></tr>
+                                <tr><td>投递渠道</td><td>下拉单选</td><td>全部/站内信/Webhook/短信/邮件/IM</td></tr>
+                                <tr><td>投递状态</td><td>下拉单选</td><td>全部/已投递/投递中/重试中/已失败/死信</td></tr>
+                                <tr><td>时间范围</td><td>日期区间</td><td>默认今日</td></tr>
+                                <tr><td>Message ID</td><td>精确匹配</td><td>精确定位</td></tr>
+                            </table>
+                            <div class="prd-acceptance">
+                                <div class="prd-acceptance-title">验收标准</div>
+                                <ul class="prd-list" style="padding:0;">
+                                    <li>查询响应时间 &lt; 2 秒 (单表百万级数据)</li>
+                                    <li>链路详情展示完整时间线（精确到毫秒）</li>
+                                    <li>手动重推后消息重新进入投递队列，状态更新为"投递中"</li>
+                                    <li>CSV 导出支持最多 10 万条记录</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- UI: Search -->
+                        <div style="background:#f8f9fa; border-radius:8px; padding:16px; margin-bottom:16px; border:1px solid #eee;">
+                            <div class="form-row" style="margin-bottom:10px;">
+                                <div class="form-group" style="margin-bottom:0;"><input class="form-input" placeholder="租户ID / 名称" value="10001" style="font-size:12px;"></div>
+                                <div class="form-group" style="margin-bottom:0;"><select class="form-select" style="width:100%;font-size:12px;"><option selected>全部类型</option><option>任务回调</option><option>系统公告</option></select></div>
+                                <div class="form-group" style="margin-bottom:0;"><select class="form-select" style="width:100%;font-size:12px;"><option selected>全部渠道</option><option>Webhook</option><option>站内信</option></select></div>
+                                <div class="form-group" style="margin-bottom:0;"><select class="form-select" style="width:100%;font-size:12px;"><option selected>全部状态</option><option>已投递</option><option>重试中</option><option>已失败</option></select></div>
+                                <div class="form-group" style="margin-bottom:0;"><button class="btn btn-primary btn-sm" style="width:100%;">&#x1f50d; 搜索</button></div>
+                            </div>
+                        </div>
+                        <!-- UI: Table -->
+                        <div style="overflow-x:auto;">
+                            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                                <thead><tr style="background:#f8f9fa;border-bottom:2px solid #eee;"><th style="padding:9px 8px;text-align:left;color:#666;">消息ID</th><th style="padding:9px 8px;text-align:left;color:#666;">类型</th><th style="padding:9px 8px;text-align:left;color:#666;">接收方</th><th style="padding:9px 8px;text-align:left;color:#666;">渠道</th><th style="padding:9px 8px;text-align:left;color:#666;">状态</th><th style="padding:9px 8px;text-align:left;color:#666;">重试</th><th style="padding:9px 8px;text-align:left;color:#666;">时间</th><th style="padding:9px 8px;text-align:left;color:#666;">操作</th></tr></thead>
+                                <tbody>
+                                    <tr style="border-bottom:1px solid #f5f5f5;"><td style="padding:8px;font-family:monospace;color:#667eea;">msg_8k2p</td><td><span class="ann-tag ann-tag-callback">回调</span></td><td style="padding:8px;color:#555;">10001/user_201</td><td><span class="channel-badge badge-webhook">Webhook</span></td><td><span class="status-badge status-active">已投递</span></td><td style="padding:8px;color:#888;">0</td><td style="padding:8px;color:#888;">10:15:03</td><td style="padding:8px;"><a style="color:#667eea;">详情</a></td></tr>
+                                    <tr style="border-bottom:1px solid #f5f5f5;background:#fffbf0;"><td style="padding:8px;font-family:monospace;color:#667eea;">msg_6h9m</td><td><span class="ann-tag ann-tag-failed">失败</span></td><td style="padding:8px;color:#555;">10003/user_405</td><td><span class="channel-badge badge-webhook">Webhook</span></td><td><span class="status-badge status-warning">重试中</span></td><td style="padding:8px;color:#ff9800;font-weight:600;">2/8</td><td style="padding:8px;color:#888;">10:08:22</td><td style="padding:8px;"><a style="color:#667eea;">详情</a> <a style="color:#ff9800;margin-left:4px;">重推</a></td></tr>
+                                    <tr style="border-bottom:1px solid #f5f5f5;background:#fff5f5;"><td style="padding:8px;font-family:monospace;color:#667eea;">msg_4f7k</td><td><span class="ann-tag ann-tag-callback">回调</span></td><td style="padding:8px;color:#555;">10002/user_318</td><td><span class="channel-badge badge-webhook">Webhook</span></td><td><span class="status-badge status-error">已失败</span></td><td style="padding:8px;color:#f44336;font-weight:600;">8/8</td><td style="padding:8px;color:#888;">06:22:05</td><td style="padding:8px;"><a style="color:#667eea;">详情</a> <a style="color:#ff9800;margin-left:4px;">重推</a></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ========== PAGE: 模板管理 ========== -->
+                    <div class="admin-page" id="page-templates">
+                        <div class="admin-page-title">&#x1f4dd; 消息模板管理</div>
+                        <div class="admin-page-desc">管理各消息类型的内容模板，支持多渠道适配</div>
+
+                        <div class="prd-block">
+                            <div class="prd-block-title">功能需求说明</div>
+                            <ul class="prd-list">
+                                <li>为每种消息类型定义标准化内容模板，投递时自动填充变量生成最终内容</li>
+                                <li>同一模板为不同渠道提供不同格式：站内信(标题+正文+跳转链接)、短信(模板码+变量)、邮件(主题+HTML)、Webhook(事件结构)</li>
+                                <li>模板支持变量定义，发送时必须填充所有必填变量，否则拒绝投递</li>
+                                <li>模板修改采用版本管理机制，每次保存生成新版本，支持回滚到历史版本</li>
+                                <li>提供模板预览功能：填入示例变量值后展示各渠道的渲染效果</li>
+                                <li>短信模板需与短信服务商审核状态关联，未通过审核的模板不可使用</li>
+                                <li>支持按消息类型、状态筛选模板列表</li>
+                            </ul>
+                            <table class="prd-table">
+                                <tr><th>模板字段</th><th>说明</th></tr>
+                                <tr><td>模板ID</td><td>系统自动生成，全局唯一，如 tpl_task_completed</td></tr>
+                                <tr><td>模板名称</td><td>人类可读的描述名</td></tr>
+                                <tr><td>消息类型</td><td>关联的消息类型枚举</td></tr>
+                                <tr><td>可用变量</td><td>定义该模板支持的变量列表及是否必填</td></tr>
+                                <tr><td>渠道内容</td><td>每个渠道独立的内容格式配置</td></tr>
+                                <tr><td>版本号</td><td>自增版本号</td></tr>
+                                <tr><td>状态</td><td>启用 / 草稿 / 停用</td></tr>
+                            </table>
+                            <div class="prd-acceptance">
+                                <div class="prd-acceptance-title">验收标准</div>
+                                <ul class="prd-list" style="padding:0;">
+                                    <li>模板修改后新版本立即生效，旧版本保留可回滚</li>
+                                    <li>变量缺失时拒绝投递并记录错误日志</li>
+                                    <li>预览功能 1 秒内返回渲染结果</li>
+                                    <li>支持至少保留最近 20 个历史版本</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- UI: Template list + editor -->
+                        <div style="border:1px solid #eee;border-radius:8px;overflow:hidden;margin-bottom:20px;">
+                            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                                <thead><tr style="background:#f8f9fa;"><th style="padding:10px 12px;text-align:left;color:#666;">模板ID</th><th style="padding:10px 12px;text-align:left;color:#666;">名称</th><th style="padding:10px 12px;text-align:left;color:#666;">渠道</th><th style="padding:10px 12px;text-align:left;color:#666;">版本</th><th style="padding:10px 12px;text-align:left;color:#666;">状态</th><th style="padding:10px 12px;text-align:left;color:#666;">操作</th></tr></thead>
+                                <tbody>
+                                    <tr style="border-bottom:1px solid #f5f5f5;"><td style="padding:10px 12px;font-family:monospace;color:#667eea;font-size:11px;">tpl_task_completed</td><td style="padding:10px 12px;font-weight:500;color:#333;">异步任务完成通知</td><td style="padding:10px 12px;"><div class="channel-badges"><span class="channel-badge badge-inbox">站内信</span><span class="channel-badge badge-webhook">Webhook</span><span class="channel-badge badge-sms">短信</span><span class="channel-badge badge-email">邮件</span></div></td><td style="padding:10px 12px;color:#888;">v3</td><td style="padding:10px 12px;"><span class="status-badge status-active">启用</span></td><td style="padding:10px 12px;"><a style="color:#667eea;">编辑</a></td></tr>
+                                    <tr style="border-bottom:1px solid #f5f5f5;"><td style="padding:10px 12px;font-family:monospace;color:#667eea;font-size:11px;">tpl_task_failed</td><td style="padding:10px 12px;font-weight:500;color:#333;">任务失败通知</td><td style="padding:10px 12px;"><div class="channel-badges"><span class="channel-badge badge-inbox">站内信</span><span class="channel-badge badge-webhook">Webhook</span><span class="channel-badge badge-email">邮件</span></div></td><td style="padding:10px 12px;color:#888;">v2</td><td style="padding:10px 12px;"><span class="status-badge status-active">启用</span></td><td style="padding:10px 12px;"><a style="color:#667eea;">编辑</a></td></tr>
+                                    <tr><td style="padding:10px 12px;font-family:monospace;color:#667eea;font-size:11px;">tpl_balance_low</td><td style="padding:10px 12px;font-weight:500;color:#333;">余额不足提醒</td><td style="padding:10px 12px;"><div class="channel-badges"><span class="channel-badge badge-inbox">站内信</span><span class="channel-badge badge-sms">短信</span></div></td><td style="padding:10px 12px;color:#888;">v1</td><td style="padding:10px 12px;"><span class="status-badge status-active">启用</span></td><td style="padding:10px 12px;"><a style="color:#667eea;">编辑</a></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="background:#f8f5ff;border:1px solid #e8e0ff;border-radius:10px;padding:18px;">
+                            <h4 style="font-size:13px;font-weight:600;color:#333;margin-bottom:12px;">编辑: 异步任务完成通知</h4>
+                            <div class="form-group"><label class="form-label">可用变量</label><div class="tag-group"><span class="tag" style="background:#e8f5e9;border-color:#c8e6c9;color:#2e7d32;font-family:monospace;font-size:11px;">{{task_id}}</span><span class="tag" style="background:#e8f5e9;border-color:#c8e6c9;color:#2e7d32;font-family:monospace;font-size:11px;">{{model_name}}</span><span class="tag" style="background:#e8f5e9;border-color:#c8e6c9;color:#2e7d32;font-family:monospace;font-size:11px;">{{duration}}</span><span class="tag" style="background:#e8f5e9;border-color:#c8e6c9;color:#2e7d32;font-family:monospace;font-size:11px;">{{result_url}}</span></div></div>
+                            <div class="form-group"><label class="form-label">站内信标题</label><input class="form-input" value="任务完成: {{model_name}}"></div>
+                            <div class="form-group"><label class="form-label">站内信正文</label><textarea class="form-textarea" style="min-height:60px;">您的任务 ({{task_id}}) 已生成完成，耗时 {{duration}}。</textarea></div>
+                            <div class="form-actions" style="border-top:1px solid #e0d8f0;"><button class="btn btn-primary">&#x1f4be; 保存</button><button class="btn btn-outline">&#x1f441; 预览</button><button class="btn btn-outline">历史版本</button></div>
+                        </div>
+                    </div>
+
+                    <!-- ========== PAGE: 投递监控 ========== -->
+                    <div class="admin-page" id="page-monitoring">
+                        <div class="admin-page-title">&#x1f4ca; 投递监控大盘</div>
+                        <div class="admin-page-desc">实时监控各渠道投递健康度</div>
+
+                        <div class="prd-block">
+                            <div class="prd-block-title">功能需求说明</div>
+                            <ul class="prd-list">
+                                <li>实时展示消息投递核心指标：总体成功率、今日投递量、Webhook P95 延迟、队列积压量</li>
+                                <li>各渠道独立健康度面板：状态灯(正常/告警/故障) + 成功率 + 延迟 + Worker在线数</li>
+                                <li>投递量趋势图：按小时展示最近 24 小时的投递量分布（含预测值）</li>
+                                <li>告警面板：实时展示当前活跃告警，支持确认/静默操作</li>
+                                <li>大盘数据每 30 秒自动刷新，也支持手动刷新</li>
+                                <li>告警规则：投递成功率 &lt; 99% 触发 P2 告警；Webhook延迟 &gt; 1000ms 触发 P2 告警；队列积压 &gt; 10000 触发 P1 告警；死信新增触发即时通知</li>
+                                <li>支持按时间范围切换查看历史数据（1h / 6h / 24h / 7d）</li>
+                            </ul>
+                            <div class="prd-acceptance">
+                                <div class="prd-acceptance-title">验收标准</div>
+                                <ul class="prd-list" style="padding:0;">
+                                    <li>大盘页面加载时间 &lt; 3 秒</li>
+                                    <li>数据延迟不超过 30 秒</li>
+                                    <li>告警触发后 1 分钟内在大盘可见</li>
+                                    <li>渠道故障时状态灯颜色实时切换</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- UI: KPI Cards -->
+                        <div class="metric-grid">
+                            <div class="metric-card-light" style="background:#f0faf0;border:1px solid #c8e6c9;"><div class="lbl">总投递成功率</div><div class="val" style="color:#2e7d32;">99.7%</div></div>
+                            <div class="metric-card-light" style="background:#f0f4ff;border:1px solid #bbdefb;"><div class="lbl">今日投递量</div><div class="val" style="color:#1565c0;">48.2K</div></div>
+                            <div class="metric-card-light" style="background:#fffaf0;border:1px solid #ffe0b2;"><div class="lbl">Webhook P95</div><div class="val" style="color:#e65100;">1.2s</div></div>
+                            <div class="metric-card-light" style="background:#fef0f0;border:1px solid #ffcdd2;"><div class="lbl">队列积压</div><div class="val" style="color:#c62828;">256</div></div>
+                        </div>
+                        <!-- UI: Channel Table -->
+                        <table style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid #eee;border-radius:8px;">
+                            <thead><tr style="background:#f8f9fa;"><th style="padding:10px;text-align:left;color:#666;">渠道</th><th style="padding:10px;text-align:left;color:#666;">状态</th><th style="padding:10px;text-align:left;color:#666;">成功率</th><th style="padding:10px;text-align:left;color:#666;">P95延迟</th><th style="padding:10px;text-align:left;color:#666;">今日量</th><th style="padding:10px;text-align:left;color:#666;">Worker</th></tr></thead>
+                            <tbody>
+                                <tr style="border-bottom:1px solid #f5f5f5;"><td style="padding:10px;">&#x1f4ec; 站内信</td><td style="padding:10px;"><span style="color:#4caf50;">&#x25cf;</span> 正常</td><td style="padding:10px;color:#2e7d32;font-weight:600;">100%</td><td style="padding:10px;">12ms</td><td style="padding:10px;">32,150</td><td style="padding:10px;">4/4</td></tr>
+                                <tr style="border-bottom:1px solid #f5f5f5;"><td style="padding:10px;">&#x1f310; Webhook</td><td style="padding:10px;"><span style="color:#ff9800;">&#x25cf;</span> 告警</td><td style="padding:10px;color:#e65100;font-weight:600;">98.5%</td><td style="padding:10px;color:#e65100;">1,200ms</td><td style="padding:10px;">10,230</td><td style="padding:10px;">6/8</td></tr>
+                                <tr style="border-bottom:1px solid #f5f5f5;"><td style="padding:10px;">&#x1f4f1; 短信</td><td style="padding:10px;"><span style="color:#4caf50;">&#x25cf;</span> 正常</td><td style="padding:10px;color:#2e7d32;font-weight:600;">99.9%</td><td style="padding:10px;">580ms</td><td style="padding:10px;">3,421</td><td style="padding:10px;">2/2</td></tr>
+                                <tr><td style="padding:10px;">&#x1f4e7; 邮件</td><td style="padding:10px;"><span style="color:#4caf50;">&#x25cf;</span> 正常</td><td style="padding:10px;color:#2e7d32;font-weight:600;">99.6%</td><td style="padding:10px;">890ms</td><td style="padding:10px;">2,105</td><td style="padding:10px;">2/2</td></tr>
+                            </tbody>
+                        </table>
+                        <!-- Alert -->
+                        <div style="margin-top:16px;background:#fffaf0;border:1px solid #ffe0b2;border-radius:8px;padding:12px;display:flex;align-items:center;gap:10px;font-size:12px;">
+                            <span style="font-size:16px;">&#x26a0;&#xfe0f;</span><div style="flex:1;"><strong style="color:#333;">Webhook 延迟升高</strong><div style="color:#888;">P95 1200ms &gt; 阈值 1000ms，持续 15min</div></div><button class="btn btn-outline btn-sm">确认</button>
+                        </div>
+                    </div>
+
+                    <!-- ========== PAGE: 死信处理 ========== -->
+                    <div class="admin-page" id="page-deadletter">
+                        <div class="admin-page-title">&#x1f4e8; 死信队列处理</div>
+                        <div class="admin-page-desc">超过最大重试次数的失败消息，需人工审查处理</div>
+
+                        <div class="prd-block">
+                            <div class="prd-block-title">功能需求说明</div>
+                            <ul class="prd-list">
+                                <li>展示所有进入死信队列的消息列表，含失败原因、重试历史、目标地址</li>
+                                <li>每条死信支持以下操作：立即重推、通知客户检查、转其他渠道投递、归档、丢弃</li>
+                                <li>支持按失败原因分类筛选：超时/5xx/DNS失败/SSL错误/连接拒绝</li>
+                                <li>支持批量选择后批量重推或批量归档</li>
+                                <li>统计面板展示：待处理数、今日新增、已处理数、本周归档数</li>
+                                <li>死信停留超过 7 天未处理自动归档，归档数据保留 30 天后永久删除</li>
+                                <li>每新增 1 条死信立即通过 IM 通知运营人员</li>
+                                <li>Webhook 类死信如果同一地址累计 &gt; 10 条，建议运营禁用该 Webhook 并通知客户</li>
+                            </ul>
+                            <table class="prd-table">
+                                <tr><th>操作</th><th>说明</th><th>注意事项</th></tr>
+                                <tr><td>立即重推</td><td>将消息重新放入投递队列</td><td>不受原重试次数限制，重新计数</td></tr>
+                                <tr><td>通知客户</td><td>自动发送站内信通知客户检查回调地址</td><td>每个 Webhook 每天最多通知 1 次</td></tr>
+                                <tr><td>转渠道</td><td>将消息转到其他渠道重新投递</td><td>仅支持有对应模板的渠道</td></tr>
+                                <tr><td>归档</td><td>标记为已处理，移出死信列表</td><td>归档后仍可在消息记录中查到</td></tr>
+                                <tr><td>丢弃</td><td>放弃投递，标记为永久失败</td><td>需二次确认</td></tr>
+                            </table>
+                            <div class="prd-acceptance">
+                                <div class="prd-acceptance-title">验收标准</div>
+                                <ul class="prd-list" style="padding:0;">
+                                    <li>新死信产生后 1 分钟内在列表可见</li>
+                                    <li>重推操作 3 秒内消息重新进入队列</li>
+                                    <li>批量操作支持最多 100 条同时处理</li>
+                                    <li>7 天自动归档定时任务每日 03:00 执行</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- UI: Stats -->
+                        <div class="metric-grid">
+                            <div class="metric-card-light" style="background:#ffebee;border:1px solid #ffcdd2;"><div class="lbl">待处理</div><div class="val" style="color:#c62828;">3</div></div>
+                            <div class="metric-card-light" style="background:#fff8e1;border:1px solid #ffecb3;"><div class="lbl">今日新增</div><div class="val" style="color:#f9a825;">5</div></div>
+                            <div class="metric-card-light" style="background:#e8f5e9;border:1px solid #c8e6c9;"><div class="lbl">今日已处理</div><div class="val" style="color:#2e7d32;">2</div></div>
+                            <div class="metric-card-light" style="background:#f5f5f5;border:1px solid #e0e0e0;"><div class="lbl">本周归档</div><div class="val" style="color:#757575;">18</div></div>
+                        </div>
+                        <!-- UI: Dead Letter List -->
+                        <div style="border:1px solid #ffcdd2;border-radius:8px;overflow:hidden;">
+                            <div class="dl-item">
+                                <div class="dl-header"><div><span style="font-family:monospace;font-size:11px;color:#667eea;background:#f0f0ff;padding:2px 6px;border-radius:3px;">msg_4f7k</span> <span class="ann-tag ann-tag-callback">回调</span> <span class="channel-badge badge-webhook">Webhook</span></div><span style="font-size:11px;color:#888;">2小时前</span></div>
+                                <div style="font-size:12px;color:#333;"><strong>图片任务 task_r4w1 完成通知</strong> — 租户10002</div>
+                                <div class="dl-error-box"><div style="color:#c62828;font-weight:500;">&#x274c; 连接超时 (Connection Timeout)</div><div style="color:#888;margin-top:4px;">重试 8 次 | 首次 06:22 末次 08:15 | 目标: https://api.customer-b.com/hook</div></div>
+                                <div style="display:flex;gap:6px;"><button class="btn btn-primary btn-sm">&#x1f504; 重推</button><button class="btn btn-outline btn-sm">通知客户</button><button class="btn btn-outline btn-sm">归档</button><button class="btn btn-danger btn-sm">丢弃</button></div>
+                            </div>
+                            <div class="dl-item">
+                                <div class="dl-header"><div><span style="font-family:monospace;font-size:11px;color:#667eea;background:#f0f0ff;padding:2px 6px;border-radius:3px;">msg_2d5i</span> <span class="ann-tag ann-tag-failed">失败</span> <span class="channel-badge badge-webhook">Webhook</span></div><span style="font-size:11px;color:#888;">5小时前</span></div>
+                                <div style="font-size:12px;color:#333;"><strong>视频任务 task_q2e8 失败通知</strong> — 租户10007</div>
+                                <div class="dl-error-box"><div style="color:#c62828;font-weight:500;">&#x274c; DNS 解析失败 (NXDOMAIN)</div><div style="color:#888;margin-top:4px;">重试 8 次 | 目标: https://callback.startup-x.io/v2/notify</div></div>
+                                <div style="display:flex;gap:6px;"><button class="btn btn-primary btn-sm">&#x1f504; 重推</button><button class="btn btn-outline btn-sm">禁用Webhook</button><button class="btn btn-outline btn-sm">归档</button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========== PAGE: 渠道设置 ========== -->
+                    <div class="admin-page" id="page-channels">
+                        <div class="admin-page-title">&#x2699;&#xfe0f; 渠道设置</div>
+                        <div class="admin-page-desc">管理各投递渠道的启停、接入凭证和容量配置</div>
+
+                        <div class="prd-block">
+                            <div class="prd-block-title">功能需求说明</div>
+                            <ul class="prd-list">
+                                <li>以卡片形式展示各投递渠道（站内信/Webhook/短信/邮件/IM）的运行状态</li>
+                                <li>每个渠道支持独立启停：停用渠道后该渠道消息自动跳过或降级到站内信</li>
+                                <li>渠道配置包括：服务商凭证(AccessKey/APIKey)、Worker实例数、日发送上限、超时配置</li>
+                                <li>渠道健康检测：配置检测间隔和失败率告警阈值</li>
+                                <li>自动降级机制：渠道失败率超过阈值时自动切换备用服务商（如阿里云短信→腾讯云短信）</li>
+                                <li>支持发送测试消息验证渠道配置是否正确</li>
+                                <li>限流配置：单用户维度和租户维度的限流规则，防止消息风暴</li>
+                                <li>重试策略全局配置：退避间隔序列、最大重试次数、超时判定时间</li>
+                            </ul>
+                            <table class="prd-table">
+                                <tr><th>渠道</th><th>服务商</th><th>关键配置</th><th>限流规则</th></tr>
+                                <tr><td>短信</td><td>阿里云/腾讯云</td><td>AccessKey + 签名 + 模板码</td><td>5条/h, 20条/天</td></tr>
+                                <tr><td>邮件</td><td>SendGrid/SES</td><td>API Key + 发件人 + SPF/DKIM</td><td>无特殊限制</td></tr>
+                                <tr><td>Webhook</td><td>客户自定义</td><td>并发池 + 超时 + 重试</td><td>100次/min</td></tr>
+                                <tr><td>IM</td><td>飞书/钉钉</td><td>Bot Webhook + 加签密钥</td><td>服从平台频率限制</td></tr>
+                            </table>
+                            <div class="prd-acceptance">
+                                <div class="prd-acceptance-title">验收标准</div>
+                                <ul class="prd-list" style="padding:0;">
+                                    <li>渠道启停操作 5 秒内生效</li>
+                                    <li>测试消息 10 秒内返回结果（成功/失败+原因）</li>
+                                    <li>限流触发后消息进入延迟队列而非丢弃</li>
+                                    <li>自动降级切换时间 &lt; 30 秒</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- UI: Channel Cards -->
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                            <div class="ch-card">
+                                <div class="ch-card-header"><div style="display:flex;align-items:center;gap:6px;"><span>&#x1f4f1;</span><strong>短信渠道</strong></div><span class="toggle-on"></span></div>
+                                <div class="ch-card-row"><span>服务商:</span><span>阿里云短信</span></div>
+                                <div class="ch-card-row"><span>Worker:</span><span>2 个</span></div>
+                                <div class="ch-card-row"><span>日上限:</span><span>50,000 条</span></div>
+                                <div class="ch-card-row"><span>今日已发:</span><span style="color:#1565c0;font-weight:500;">3,421</span></div>
+                                <div style="margin-top:10px;"><button class="btn btn-outline btn-sm">配置</button> <button class="btn btn-outline btn-sm">测试</button></div>
+                            </div>
+                            <div class="ch-card">
+                                <div class="ch-card-header"><div style="display:flex;align-items:center;gap:6px;"><span>&#x1f4e7;</span><strong>邮件渠道</strong></div><span class="toggle-on"></span></div>
+                                <div class="ch-card-row"><span>服务商:</span><span>SendGrid</span></div>
+                                <div class="ch-card-row"><span>Worker:</span><span>2 个</span></div>
+                                <div class="ch-card-row"><span>日上限:</span><span>100,000 封</span></div>
+                                <div class="ch-card-row"><span>今日已发:</span><span style="color:#1565c0;font-weight:500;">2,105</span></div>
+                                <div style="margin-top:10px;"><button class="btn btn-outline btn-sm">配置</button> <button class="btn btn-outline btn-sm">测试</button></div>
+                            </div>
+                            <div class="ch-card" style="border-color:#ffe0b2;background:#fffdf8;">
+                                <div class="ch-card-header"><div style="display:flex;align-items:center;gap:6px;"><span>&#x1f310;</span><strong>Webhook</strong><span style="font-size:10px;background:#fff3e0;color:#e65100;padding:2px 6px;border-radius:3px;">延迟告警</span></div><span class="toggle-on"></span></div>
+                                <div class="ch-card-row"><span>并发池:</span><span>200 连接</span></div>
+                                <div class="ch-card-row"><span>Worker:</span><span style="color:#e65100;">6/8 个</span></div>
+                                <div class="ch-card-row"><span>超时:</span><span>10 秒</span></div>
+                                <div class="ch-card-row"><span>今日投递:</span><span style="color:#1565c0;font-weight:500;">10,230</span></div>
+                                <div style="margin-top:10px;"><button class="btn btn-outline btn-sm">配置</button> <button class="btn btn-outline btn-sm" style="border-color:#ffcc80;color:#e65100;">扩容</button></div>
+                            </div>
+                            <div class="ch-card">
+                                <div class="ch-card-header"><div style="display:flex;align-items:center;gap:6px;"><span>&#x1f916;</span><strong>IM 渠道</strong></div><span class="toggle-on"></span></div>
+                                <div class="ch-card-row"><span>飞书:</span><span style="color:#4caf50;">&#x25cf; 已连接</span></div>
+                                <div class="ch-card-row"><span>钉钉:</span><span style="color:#4caf50;">&#x25cf; 已连接</span></div>
+                                <div class="ch-card-row"><span>Worker:</span><span>2 个</span></div>
+                                <div class="ch-card-row"><span>今日已发:</span><span style="color:#1565c0;font-weight:500;">312</span></div>
+                                <div style="margin-top:10px;"><button class="btn btn-outline btn-sm">配置</button> <button class="btn btn-outline btn-sm">测试</button></div>
+                            </div>
+                        </div>
+
+                        <!-- Limit Config -->
+                        <div style="background:#fefaf5;border:1px solid #f5e6d3;border-radius:8px;padding:16px;">
+                            <h4 style="font-size:13px;font-weight:600;color:#333;margin-bottom:10px;">&#x1f6a6; 限流规则</h4>
+                            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                                <thead><tr style="border-bottom:1px solid #f0e0d0;"><th style="padding:8px;text-align:left;color:#666;">维度</th><th style="padding:8px;text-align:left;color:#666;">限流值</th><th style="padding:8px;text-align:left;color:#666;">窗口</th><th style="padding:8px;text-align:left;color:#666;">状态</th></tr></thead>
+                                <tbody>
+                                    <tr style="border-bottom:1px solid #f5f0eb;"><td style="padding:8px;">单用户-短信</td><td style="padding:8px;">5 条</td><td style="padding:8px;">每小时</td><td style="padding:8px;"><span class="toggle-on"></span></td></tr>
+                                    <tr style="border-bottom:1px solid #f5f0eb;"><td style="padding:8px;">单用户-Webhook</td><td style="padding:8px;">100 次</td><td style="padding:8px;">每分钟</td><td style="padding:8px;"><span class="toggle-on"></span></td></tr>
+                                    <tr><td style="padding:8px;">租户全局</td><td style="padding:8px;">1000 条</td><td style="padding:8px;">每分钟</td><td style="padding:8px;"><span class="toggle-on"></span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ========== PAGE: Webhook配置 ========== -->
+                    <div class="admin-page" id="page-webhook">
+                        <div class="admin-page-title">&#x1f310; 模型回调地址配置</div>
+                        <div class="admin-page-desc">客户配置 Webhook 回调地址，用于接收异步模型任务结果</div>
+
+                        <div class="prd-block">
+                            <div class="prd-block-title">功能需求说明</div>
+                            <ul class="prd-list">
+                                <li>客户可配置多个 Webhook 回调地址（主/备），平台优先投递主地址，主地址失败时降级到备地址</li>
+                                <li>每个 Webhook 配置包含：名称、URL(必须HTTPS)、Secret(平台生成)、订阅事件列表、超时时间</li>
+                                <li>Secret 用于 HMAC-SHA256 签名验证，客户可随时重置（旧 Secret 立即失效）</li>
+                                <li>事件订阅：客户选择接收哪些事件类型(task.completed/task.failed/task.progress/balance.low/apikey.expiring)</li>
+                                <li>提供测试投递功能：发送一个模拟事件到客户地址，验证配置是否正确</li>
+                                <li>投递日志：客户可查看每次回调的请求详情(Header/Body)和响应详情(StatusCode/Body/耗时)</li>
+                                <li>连续失败自动禁用：同一地址连续失败 N 次后自动禁用并通知客户(N可配置，默认10)</li>
+                                <li>提供多语言(Python/Node/Go/Java)签名验证代码示例，降低客户接入门槛</li>
+                                <li>健康状态展示：成功率百分比 + 最近成功/失败时间 + 连续失败次数</li>
+                            </ul>
+                            <table class="prd-table">
+                                <tr><th>配置项</th><th>类型</th><th>校验规则</th></tr>
+                                <tr><td>回调名称</td><td>文本</td><td>必填，≤64字符</td></tr>
+                                <tr><td>回调 URL</td><td>URL</td><td>必须 HTTPS，可访问</td></tr>
+                                <tr><td>Webhook Secret</td><td>字符串</td><td>系统生成，32位随机</td></tr>
+                                <tr><td>订阅事件</td><td>多选枚举</td><td>至少选一个</td></tr>
+                                <tr><td>超时时间</td><td>数字</td><td>1-30秒，默认10秒</td></tr>
+                                <tr><td>最大重试</td><td>数字</td><td>3/5/8可选，默认8</td></tr>
+                                <tr><td>自动禁用阈值</td><td>数字</td><td>连续失败N次，默认10</td></tr>
+                            </table>
+                            <div class="prd-acceptance">
+                                <div class="prd-acceptance-title">验收标准</div>
+                                <ul class="prd-list" style="padding:0;">
+                                    <li>URL 必须通过 HTTPS 校验，HTTP 拒绝保存</li>
+                                    <li>测试投递 10 秒内返回结果</li>
+                                    <li>Secret 重置后旧签名立即验证失败</li>
+                                    <li>投递日志保留 90 天，支持按时间和状态筛选</li>
+                                    <li>自动禁用后发送站内信+邮件通知客户</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- UI: Webhook List -->
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <h4 style="font-size:14px;font-weight:600;color:#333;">已配置的回调地址</h4>
+                            <button class="btn btn-primary btn-sm">+ 新增</button>
+                        </div>
+                        <div class="wh-list" style="margin-bottom:20px;">
+                            <div class="wh-item"><div class="wh-dot wh-dot-ok"></div><div class="wh-info"><div class="wh-name">生产环境 (主)</div><div class="wh-url">https://api.mycompany.com/webhooks/ai-platform</div></div><div class="wh-meta"><div>成功率 <strong style="color:#4caf50;">99.8%</strong></div><div>最近: 3分钟前</div></div><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm">编辑</button><button class="btn btn-outline btn-sm">测试</button></div></div>
+                            <div class="wh-item"><div class="wh-dot wh-dot-ok"></div><div class="wh-info"><div class="wh-name">生产环境 (备)</div><div class="wh-url">https://api-backup.mycompany.com/webhooks/ai-platform</div></div><div class="wh-meta"><div>成功率 <strong style="color:#4caf50;">100%</strong></div><div>最近: 1小时前</div></div><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm">编辑</button><button class="btn btn-outline btn-sm">测试</button></div></div>
+                            <div class="wh-item"><div class="wh-dot wh-dot-err"></div><div class="wh-info"><div class="wh-name">测试环境</div><div class="wh-url">https://dev.mycompany.com/webhooks/test</div></div><div class="wh-meta"><div>成功率 <strong style="color:#f44336;">62.5%</strong></div><div style="color:#f44336;">连续失败3次</div></div><div style="display:flex;gap:6px;"><button class="btn btn-outline btn-sm">编辑</button><button class="btn btn-danger btn-sm">禁用</button></div></div>
+                        </div>
+
+                        <!-- Config Form -->
+                        <div style="background:#f8f9ff;border:1px solid #e8e8ff;border-radius:10px;padding:18px;">
+                            <h4 style="font-size:13px;font-weight:600;color:#333;margin-bottom:14px;">&#x270f;&#xfe0f; 编辑: 生产环境 (主)</h4>
+                            <div class="form-group"><label class="form-label">回调 URL <span class="req">*</span></label><input class="form-input" value="https://api.mycompany.com/webhooks/ai-platform"><div class="form-hint">必须 HTTPS</div></div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label">Webhook Secret</label><div style="display:flex;gap:8px;"><input class="form-input" value="whsec_a1b2c3d4e5f6..." readonly style="font-family:monospace;background:#f0f0f0;flex:1;"><button class="btn btn-outline btn-sm">重置</button><button class="btn btn-outline btn-sm">复制</button></div></div>
+                            </div>
+                            <div class="form-group"><label class="form-label">订阅事件 <span class="req">*</span></label><div class="tag-group"><span class="tag" style="background:#e8f5e9;border-color:#c8e6c9;color:#2e7d32;">&#x2705; task.completed</span><span class="tag" style="background:#ffebee;border-color:#ffcdd2;color:#c62828;">&#x274c; task.failed</span><span class="tag" style="background:#e3f2fd;border-color:#bbdefb;color:#1565c0;">&#x1f4ca; task.progress</span><span class="tag" style="background:#f5f5f5;border-color:#ddd;color:#999;">+ 添加</span></div></div>
+                            <div class="form-row">
+                                <div class="form-group"><label class="form-label">超时</label><div style="display:flex;align-items:center;gap:6px;"><input class="form-input" value="10" style="width:80px;"><span style="font-size:12px;color:#888;">秒</span></div></div>
+                                <div class="form-group"><label class="form-label">最大重试</label><select class="form-select"><option>3 次</option><option>5 次</option><option selected>8 次</option></select></div>
+                                <div class="form-group"><label class="form-label">自动禁用</label><div style="font-size:12px;color:#666;padding-top:6px;">连续失败 <strong>10</strong> 次</div></div>
+                            </div>
+                            <div class="form-actions" style="border-top:1px solid #e0e0ff;"><button class="btn btn-primary">&#x1f4be; 保存</button><button class="btn btn-success btn-sm" style="padding:9px 16px;">&#x1f9ea; 发送测试</button><button class="btn btn-outline">取消</button></div>
+                        </div>
+                    </div>
+
+                </div><!-- /admin-main -->
+            </div><!-- /admin-layout -->
+        </div><!-- /prd-section -->
+
+        <!-- Footer -->
+        <div style="text-align: center; padding: 60px 0 20px; color: #546e7a; font-size: 13px;">
+            <div style="margin-bottom: 8px;">大模型聚合平台 &middot; 消息中心产品设计文档 V1.0</div>
+            <div>2026-05-12 | Draft</div>
+        </div>
+    </div>
+
+    <!-- ===== Navigation Script ===== -->
+    <script>
+        document.querySelectorAll('.admin-nav-item[data-page]').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.admin-nav-item').forEach(n => n.classList.remove('admin-nav-item-active'));
+                item.classList.add('admin-nav-item-active');
+                document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+                document.getElementById('page-' + item.dataset.page).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
