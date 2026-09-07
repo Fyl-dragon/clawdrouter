@@ -1,4 +1,0 @@
-interface:
-  display_name: "PM LLM Platform"
-  short_description: "Product management skill for LLM aggregation platforms"
-  default_prompt: "Use $pm-llm-platform to draft a PRD, build an HTML prototype, or organize product docs for an LLM aggregation platform."

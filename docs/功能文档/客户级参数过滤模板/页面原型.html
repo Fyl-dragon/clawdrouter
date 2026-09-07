@@ -146,9 +146,31 @@
             color: var(--danger);
         }
 
+        button.link {
+            height: auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-row button {
+            height: 28px;
+            padding: 0 8px;
+            font-size: 12px;
+        }
+
         .content {
             padding: 22px 28px 32px;
-            max-width: 1500px;
+            max-width: none;
         }
 
         .summary-grid {
@@ -214,6 +236,32 @@
             display: block;
         }
 
+        .sub-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .sub-tab-button {
+            border-color: var(--gray-200);
+            background: var(--gray-50);
+        }
+
+        .sub-tab-button.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 650;
+        }
+
+        .sub-tab-panel {
+            display: none;
+        }
+
+        .sub-tab-panel.active {
+            display: block;
+        }
+
         .panel {
             background: #fff;
             border: 1px solid var(--gray-200);
@@ -252,6 +300,38 @@
             grid-template-columns: minmax(0, 1.35fr) 390px;
             gap: 16px;
             align-items: start;
+        }
+
+        .template-library-stack {
+            display: grid;
+            gap: 16px;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        .template-table {
+            min-width: 1860px;
+            table-layout: auto;
+            font-size: 12px;
+        }
+
+        .template-table th,
+        .template-table td {
+            padding: 10px 8px;
+            vertical-align: top;
+        }
+
+        .template-table .action-row {
+            min-width: 180px;
+        }
+
+        .mono-cell {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 11px;
+            color: var(--gray-700);
+            word-break: break-all;
         }
 
         .editor-layout {
@@ -404,6 +484,67 @@
             background: #fff;
         }
 
+        .logic-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .logic-card {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 11px;
+            background: var(--gray-50);
+        }
+
+        .logic-title {
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 5px;
+        }
+
+        .stage-table td {
+            vertical-align: top;
+        }
+
+        .rule-create-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+            gap: 14px;
+            align-items: start;
+        }
+
+        .rule-create-flow {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .rule-create-step {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            background: #fff;
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        .rule-create-step strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--gray-800);
+        }
+
+        .json-note {
+            border: 1px solid var(--primary-soft);
+            border-radius: 6px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 10px 12px;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
         .filters {
             display: grid;
             grid-template-columns: 1.2fr repeat(5, minmax(130px, 0.8fr)) auto;
@@ -541,6 +682,160 @@
             color: var(--primary);
         }
 
+        .stage-name {
+            font-weight: 650;
+            color: var(--gray-800);
+            white-space: nowrap;
+        }
+
+        .drawer-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .drawer-tab {
+            height: 32px;
+            border-color: var(--gray-200);
+            background: var(--gray-50);
+        }
+
+        .drawer-tab.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 650;
+        }
+
+        .drawer-view { display: none; }
+        .drawer-view.active { display: block; }
+
+        .test-case-section {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .test-case-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .test-case-table {
+            min-width: 1180px;
+            font-size: 12px;
+        }
+
+        .test-case-table th,
+        .test-case-table td {
+            padding: 9px 8px;
+            vertical-align: top;
+        }
+
+        .test-case-table tr.active td {
+            background: #eef6ff;
+        }
+
+        .case-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .test-run-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .status-flow {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .status-step {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            padding: 9px;
+            background: #fff;
+            font-size: 12px;
+        }
+
+        .status-step.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 650;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 28px;
+            background: rgba(32, 33, 36, 0.36);
+            z-index: 20;
+        }
+
+        .modal-backdrop.show { display: flex; }
+
+        .modal {
+            width: min(1120px, 96vw);
+            max-height: 90vh;
+            overflow: auto;
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+            box-shadow: 0 16px 48px rgba(32, 33, 36, 0.24);
+        }
+
+        .modal-header,
+        .modal-footer {
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--gray-200);
+            border-bottom: 0;
+            justify-content: flex-end;
+        }
+
+        .modal-body {
+            display: grid;
+            gap: 14px;
+            padding: 16px;
+        }
+
+        .modal-section {
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .modal-section-title {
+            padding: 10px 12px;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        .modal-section-body {
+            padding: 12px;
+        }
+
         .form-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -637,7 +932,7 @@
 
         .timeline {
             display: grid;
-            grid-template-columns: repeat(7, minmax(100px, 1fr));
+            grid-template-columns: repeat(8, minmax(90px, 1fr));
             gap: 8px;
             padding: 14px 16px;
             border-bottom: 1px solid var(--gray-200);
@@ -830,8 +1125,15 @@
             .simulate-layout,
             .online-layout,
             .result-grid,
+            .logic-grid,
             .timeline,
-            .approval-strip {
+            .approval-strip,
+            .status-flow,
+            .rule-create-layout,
+            .rule-create-flow,
+            .case-detail-grid,
+            .test-run-summary,
+            .template-library-stack {
                 grid-template-columns: 1fr;
             }
             .filters,
@@ -915,23 +1217,22 @@
 
             <div class="tabs" role="tablist">
                 <button class="tab-button active" data-tab="templates">模板库</button>
-                <button class="tab-button" data-tab="editor">模板编辑器</button>
+                <button class="tab-button" data-tab="editor">高级编辑器</button>
                 <button class="tab-button" data-tab="assignments">客户分配</button>
-                <button class="tab-button" data-tab="simulate">模拟预览</button>
                 <button class="tab-button" data-tab="audit">审计日志</button>
             </div>
 
             <section class="tab-panel active" id="tab-templates">
-                <div class="split">
+                <div class="template-library-stack">
                     <div class="panel">
                         <div class="panel-header">
                             <div>
                                 <div class="panel-title">模板列表</div>
-                                <div class="panel-desc">模板按版本发布，客户分配只允许选择 Active 版本</div>
+                                <div class="panel-desc">模板库是新增、编辑、测试、预览、模拟和发布状态流转的主入口；列表按全字段横向展开，预览在列表下方展示</div>
                             </div>
                             <div class="inline-actions">
                                 <button>复制模板</button>
-                                <button class="primary">发布草稿</button>
+                                <button id="openCreateTemplate" class="primary">新增模板</button>
                             </div>
                         </div>
                         <div class="filters">
@@ -948,7 +1249,7 @@
                                 <option>google</option>
                             </select>
                             <select>
-                                <option>全部入口</option>
+                                <option>全部终结点</option>
                                 <option>anthropic_messages</option>
                                 <option>unified_chat_completions</option>
                                 <option>openai_responses</option>
@@ -956,203 +1257,740 @@
                             </select>
                             <select>
                                 <option>全部渠道</option>
-                                <option>aws_bedrock_invoke_model</option>
-                                <option>anthropic_messages</option>
-                                <option>openai_chat</option>
+                                <option>第三方</option>
+                                <option>aws</option>
+                                <option>azure openai</option>
+                                <option>aistudio</option>
+                                <option>vertexai</option>
+                                <option>pt</option>
                             </select>
                             <select>
                                 <option>全部状态</option>
-                                <option>Active</option>
-                                <option>Draft</option>
-                                <option>Archived</option>
+                                <option>draft</option>
+                                <option>pending_test</option>
+                                <option>test_passed</option>
+                                <option>test_failed</option>
+                                <option>pending_approval</option>
+                                <option>active</option>
+                                <option>archived</option>
                             </select>
                             <button>查询</button>
                         </div>
-                        <table>
+                        <div class="table-scroll">
+                        <table class="template-table">
                             <thead>
                             <tr>
-                                <th>模板</th>
+                                <th>模板 ID</th>
+                                <th>模板名称</th>
                                 <th>类型</th>
                                 <th>模型厂商</th>
                                 <th>主绑定模型</th>
-                                <th>适用模型数</th>
-                                <th>适用入口</th>
+                                <th>可复用模型</th>
+                                <th>适用终结点</th>
                                 <th>适用渠道</th>
                                 <th>异常策略</th>
-                                <th>版本</th>
+                                <th>规则引擎</th>
+                                <th>规则数</th>
+                                <th>模板版本</th>
+                                <th>负责人</th>
+                                <th>最近测试</th>
                                 <th>状态</th>
+                                <th>更新时间</th>
                                 <th>操作</th>
                             </tr>
                             </thead>
                             <tbody>
-                            <tr class="selected">
-                                <td>
-                                    <div class="name-cell">Claude Opus 4.7 转 AWS Bedrock 请求过滤</div>
-                                    <div class="subtext">tpl_req_anthropic_opus47_bedrock_v1</div>
-                                </td>
+                            <tr class="selected" data-template-row="tpl_req_anthropic_opus47_bedrock_v1">
+                                <td class="mono-cell">tpl_req_anthropic_opus47_bedrock_v1</td>
+                                <td><div class="name-cell">Claude Opus 4.7 转 AWS Bedrock 请求过滤</div></td>
                                 <td><span class="badge primary">请求</span></td>
                                 <td>anthropic</td>
                                 <td>claude-opus-4.7</td>
-                                <td><span class="badge primary">1 个</span></td>
+                                <td>claude-opus-4.7</td>
                                 <td>anthropic_messages</td>
-                                <td>aws_bedrock_invoke_model</td>
+                                <td>aws</td>
                                 <td><span class="badge success">auto_fix</span></td>
+                                <td class="mono-cell">2026-05-25</td>
+                                <td>7</td>
                                 <td>v3</td>
-                                <td><span class="badge success">Active</span></td>
-                                <td><button>模拟</button></td>
-                            </tr>
-                            <tr>
+                                <td>platform_admin</td>
                                 <td>
-                                    <div class="name-cell">Claude 响应转 OpenAI 兼容格式</div>
-                                    <div class="subtext">tpl_rsp_claude_openai_v1</div>
+                                    <span class="badge success">通过</span>
+                                    <div class="subtext">2026-05-25 18:40</div>
                                 </td>
+                                <td><span class="badge success">active</span></td>
+                                <td>2026-05-25 18:40</td>
+                                <td>
+                                    <div class="action-row">
+                                        <button data-drawer-action="preview">预览</button>
+                                        <button data-drawer-action="simulate">模拟</button>
+                                        <button data-template-edit="edit">编辑</button>
+                                        <button>复制</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-template-row="tpl_rsp_claude_openai_v1">
+                                <td class="mono-cell">tpl_rsp_claude_openai_v1</td>
+                                <td><div class="name-cell">Claude 响应转 OpenAI 兼容格式</div></td>
                                 <td><span class="badge teal">响应</span></td>
                                 <td>anthropic</td>
                                 <td>claude-opus-4.7</td>
-                                <td><span class="badge success">2 个</span></td>
+                                <td>claude-opus-4.7, claude-sonnet-4.5</td>
                                 <td>anthropic_messages, unified_chat_completions</td>
-                                <td>anthropic_messages, aws_bedrock_invoke_model</td>
+                                <td>第三方, aws</td>
                                 <td><span class="badge success">auto_fix</span></td>
+                                <td class="mono-cell">2026-05-25</td>
+                                <td>6</td>
                                 <td>v2</td>
-                                <td><span class="badge success">Active</span></td>
-                                <td><button>模拟</button></td>
-                            </tr>
-                            <tr>
+                                <td>platform_admin</td>
                                 <td>
-                                    <div class="name-cell">Claude 严格参数校验</div>
-                                    <div class="subtext">tpl_req_claude_strict_v1</div>
+                                    <span class="badge success">通过</span>
+                                    <div class="subtext">2026-05-25 17:15</div>
                                 </td>
+                                <td><span class="badge warning">pending_approval</span></td>
+                                <td>2026-05-25 17:42</td>
+                                <td>
+                                    <div class="action-row">
+                                        <button data-drawer-action="preview">预览</button>
+                                        <button data-drawer-action="test">查看测试</button>
+                                        <button data-template-edit="edit">编辑</button>
+                                        <button>审批</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-template-row="tpl_req_claude_strict_v1">
+                                <td class="mono-cell">tpl_req_claude_strict_v1</td>
+                                <td><div class="name-cell">Claude 严格参数校验</div></td>
                                 <td><span class="badge primary">请求</span></td>
                                 <td>anthropic</td>
                                 <td>claude-opus-4.6</td>
-                                <td><span class="badge primary">1 个</span></td>
+                                <td>claude-opus-4.6</td>
                                 <td>anthropic_messages</td>
-                                <td>anthropic_messages</td>
+                                <td>第三方</td>
                                 <td><span class="badge danger">reject_400</span></td>
+                                <td class="mono-cell">2026-05-25</td>
+                                <td>5</td>
                                 <td>v1</td>
-                                <td><span class="badge warning">Draft</span></td>
-                                <td><button>编辑</button></td>
-                            </tr>
-                            <tr>
+                                <td>sdk_infra</td>
                                 <td>
-                                    <div class="name-cell">Gemini 响应 usage 兼容</div>
-                                    <div class="subtext">tpl_rsp_gemini_usage_v1</div>
+                                    <span class="badge gray">未提交</span>
+                                    <div class="subtext">等待提交测试</div>
                                 </td>
-                                <td><span class="badge teal">响应</span></td>
+                                <td><span class="badge gray">draft</span></td>
+                                <td>2026-05-24 21:10</td>
+                                <td>
+                                    <div class="action-row">
+                                        <button data-template-edit="edit">编辑</button>
+                                        <button data-drawer-action="simulate">模拟</button>
+                                        <button data-drawer-action="test">提交测试</button>
+                                        <button>复制</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-template-row="tpl_req_openai_responses_azure_v2">
+                                <td class="mono-cell">tpl_req_openai_responses_azure_v2</td>
+                                <td><div class="name-cell">OpenAI Responses 转 Azure OpenAI 请求兼容</div></td>
+                                <td><span class="badge primary">请求</span></td>
+                                <td>openai</td>
+                                <td>gpt-4.1</td>
+                                <td>gpt-4.1, gpt-4.1-mini</td>
+                                <td>openai_responses</td>
+                                <td>第三方, azure openai</td>
+                                <td><span class="badge success">auto_fix</span></td>
+                                <td class="mono-cell">2026-05-25</td>
+                                <td>6</td>
+                                <td>v2</td>
+                                <td>openai_route_team</td>
+                                <td>
+                                    <span class="badge success">通过</span>
+                                    <div class="subtext">2026-05-25 16:30</div>
+                                </td>
+                                <td><span class="badge success">test_passed</span></td>
+                                <td>2026-05-25 16:44</td>
+                                <td>
+                                    <div class="action-row">
+                                        <button data-drawer-action="preview">预览</button>
+                                        <button data-drawer-action="test">测试</button>
+                                        <button data-template-edit="edit">编辑</button>
+                                        <button>发布</button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr data-template-row="tpl_req_gemini_multimodal_v1">
+                                <td class="mono-cell">tpl_req_gemini_multimodal_v1</td>
+                                <td><div class="name-cell">Gemini 多模态请求兼容</div></td>
+                                <td><span class="badge primary">请求</span></td>
                                 <td>google</td>
                                 <td>gemini-2.5-pro</td>
-                                <td><span class="badge success">3 个</span></td>
+                                <td>gemini-2.5-pro, gemini-2.5-flash, gemini-2.0-flash</td>
                                 <td>google_native_multimodal</td>
-                                <td>vertex_generate_content, ai_studio</td>
+                                <td>第三方, aistudio, vertexai, pt</td>
                                 <td><span class="badge success">auto_fix</span></td>
+                                <td class="mono-cell">2026-05-25</td>
+                                <td>8</td>
                                 <td>v1</td>
-                                <td><span class="badge success">Active</span></td>
-                                <td><button>查看</button></td>
+                                <td>google_route_team</td>
+                                <td>
+                                    <span class="badge danger">失败</span>
+                                    <div class="subtext">case_vertex_multimodal_schema</div>
+                                </td>
+                                <td><span class="badge danger">test_failed</span></td>
+                                <td>2026-05-25 09:22</td>
+                                <td>
+                                    <div class="action-row">
+                                        <button data-drawer-action="test">重新测试</button>
+                                        <button data-drawer-action="simulate">模拟</button>
+                                        <button data-template-edit="edit">编辑</button>
+                                        <button>查看失败</button>
+                                    </div>
+                                </td>
                             </tr>
                             </tbody>
                         </table>
+                        </div>
                     </div>
 
-                    <aside class="panel">
+                    <div class="panel" data-pm-id="template.operation-panel">
                         <div class="panel-header">
                             <div>
-                                <div class="panel-title">模板详情</div>
-                                <div class="panel-desc">Claude Opus 4.7 转 AWS Bedrock 请求过滤 / v3</div>
+                                <div class="panel-title" id="drawerTitle">模板预览</div>
+                                <div class="panel-desc" id="drawerDesc">从模板列表操作栏进入预览、测试或模拟；当前内容展示在列表下方</div>
                             </div>
-                            <span class="badge success">Active</span>
+                            <span class="badge success" id="drawerStatus">active</span>
                         </div>
                         <div class="panel-body">
-                            <div class="detail-list">
-                                <div class="detail-row">
-                                    <div class="detail-label">类型</div>
-                                    <div>请求过滤模板</div>
+                            <div class="drawer-tabs">
+                                <button class="drawer-tab active" data-drawer-view="preview">预览</button>
+                                <button class="drawer-tab" data-drawer-view="test">测试</button>
+                                <button class="drawer-tab" data-drawer-view="simulate">模拟</button>
+                            </div>
+
+                            <div class="drawer-view active" id="drawer-preview">
+                                <div class="binding-summary">
+                                    <div class="binding-card">
+                                        <div class="binding-label">模板</div>
+                                        <div class="binding-value">Claude Opus 4.7 转 AWS Bedrock 请求过滤</div>
+                                        <div class="subtext">tpl_req_anthropic_opus47_bedrock_v1</div>
+                                    </div>
+                                    <div class="binding-card">
+                                        <div class="binding-label">适用终结点</div>
+                                        <div class="binding-value">anthropic_messages</div>
+                                        <div class="subtext">请求入口与模板 endpoint_profiles 匹配</div>
+                                    </div>
+                                    <div class="binding-card">
+                                        <div class="binding-label">已测试渠道</div>
+                                        <div class="binding-value">aws</div>
+                                        <div class="subtext">真实调用结果已脱敏留存</div>
+                                    </div>
+                                    <div class="binding-card">
+                                        <div class="binding-label">最近测试</div>
+                                        <div class="binding-value"><span class="badge success">test_passed</span></div>
+                                        <div class="subtext">2026-05-25 18:40</div>
+                                    </div>
                                 </div>
-                                <div class="detail-row">
-                                    <div class="detail-label">模型厂商</div>
-                                    <div>anthropic</div>
+                                <div class="code-grid" style="margin-top: 14px;">
+                                    <div class="code-box">
+                                        <div class="code-title">
+                                            <span>过滤前</span>
+                                            <span class="badge gray">input_payload</span>
+                                        </div>
+                                        <pre class="compact-pre">{
+  "headers": {
+    "anthropic-beta": "fine-grained-tool-streaming-2025-05-14"
+  },
+  "body": {
+    "model": "claude-opus-4.7",
+    "max_tokens": 1024
+  },
+  "endpoint": { "method": "POST", "path": "/v1/messages" }
+}</pre>
+                                    </div>
+                                    <div class="code-box">
+                                        <div class="code-title">
+                                            <span>过滤后</span>
+                                            <span class="badge success">expected_request</span>
+                                        </div>
+                                        <pre class="compact-pre">{
+  "headers": { "content-type": "application/json" },
+  "body": {
+    "anthropic_beta": ["fine-grained-tool-streaming-2025-05-14"],
+    "max_tokens": 1024
+  },
+  "endpoint": { "method": "POST", "path": "/v1/messages" }
+}</pre>
+                                    </div>
                                 </div>
-                                <div class="detail-row">
-                                    <div class="detail-label">主绑定模型</div>
-                                    <div>claude-opus-4.7</div>
-                                </div>
-                                <div class="detail-row">
-                                    <div class="detail-label">可复用模型</div>
-                                    <div>claude-opus-4.7</div>
-                                </div>
-                                <div class="detail-row">
-                                    <div class="detail-label">适用入口</div>
-                                    <div>anthropic_messages</div>
-                                </div>
-                                <div class="detail-row">
-                                    <div class="detail-label">适用渠道</div>
-                                    <div>aws_bedrock_invoke_model</div>
-                                </div>
-                                <div class="detail-row">
-                                    <div class="detail-label">默认策略</div>
-                                    <div><span class="badge success">auto_fix</span></div>
-                                </div>
-                                <div class="detail-row">
-                                    <div class="detail-label">负责人</div>
-                                    <div>platform_admin</div>
-                                </div>
-                                <div class="detail-row">
-                                    <div class="detail-label">最近发布</div>
-                                    <div>2026-05-22 11:00</div>
+                                <div class="hit-list">
+                                    <div class="hit">
+                                        <span class="badge success">新增</span>
+                                        <div class="subtext diff-added">body.anthropic_beta</div>
+                                    </div>
+                                    <div class="hit">
+                                        <span class="badge danger">删除</span>
+                                        <div class="subtext diff-removed">headers.anthropic-beta；body.model</div>
+                                    </div>
+                                    <div class="hit">
+                                        <span class="badge primary">命中规则</span>
+                                        <div class="subtext">surface_transform.rule_move_beta_header_to_body</div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="rule-list">
-                                <div class="rule-item">
-                                    <div class="rule-head">
-                                        <span class="rule-op">surface_transform.move</span>
-                                        <span class="badge gray">headers.* -> body.*</span>
-                                    </div>
-                                    <div class="subtext">示例规则：Header 与 Body 的转换完全由配置决定，不写死 beta 字段</div>
+
+                            <div class="drawer-view" id="drawer-test">
+                                <div class="status-flow">
+                                    <div class="status-step">draft</div>
+                                    <div class="status-step active">pending_test</div>
+                                    <div class="status-step">test_passed</div>
+                                    <div class="status-step">active</div>
                                 </div>
-                                <div class="rule-item">
-                                    <div class="rule-head">
-                                        <span class="rule-op">set_default</span>
-                                        <span class="badge gray">body.anthropic_version</span>
+                                <div class="json-note">测试用例来自当前模板的 rule_engine.test_cases、系统生成用例和上一版本回归用例。正向用例需要真实调用货源渠道，负向用例若已在本地规则引擎被 reject_400 拦截，则不发送到真实货源。</div>
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label>货源渠道</label>
+                                        <select id="drawerSourceChannel" data-pm-id="template-drawer.source-channel">
+                                            <option value="aws">aws</option>
+                                            <option value="third_party">第三方</option>
+                                        </select>
                                     </div>
-                                    <div class="subtext">缺失时补 bedrock-2023-05-31</div>
+                                    <div class="field">
+                                        <label>模板适用终结点</label>
+                                        <input id="drawerEndpointProfile" value="anthropic_messages" readonly>
+                                    </div>
+                                    <div class="field">
+                                        <label>实际调用终结点 URL</label>
+                                        <input id="drawerActualEndpointUrl" value="https://aws-bedrock.example.com/model/anthropic.claude-opus-4-7/invoke" readonly>
+                                    </div>
+                                    <div class="field">
+                                        <label>API Key / Authorization Token</label>
+                                        <input id="drawerApiKey" type="password" placeholder="手动输入，不保存、不写日志">
+                                    </div>
                                 </div>
-                                <div class="rule-item">
-                                    <div class="rule-head">
-                                        <span class="rule-op">drop</span>
-                                        <span class="badge gray">body.model</span>
+                                <div class="test-case-section" data-pm-id="template-drawer.test-cases">
+                                    <div class="test-case-head">
+                                        <div>
+                                            <div class="panel-title">测试用例</div>
+                                            <div class="panel-desc">按用例逐条展示来源、覆盖规则、输入类型、预期结果和真实调用要求</div>
+                                        </div>
+                                        <div class="inline-actions">
+                                            <button id="runDrawerSelectedCase">运行选中用例</button>
+                                            <button id="runDrawerTest" class="primary">运行全部发布门禁用例</button>
+                                        </div>
                                     </div>
-                                    <div class="subtext">Bedrock 模型由渠道 model_id 决定</div>
+                                    <div class="table-scroll">
+                                        <table class="test-case-table">
+                                            <thead>
+                                            <tr>
+                                                <th>case_id</th>
+                                                <th>来源</th>
+                                                <th>覆盖阶段 / 规则</th>
+                                                <th>输入类型</th>
+                                                <th>预期结果</th>
+                                                <th>真实调用</th>
+                                                <th>状态</th>
+                                                <th>操作</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody id="drawerTestCaseRows"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="test-run-summary">
+                                        <div class="result-card">
+                                            <div class="result-label">用例总数</div>
+                                            <div class="result-value" id="drawerCaseTotal">4</div>
+                                        </div>
+                                        <div class="result-card">
+                                            <div class="result-label">需要真实调用</div>
+                                            <div class="result-value" id="drawerRealCallCount">2</div>
+                                        </div>
+                                        <div class="result-card">
+                                            <div class="result-label">本地拦截</div>
+                                            <div class="result-value" id="drawerLocalBlockCount">1</div>
+                                        </div>
+                                        <div class="result-card">
+                                            <div class="result-label">发布门禁</div>
+                                            <div class="result-value" id="drawerGateStatus">未执行</div>
+                                        </div>
+                                    </div>
+                                    <div class="case-detail-grid">
+                                        <div class="code-box">
+                                            <div class="code-title">
+                                                <span id="drawerCaseTitle">用例输入</span>
+                                                <span class="badge gray" id="drawerCaseMeta">input</span>
+                                            </div>
+                                            <pre id="drawerCaseInputJson" class="compact-pre"></pre>
+                                        </div>
+                                        <div class="code-box">
+                                            <div class="code-title">
+                                                <span>预期断言</span>
+                                                <span class="badge success">expect</span>
+                                            </div>
+                                            <pre id="drawerCaseExpectJson" class="compact-pre"></pre>
+                                        </div>
+                                        <div class="code-box">
+                                            <div class="code-title">
+                                                <span>真实结果对比</span>
+                                                <span class="badge gray" id="drawerCaseResultBadge">not_run</span>
+                                            </div>
+                                            <pre id="drawerCaseResultJson" class="compact-pre"></pre>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="rule-item">
-                                    <div class="rule-head">
-                                        <span class="rule-op">mutual_exclusive</span>
-                                        <span class="badge warning">keep_temperature</span>
+                            </div>
+
+                            <div class="drawer-view" id="drawer-simulate">
+                                <div class="empty-state">离线模拟只调试规则引擎，不调用真实货源，也不改变模板状态。适合 draft、pending_test、test_failed 阶段快速排查规则。</div>
+                                <div class="code-grid" style="grid-template-columns: 1fr; margin-top: 12px;">
+                                    <div class="code-box">
+                                        <div class="code-title">
+                                            <span>模拟输入</span>
+                                            <span class="badge gray">sample_input</span>
+                                        </div>
+                                        <pre class="compact-pre">{
+  "headers": { "anthropic-beta": "fine-grained-tool-streaming-2025-05-14" },
+  "body": { "model": "claude-opus-4.7", "max_tokens": 1024, "n": 1 },
+  "endpoint": { "method": "POST", "path": "/v1/messages" }
+}</pre>
                                     </div>
-                                    <div class="subtext">temperature 与 top_p 同时出现时删除 top_p</div>
-                                </div>
-                                <div class="rule-item">
-                                    <div class="rule-head">
-                                        <span class="rule-op">reject</span>
-                                        <span class="badge danger">reject_400</span>
+                                    <div class="code-box">
+                                        <div class="code-title">
+                                            <span>模拟输出</span>
+                                            <span class="badge success">auto_fix</span>
+                                        </div>
+                                        <pre class="compact-pre">{
+  "body.anthropic_beta": ["fine-grained-tool-streaming-2025-05-14"],
+  "body.model": "__removed__",
+  "stage_hits": ["surface_transform.rule_move_beta_header_to_body"]
+}</pre>
                                     </div>
-                                    <div class="subtext">body.n != 1 时返回参数不兼容</div>
                                 </div>
                             </div>
                         </div>
-                    </aside>
+                    </div>
                 </div>
             </section>
+
+            <div class="modal-backdrop" id="templateEditModal" data-pm-id="template.edit-modal">
+                <div class="modal">
+                    <div class="modal-header">
+                        <div>
+                            <div class="panel-title" id="templateModalTitle">新增模板</div>
+                            <div class="panel-desc">只编辑模板核心业务逻辑；测试、预览和模拟请回到模板库下方操作面板</div>
+                        </div>
+                        <button id="closeTemplateModal">关闭</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-section">
+                            <div class="modal-section-title">基础配置</div>
+                            <div class="modal-section-body">
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label>模板名称</label>
+                                        <input id="modalTemplateName" value="Claude Opus 4.7 转 AWS Bedrock 请求过滤">
+                                    </div>
+                                    <div class="field">
+                                        <label>模板类型</label>
+                                        <select>
+                                            <option>请求过滤模板</option>
+                                            <option>响应过滤模板</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>模型厂商</label>
+                                        <select>
+                                            <option>anthropic</option>
+                                            <option>openai</option>
+                                            <option>google</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>主绑定模型</label>
+                                        <input value="claude-opus-4.7">
+                                    </div>
+                                    <div class="field">
+                                        <label>适用终结点</label>
+                                        <select>
+                                            <option>anthropic_messages</option>
+                                            <option>unified_chat_completions</option>
+                                            <option>openai_responses</option>
+                                            <option>google_native_multimodal</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>适用渠道</label>
+                                        <select>
+                                            <option>aws</option>
+                                            <option>第三方</option>
+                                            <option>azure openai</option>
+                                            <option>aistudio</option>
+                                            <option>vertexai</option>
+                                            <option>pt</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-section">
+                            <div class="modal-section-title">规则配置</div>
+                            <div class="modal-section-body">
+                                <table>
+                                    <thead>
+                                    <tr>
+                                        <th>执行阶段</th>
+                                        <th>op</th>
+                                        <th>来源路径</th>
+                                        <th>目标路径</th>
+                                        <th>策略</th>
+                                        <th>说明</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr>
+                                        <td>
+                                            <div class="stage-name">跨区域参数转换</div>
+                                            <div class="subtext">surface_transform / 处理 Header、Body、Query、Endpoint 搬运、合并、覆盖</div>
+                                        </td>
+                                        <td><span class="rule-op">move</span></td>
+                                        <td>headers.anthropic-beta</td>
+                                        <td>body.anthropic_beta</td>
+                                        <td>split_string / header_wins</td>
+                                        <td>Header 到 Body 的转换由 DSL 配置。</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="stage-name">请求语义转换</div>
+                                            <div class="subtext">semantic_transform / 处理默认值、删除、改名、裁剪、枚举映射</div>
+                                        </td>
+                                        <td><span class="rule-op">drop</span></td>
+                                        <td>body.model</td>
+                                        <td>-</td>
+                                        <td>auto_fix</td>
+                                        <td>模型由货源渠道配置决定。</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="stage-name">模型能力校验</div>
+                                            <div class="subtext">capability_validate / 校验模型参数白名单、黑名单、互斥和依赖</div>
+                                        </td>
+                                        <td><span class="rule-op">model_param_gate</span></td>
+                                        <td>body.n, body.logprobs</td>
+                                        <td>unsupported_params</td>
+                                        <td>reject_400</td>
+                                        <td>校验单模型能力边界。</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="modal-section">
+                            <div class="modal-section-title">完整 JSON 配置</div>
+                            <div class="modal-section-body">
+                                <div class="json-note">保存时以编译后的 JSON 为准；弹框不包含 API Key、真实调用 URL 或测试响应。</div>
+                                <pre class="compact-pre">{
+  "template_id": "tpl_req_anthropic_opus47_bedrock_v1",
+  "name": "Claude Opus 4.7 转 AWS Bedrock 请求过滤",
+  "type": "request",
+  "model_vendor": "anthropic",
+  "primary_model_id": "claude-opus-4.7",
+  "endpoint_profiles": ["anthropic_messages"],
+  "route_profiles": ["aws"],
+  "status": "draft",
+  "rule_engine": {
+    "mode": "deterministic_pipeline",
+    "stages": ["match_guard", "surface_transform", "capability_validate", "semantic_transform"]
+  }
+}</pre>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="cancelTemplateModal">取消</button>
+                        <button>保存草稿</button>
+                        <button class="primary">保存并提交测试</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-backdrop" id="ruleCreateModal" data-pm-id="editor.rule.create-modal">
+                <div class="modal">
+                    <div class="modal-header">
+                        <div>
+                            <div class="panel-title">新增规则</div>
+                            <div class="panel-desc">按执行阶段选择规则类型，填写 DSL 字段，保存后进入规则配置并重新生成执行预览</div>
+                        </div>
+                        <button id="closeRuleModal">关闭</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="modal-section">
+                            <div class="modal-section-title">新增逻辑</div>
+                            <div class="modal-section-body">
+                                <div class="rule-create-flow">
+                                    <div class="rule-create-step">
+                                        <strong>1. 选择阶段</strong>
+                                        决定规则插入到哪个执行阶段。
+                                    </div>
+                                    <div class="rule-create-step">
+                                        <strong>2. 选择 op</strong>
+                                        决定字段处理能力，如 move、drop、set_default。
+                                    </div>
+                                    <div class="rule-create-step">
+                                        <strong>3. 填写路径</strong>
+                                        路径必须属于 headers/body/query/endpoint。
+                                    </div>
+                                    <div class="rule-create-step">
+                                        <strong>4. 配置异常</strong>
+                                        单条规则可覆盖模板默认异常策略。
+                                    </div>
+                                    <div class="rule-create-step">
+                                        <strong>5. 校验保存</strong>
+                                        编译通过后加入规则表并刷新执行预览。
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="rule-create-layout">
+                            <div class="modal-section">
+                                <div class="modal-section-title">规则字段</div>
+                                <div class="modal-section-body">
+                                    <div class="form-grid">
+                                        <div class="field">
+                                            <label>执行阶段</label>
+                                            <select id="newRuleStage">
+                                                <option value="surface_transform">跨区域参数转换 - Header/Body/Query/Endpoint 搬运</option>
+                                                <option value="endpoint_resolve">终结点解析 - 生成上游 method/path/query</option>
+                                                <option value="capability_validate">模型能力校验 - 校验参数能力边界</option>
+                                                <option value="semantic_transform">请求语义转换 - 默认值/删除/改名/裁剪</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label>op</label>
+                                            <select id="newRuleOp">
+                                                <option value="move">move</option>
+                                                <option value="copy">copy</option>
+                                                <option value="set_default">set_default</option>
+                                                <option value="drop">drop</option>
+                                                <option value="rename">rename</option>
+                                                <option value="clamp">clamp</option>
+                                                <option value="mutual_exclusive">mutual_exclusive</option>
+                                                <option value="model_param_gate">model_param_gate</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label>rule_id</label>
+                                            <input id="newRuleId" value="rule_move_beta_header_to_body_v2">
+                                        </div>
+                                        <div class="field">
+                                            <label>来源路径 from / path</label>
+                                            <input id="newRuleFrom" value="headers.anthropic-beta">
+                                        </div>
+                                        <div class="field">
+                                            <label>目标路径 to / value</label>
+                                            <input id="newRuleTo" value="body.anthropic_beta">
+                                        </div>
+                                        <div class="field">
+                                            <label>transform</label>
+                                            <select id="newRuleTransform">
+                                                <option>split_string</option>
+                                                <option>join_array</option>
+                                                <option>normalize_array</option>
+                                                <option>固定值</option>
+                                                <option>无</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label>conflict_strategy</label>
+                                            <select id="newRuleConflict">
+                                                <option>header_wins</option>
+                                                <option>body_wins</option>
+                                                <option>merge</option>
+                                                <option>reject</option>
+                                                <option>preserve_both</option>
+                                            </select>
+                                        </div>
+                                        <div class="field">
+                                            <label>when</label>
+                                            <input id="newRuleWhen" value="exists(headers.anthropic-beta)">
+                                        </div>
+                                        <div class="field">
+                                            <label>on_error</label>
+                                            <select id="newRuleOnError">
+                                                <option>auto_fix</option>
+                                                <option>reject_400</option>
+                                                <option>passthrough_warn</option>
+                                                <option>fallback_route</option>
+                                            </select>
+                                        </div>
+                                        <div class="field full">
+                                            <label>reason</label>
+                                            <input id="newRuleReason" value="把客户侧 Header beta 参数转换为当前渠道要求的 Body 数组。">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal-section">
+                                <div class="modal-section-title">校验与编译预览</div>
+                                <div class="modal-section-body">
+                                    <div class="validation-list">
+                                        <div class="validation-item">
+                                            <span class="status-dot"></span>
+                                            <div>
+                                                <div class="name-cell">路径命名空间合法</div>
+                                                <div class="subtext">仅允许 headers、body、query、endpoint。</div>
+                                            </div>
+                                        </div>
+                                        <div class="validation-item">
+                                            <span class="status-dot"></span>
+                                            <div>
+                                                <div class="name-cell">执行阶段与 op 匹配</div>
+                                                <div class="subtext">当前规则会插入“跨区域参数转换”阶段。</div>
+                                            </div>
+                                        </div>
+                                        <div class="validation-item">
+                                            <span class="status-dot warning"></span>
+                                            <div>
+                                                <div class="name-cell">冲突策略需测试覆盖</div>
+                                                <div class="subtext">header_wins 会生成一个正向用例和一个冲突用例。</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="json-note" style="margin-top: 12px;">保存后写入 rule_engine.stages[].rules，并重新计算规则执行预览。</div>
+                                    <pre class="compact-pre" id="newRuleJsonPreview">{
+  "stage": "surface_transform",
+  "rule_id": "rule_move_beta_header_to_body_v2",
+  "op": "move",
+  "from": "headers.anthropic-beta",
+  "to": "body.anthropic_beta",
+  "transform": "split_string",
+  "conflict_strategy": "header_wins",
+  "when": "exists(headers.anthropic-beta)",
+  "on_error": "auto_fix"
+}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="cancelRuleModal">取消</button>
+                        <button>运行字段校验</button>
+                        <button id="saveRuleDraft" class="primary">保存并加入规则配置</button>
+                    </div>
+                </div>
+            </div>
 
             <section class="tab-panel" id="tab-editor">
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <div class="panel-title">模板编辑器</div>
-                            <div class="panel-desc">规则化 DSL 配置工作台，不支持脚本执行</div>
+                            <div class="panel-title">高级编辑器</div>
+                            <div class="panel-desc">备用完整编辑入口；常规新增和编辑建议从模板库弹框进入，测试/预览/模拟统一在模板列表下方操作面板完成</div>
                         </div>
                         <div class="inline-actions">
                             <button>保存草稿</button>
                             <button>运行校验</button>
-                            <button class="primary">提交发布</button>
+                            <button class="primary">保存并提交测试</button>
                         </div>
                     </div>
                     <div class="panel-body">
@@ -1199,11 +2037,14 @@
                                 </select>
                             </div>
                             <div class="field">
-                                <label>适用渠道调用形态</label>
+                                <label>适用渠道</label>
                                 <select>
-                                    <option>aws_bedrock_invoke_model</option>
-                                    <option>anthropic_messages</option>
-                                    <option>third_party_anthropic_compat</option>
+                                    <option>aws</option>
+                                    <option>第三方</option>
+                                    <option>azure openai</option>
+                                    <option>aistudio</option>
+                                    <option>vertexai</option>
+                                    <option>pt</option>
                                 </select>
                             </div>
                             <div class="field">
@@ -1215,12 +2056,23 @@
                                     <option>passthrough_warn</option>
                                 </select>
                             </div>
-                            <div class="field">
-                                <label>审计等级</label>
-                                <select>
-                                    <option>standard</option>
-                                    <option>strict</option>
-                                </select>
+                        </div>
+                        <div class="logic-grid">
+                            <div class="logic-card">
+                                <div class="logic-title">1. 模板匹配</div>
+                                <div class="subtext">客户分配显式绑定优先；模型必须命中主绑定模型或白名单。</div>
+                            </div>
+                            <div class="logic-card">
+                                <div class="logic-title">2. 入口与渠道</div>
+                                <div class="subtext">请求入口和目标渠道都匹配后，才会进入该模板的 pipeline。</div>
+                            </div>
+                            <div class="logic-card">
+                                <div class="logic-title">3. 规则执行</div>
+                                <div class="subtext">按 stage.order 与 rule.order 顺序执行，结果进入模板库预览面板和审计。</div>
+                            </div>
+                            <div class="logic-card">
+                                <div class="logic-title">4. 异常处理</div>
+                                <div class="subtext">默认策略可被单条规则覆盖；真实测试在模板库测试面板执行。</div>
                             </div>
                         </div>
                     </div>
@@ -1229,51 +2081,87 @@
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <div class="panel-title">跨区域参数转换</div>
-                            <div class="panel-desc">Header / Body / Query / Endpoint 之间的转换完全由规则配置，预设只负责快速填充</div>
+                            <div class="panel-title">规则配置</div>
+                            <div class="panel-desc">按执行阶段维护规则；Header / Body / Query / Endpoint 的转换完全由 DSL 配置，不硬编码字段</div>
                         </div>
                         <div class="inline-actions">
-                            <button>插入 Anthropic beta 预设</button>
-                            <button>插入 OpenAI Responses 预设</button>
-                            <button class="primary">新增转换规则</button>
+                            <button id="openRuleModal" data-pm-id="editor.rule.open-create">新增规则</button>
+                            <button class="primary">运行规则校验</button>
                         </div>
                     </div>
                     <div class="panel-body">
                         <table>
                             <thead>
                             <tr>
-                                <th>规则</th>
+                                <th>执行阶段</th>
+                                <th>op</th>
                                 <th>来源路径</th>
                                 <th>目标路径</th>
                                 <th>转换方式</th>
-                                <th>冲突策略</th>
+                                <th>when / on_error</th>
                                 <th>说明</th>
                             </tr>
                             </thead>
                             <tbody>
                             <tr>
+                                <td>
+                                    <div class="stage-name">跨区域参数转换</div>
+                                    <div class="subtext">surface_transform / 处理 Header、Body、Query、Endpoint 搬运、合并、覆盖</div>
+                                </td>
                                 <td><span class="rule-op">move</span></td>
                                 <td>headers.anthropic-beta</td>
                                 <td>body.anthropic_beta</td>
-                                <td>split_string / delimiter=,</td>
-                                <td><span class="badge warning">header_wins</span></td>
+                                <td>split_string；header_wins</td>
+                                <td>exists(headers.anthropic-beta)；auto_fix</td>
                                 <td>示例：Header beta 转 Body 数组，可改为合并、保留或拒绝</td>
                             </tr>
                             <tr>
+                                <td>
+                                    <div class="stage-name">终结点解析</div>
+                                    <div class="subtext">endpoint_resolve / 生成上游 method、path、query</div>
+                                </td>
                                 <td><span class="rule-op">set_default</span></td>
                                 <td>endpoint.method</td>
-                                <td>endpoint.method</td>
+                                <td>POST</td>
                                 <td>固定值 POST</td>
-                                <td><span class="badge success">endpoint_wins</span></td>
+                                <td>missing(endpoint.method)；auto_fix</td>
                                 <td>终结点方法可配置，不依赖渠道硬编码</td>
                             </tr>
                             <tr>
-                                <td><span class="rule-op">preserve</span></td>
-                                <td>query.*</td>
-                                <td>query.*</td>
-                                <td>透传并审计</td>
-                                <td><span class="badge gray">preserve_both</span></td>
-                                <td>兼容客户自定义 query 参数</td>
+                                <td>
+                                    <div class="stage-name">模型能力校验</div>
+                                    <div class="subtext">capability_validate / 校验模型参数白名单、黑名单、互斥和依赖</div>
+                                </td>
+                                <td><span class="rule-op">model_param_gate</span></td>
+                                <td>body.n, body.logprobs</td>
+                                <td>unsupported_params</td>
+                                <td>reject unsupported</td>
+                                <td>value exists；reject_400</td>
+                                <td>阻止客户传入当前模型不支持的候选数和 logprobs</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="stage-name">请求语义转换</div>
+                                    <div class="subtext">semantic_transform / 处理默认值、删除、改名、裁剪、枚举映射</div>
+                                </td>
+                                <td><span class="rule-op">set_default</span></td>
+                                <td>body.anthropic_version</td>
+                                <td>bedrock-2023-05-31</td>
+                                <td>默认值</td>
+                                <td>missing(body.anthropic_version)；auto_fix</td>
+                                <td>补齐上游必填版本字段</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="stage-name">请求语义转换</div>
+                                    <div class="subtext">semantic_transform / 处理默认值、删除、改名、裁剪、枚举映射</div>
+                                </td>
+                                <td><span class="rule-op">mutual_exclusive</span></td>
+                                <td>body.temperature, body.top_p</td>
+                                <td>删除 body.top_p</td>
+                                <td>keep_temperature</td>
+                                <td>both_exists；auto_fix</td>
+                                <td>互斥参数同时出现时保留 temperature</td>
                             </tr>
                             </tbody>
                         </table>
@@ -1283,111 +2171,91 @@
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <div class="panel-title">规则引擎流水线</div>
-                            <div class="panel-desc">保存后统一编译为 deterministic pipeline，替代分散的 surface_rules / rules 运行结构</div>
+                            <div class="panel-title">规则执行预览</div>
+                            <div class="panel-desc">由上方规则配置自动编译生成，只读展示实际执行顺序；这里不编辑规则</div>
                         </div>
-                        <span class="badge success">编译通过</span>
+                        <span class="badge success">5 条规则已编译</span>
                     </div>
                     <div class="panel-body">
-                        <div class="coverage">
-                            <div class="coverage-item">
-                                <div class="coverage-title">match_guard</div>
-                                <span class="badge success">2 条规则</span>
-                                <div class="subtext">模型、入口、渠道二次保护</div>
-                            </div>
-                            <div class="coverage-item">
-                                <div class="coverage-title">endpoint_resolve</div>
-                                <span class="badge success">1 条规则</span>
-                                <div class="subtext">生成上游 method / path / query</div>
-                            </div>
-                            <div class="coverage-item">
-                                <div class="coverage-title">surface_transform</div>
-                                <span class="badge warning">3 条规则</span>
-                                <div class="subtext">headers/body/query/endpoint 搬运与冲突策略</div>
-                            </div>
-                            <div class="coverage-item">
-                                <div class="coverage-title">capability_validate</div>
-                                <span class="badge danger">高风险</span>
-                                <div class="subtext">单模型参数白名单、黑名单、互斥关系</div>
-                            </div>
-                            <div class="coverage-item">
-                                <div class="coverage-title">semantic_transform</div>
-                                <span class="badge success">4 条规则</span>
-                                <div class="subtext">默认值、删除、重命名、范围裁剪</div>
-                            </div>
-                            <div class="coverage-item">
-                                <div class="coverage-title">audit_redact</div>
-                                <span class="badge success">2 条规则</span>
-                                <div class="subtext">内部字段删除与值摘要脱敏</div>
-                            </div>
+                        <div class="empty-state" style="margin-bottom: 14px;">
+                            这个区块用于确认“规则配置”会按什么顺序运行。当前模板是请求模板，因此这里只展示终结点解析、跨区域参数转换、模型能力校验、请求语义转换；响应映射类阶段不在本模板执行。
+                        </div>
+                        <table class="stage-table">
+                            <thead>
+                            <tr>
+                                <th>顺序</th>
+                                <th>执行阶段</th>
+                                <th>来自上方哪条规则</th>
+                                <th>输入 / 输出</th>
+                                <th>执行结果</th>
+                                <th>on_error</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <td>10</td>
+                                <td>
+                                    <div class="stage-name">终结点解析</div>
+                                    <div class="subtext">endpoint_resolve / 生成上游 method、path、query</div>
+                                </td>
+                                <td>set_default endpoint.method</td>
+                                <td>canonical_request / upstream_endpoint</td>
+                                <td>缺失 method 时补为 POST</td>
+                                <td>auto_fix</td>
+                            </tr>
+                            <tr>
+                                <td>20</td>
+                                <td>
+                                    <div class="stage-name">跨区域参数转换</div>
+                                    <div class="subtext">surface_transform / 处理 Header、Body、Query、Endpoint 搬运、合并、覆盖</div>
+                                </td>
+                                <td>move headers.anthropic-beta -> body.anthropic_beta</td>
+                                <td>upstream_request / transformed_request</td>
+                                <td>Header beta 拆分为 Body 数组，冲突时 header_wins</td>
+                                <td>auto_fix</td>
+                            </tr>
+                            <tr>
+                                <td>30</td>
+                                <td>
+                                    <div class="stage-name">模型能力校验</div>
+                                    <div class="subtext">capability_validate / 校验模型参数白名单、黑名单、互斥和依赖</div>
+                                </td>
+                                <td>model_param_gate body.n, body.logprobs</td>
+                                <td>transformed_request / validation_result</td>
+                                <td>发现当前模型不支持参数时阻断</td>
+                                <td>reject_400</td>
+                            </tr>
+                            <tr>
+                                <td>40</td>
+                                <td>
+                                    <div class="stage-name">请求语义转换</div>
+                                    <div class="subtext">semantic_transform / 处理默认值、删除、改名、裁剪、枚举映射</div>
+                                </td>
+                                <td>set_default body.anthropic_version</td>
+                                <td>validated_request / final_upstream_request</td>
+                                <td>补齐 Bedrock 必填版本字段</td>
+                                <td>auto_fix</td>
+                            </tr>
+                            <tr>
+                                <td>50</td>
+                                <td>
+                                    <div class="stage-name">请求语义转换</div>
+                                    <div class="subtext">semantic_transform / 处理默认值、删除、改名、裁剪、枚举映射</div>
+                                </td>
+                                <td>mutual_exclusive body.temperature, body.top_p</td>
+                                <td>final_upstream_request / final_upstream_request</td>
+                                <td>同时存在时删除 body.top_p，保留 temperature</td>
+                                <td>auto_fix</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div class="empty-state" style="margin-top: 14px;">
+                            切渠道重试时，系统仍从原始 canonical_request 重新编译这 5 条规则；如果切到不在当前模板适用渠道内的渠道，模板库测试会阻断发布。
                         </div>
                     </div>
                 </div>
 
-                <div class="panel">
-                    <div class="panel-header">
-                        <div>
-                            <div class="panel-title">模型能力门禁与测试用例</div>
-                            <div class="panel-desc">避免新模型参数误用于旧模型；每次发布必须跑模板级测试样例</div>
-                        </div>
-                        <div class="inline-actions">
-                            <button>新增测试用例</button>
-                            <button class="primary">运行 4 个用例</button>
-                        </div>
-                    </div>
-                    <div class="panel-body">
-                        <div class="code-grid">
-                            <div class="code-box">
-                                <div class="code-title">
-                                    <span>能力门禁</span>
-                                    <span class="badge danger">strict</span>
-                                </div>
-<pre>{
-  "stage": "capability_validate",
-  "rule_id": "rule_opus47_param_gate",
-  "model_id": "claude-opus-4.7",
-  "unsupported_params": [
-    "body.n",
-    "body.logprobs"
-  ],
-  "incompatibilities": [
-    {
-      "paths": ["body.temperature", "body.top_p"],
-      "strategy": "keep_temperature"
-    }
-  ],
-  "on_error": "reject_400"
-}</pre>
-                            </div>
-                            <div class="code-box">
-                                <div class="code-title">
-                                    <span>测试用例</span>
-                                    <span class="badge success">4/4 通过</span>
-                                </div>
-<pre>[
-  {
-    "case_id": "case_header_beta_to_body",
-    "expect": "headers.anthropic-beta 移动到 body.anthropic_beta"
-  },
-  {
-    "case_id": "case_reject_n_not_one",
-    "expect": "body.n != 1 返回 PARAMETER_NOT_COMPATIBLE"
-  },
-  {
-    "case_id": "case_model_not_allowed",
-    "expect": "claude-opus-4.6 不可复用该模板"
-  },
-  {
-    "case_id": "case_retry_recompile",
-    "expect": "切渠道后从 canonical_request 重新执行 pipeline"
-  }
-]</pre>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="editor-layout">
+                <div class="editor-layout" style="display: none;">
                     <aside class="side-stack">
                         <div class="panel">
                             <div class="panel-header">
@@ -1704,15 +2572,18 @@
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <div class="panel-title">JSON 预览</div>
-                            <div class="panel-desc">研发可直接按该结构实现模板保存接口</div>
+                            <div class="panel-title">完整 JSON 配置</div>
+                            <div class="panel-desc">保存时以编译后的 JSON 为准；页面表单和规则表只是辅助编辑视图</div>
                         </div>
                         <div class="inline-actions">
                             <button>复制 JSON</button>
-                            <button>格式化</button>
+                            <button>格式化 JSON</button>
+                            <button>校验 JSON</button>
+                            <button>从 JSON 反填表单</button>
                         </div>
                     </div>
                     <div class="panel-body">
+                        <div class="json-note">完整 JSON 保留 rule_engine.version、mode、stages、rules、test_cases。技术人员可直接复制给接口联调，系统保存前会再次编译和校验。</div>
 <pre>{
   "template_id": "tpl_req_anthropic_opus47_bedrock_v1",
   "name": "Claude Opus 4.7 转 AWS Bedrock 请求过滤",
@@ -1721,16 +2592,31 @@
   "primary_model_id": "claude-opus-4.7",
   "applicable_model_ids": ["claude-opus-4.7"],
   "endpoint_profiles": ["anthropic_messages"],
-  "route_profiles": ["aws_bedrock_invoke_model"],
+  "route_profiles": ["aws"],
   "default_error_policy": "auto_fix",
-  "audit_level": "standard",
   "rule_engine": {
     "version": "2026-05-25",
     "mode": "deterministic_pipeline",
     "stages": [
       {
+        "stage": "endpoint_resolve",
+        "order": 10,
+        "on_error": "reject_400",
+        "rules": [
+          {
+            "rule_id": "rule_endpoint_method_post",
+            "name": "设置上游请求方法",
+            "order": 10,
+            "op": "set_default",
+            "path": "endpoint.method",
+            "value": "POST"
+          }
+        ]
+      },
+      {
         "stage": "surface_transform",
         "order": 20,
+        "on_error": "auto_fix",
         "rules": [
           {
             "rule_id": "rule_move_beta_header_to_body",
@@ -1748,6 +2634,7 @@
       {
         "stage": "capability_validate",
         "order": 30,
+        "on_error": "reject_400",
         "rules": [
           {
             "rule_id": "rule_opus47_param_gate",
@@ -1756,6 +2643,12 @@
             "op": "model_param_gate",
             "model_id": "claude-opus-4.7",
             "unsupported_params": ["body.n", "body.logprobs"],
+            "incompatibilities": [
+              {
+                "paths": ["body.temperature", "body.top_p"],
+                "strategy": "keep_temperature"
+              }
+            ],
             "on_error": "reject_400"
           }
         ]
@@ -1763,6 +2656,7 @@
       {
         "stage": "semantic_transform",
         "order": 40,
+        "on_error": "auto_fix",
         "rules": [
           {
             "rule_id": "rule_set_anthropic_version",
@@ -1773,11 +2667,13 @@
             "value": "bedrock-2023-05-31"
           },
           {
-            "rule_id": "rule_drop_model",
-            "name": "删除客户模型字段",
+            "rule_id": "rule_keep_temperature_when_top_p_exists",
+            "name": "temperature 与 top_p 互斥处理",
             "order": 20,
-            "op": "drop",
-            "path": "body.model"
+            "op": "mutual_exclusive",
+            "paths": ["body.temperature", "body.top_p"],
+            "strategy": "keep_temperature",
+            "remove": "body.top_p"
           }
         ]
       }
@@ -1785,9 +2681,91 @@
     "test_cases": [
       {
         "case_id": "case_header_beta_to_body",
-        "expect": "body.anthropic_beta 为数组且 header 被移除"
+        "source": "manual",
+        "covers": ["surface_transform.rule_move_beta_header_to_body"],
+        "input": {
+          "endpoint": { "method": "POST", "path": "/v1/messages" },
+          "headers": { "anthropic-beta": "fine-grained-tool-streaming-2025-05-14" },
+          "query": {},
+          "body": {
+            "model": "claude-opus-4.7",
+            "messages": [],
+            "max_tokens": 1024
+          }
+        },
+        "expect": {
+          "expected_request": {
+            "body.anthropic_beta": ["fine-grained-tool-streaming-2025-05-14"],
+            "headers.anthropic-beta": "__not_exists__"
+          },
+          "expected_stage_hits": ["rule_move_beta_header_to_body"]
+        },
+        "assertions": [
+          { "path": "body.anthropic_beta", "operator": "exists" },
+          { "path": "headers.anthropic-beta", "operator": "not_exists" }
+        ],
+        "release_gate": true
+      },
+      {
+        "case_id": "case_reject_n_not_one",
+        "source": "generated",
+        "covers": ["capability_validate.rule_opus47_param_gate"],
+        "input": {
+          "body": {
+            "model": "claude-opus-4.7",
+            "messages": [],
+            "max_tokens": 1024,
+            "n": 3
+          }
+        },
+        "expect": {
+          "expected_error": {
+            "code": "PARAMETER_NOT_COMPATIBLE",
+            "param": "n"
+          },
+          "expected_stage_hits": ["rule_opus47_param_gate"]
+        },
+        "assertions": [
+          { "path": "error.code", "operator": "eq", "value": "PARAMETER_NOT_COMPATIBLE" }
+        ],
+        "release_gate": true
+      },
+      {
+        "case_id": "case_retry_recompile",
+        "source": "regression",
+        "covers": ["semantic_transform.rule_set_anthropic_version"],
+        "input": {
+          "canonical_request": {
+            "endpoint": { "method": "POST", "path": "/v1/messages" },
+            "headers": {},
+            "query": {},
+            "body": { "model": "claude-opus-4.7", "messages": [], "max_tokens": 1024 }
+          },
+          "retry_route_profile": "aws"
+        },
+        "expect": {
+          "expected_request": {
+            "body.anthropic_version": "bedrock-2023-05-31"
+          },
+          "expected_stage_hits": ["rule_set_anthropic_version"]
+        },
+        "assertions": [
+          { "path": "request_source", "operator": "eq", "value": "canonical_request" }
+        ],
+        "release_gate": true
       }
-    ]
+    ],
+    "test_run_summary": {
+      "compile_status": "pass",
+      "coverage_status": "warning",
+      "case_results": { "total": 4, "passed": 4, "failed": 0, "blocked": 0 },
+      "blocking_issues": [],
+      "approval_required": [
+        { "rule_id": "rule_opus47_param_gate", "reason": "新增 reject_400 规则" },
+        { "rule_id": "rule_keep_temperature_when_top_p_exists", "reason": "互斥参数自动删除 body.top_p" }
+      ],
+      "release_decision": "approval_required"
+    }
   }
 }</pre>
                     </div>
@@ -1808,12 +2786,6 @@
                     </div>
                     <div class="filters">
                         <input placeholder="搜索客户 / 模型 / 资源池">
-                        <select>
-                            <option>全部客户等级</option>
-                            <option>战略客户</option>
-                            <option>高价值客户</option>
-                            <option>标准客户</option>
-                        </select>
                         <select>
                             <option>全部模型厂商</option>
                             <option>anthropic</option>
@@ -1857,7 +2829,7 @@
                         <tr>
                             <td>
                                 <div class="name-cell">星河科技</div>
-                                <div class="subtext">cus_001 / 高价值客户</div>
+                                <div class="subtext">cus_001</div>
                             </td>
                             <td>anthropic</td>
                             <td>
@@ -1867,7 +2839,7 @@
                             <td>pool_claude_sonnet</td>
                             <td>Claude Opus 4.7 转 AWS Bedrock 请求过滤 v3</td>
                             <td>Claude 响应转 OpenAI 兼容格式 v2</td>
-                            <td><span class="badge success">3/3 渠道</span></td>
+                            <td><span class="badge success">2/2 渠道</span></td>
                             <td>2026-05-22 12:00</td>
                             <td><span class="badge success">Active</span></td>
                             <td><button>预览</button></td>
@@ -1875,7 +2847,7 @@
                         <tr>
                             <td>
                                 <div class="name-cell">海云智能</div>
-                                <div class="subtext">cus_042 / 标准客户</div>
+                                <div class="subtext">cus_042</div>
                             </td>
                             <td>anthropic</td>
                             <td>
@@ -1885,7 +2857,7 @@
                             <td>pool_claude_opus</td>
                             <td>Claude 严格参数校验 v1</td>
                             <td>Claude 响应转 OpenAI 兼容格式 v2</td>
-                            <td><span class="badge warning">2/3 渠道</span></td>
+                            <td><span class="badge warning">1/2 渠道</span></td>
                             <td>审批后生效</td>
                             <td><span class="badge warning">Pending Approval</span></td>
                             <td><button>审批</button></td>
@@ -1893,7 +2865,7 @@
                         <tr>
                             <td>
                                 <div class="name-cell">明曜实验室</div>
-                                <div class="subtext">cus_088 / 低价客户</div>
+                                <div class="subtext">cus_088</div>
                             </td>
                             <td>google</td>
                             <td>
@@ -1903,7 +2875,7 @@
                             <td>pool_gemini_pro</td>
                             <td>Gemini 请求兼容过滤 v1</td>
                             <td>Gemini 响应 usage 兼容 v1</td>
-                            <td><span class="badge success">2/2 渠道</span></td>
+                            <td><span class="badge success">4/4 渠道</span></td>
                             <td>2026-05-21 18:30</td>
                             <td><span class="badge success">Active</span></td>
                             <td><button>编辑</button></td>
@@ -2003,7 +2975,7 @@
                             </div>
                         </div>
                         <div class="toolbar" style="margin-top: 14px;">
-                            <button>运行模拟预览</button>
+                            <button>查看模板覆盖</button>
                             <button>提交审批</button>
                             <button class="primary">保存分配</button>
                         </div>
@@ -2011,33 +2983,33 @@
                 </div>
             </section>
 
-            <section class="tab-panel" id="tab-simulate" data-pm-id="simulation.workbench">
+            <section class="tab-panel" id="template-operation-legacy" data-pm-id="simulation.legacy-preview">
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <div class="panel-title">模拟预览与在线验证</div>
-                            <div class="panel-desc">选择生效客户分配后，自动生成测试用例，并对真实调用结果做字段级对比</div>
+                            <div class="panel-title">模板模拟预览</div>
+                            <div class="panel-desc">只展示已通过模板测试的过滤前后结果；真实货源调用、API Key 和发布门禁统一在模板库测试面板完成</div>
                         </div>
                         <div class="inline-actions">
-                            <button id="loadFailureRequest" data-pm-id="simulation.action.load-failure">载入最近失败请求</button>
-                            <button id="regenerateCases" class="primary" data-pm-id="simulation.action.regenerate">重新生成用例</button>
+                            <button id="loadFailureRequest" data-pm-id="simulation.action.load-failure">查看切渠道用例</button>
+                            <button id="regenerateCases" class="primary" data-pm-id="simulation.action.regenerate">刷新预览</button>
                         </div>
                     </div>
                     <div class="timeline">
                         <div class="step">
                             <div class="step-num">01</div>
-                            <div class="step-title">选择绑定</div>
-                            <div class="step-note">客户 / 模型 / 资源池</div>
+                            <div class="step-title">选择模板</div>
+                            <div class="step-note">单模板上下文</div>
                         </div>
                         <div class="step">
                             <div class="step-num">02</div>
-                            <div class="step-title">解析模板</div>
-                            <div class="step-note">请求 / 响应版本</div>
+                            <div class="step-title">校验状态</div>
+                            <div class="step-note">test_passed 之后可预览</div>
                         </div>
                         <div class="step">
                             <div class="step-num">03</div>
-                            <div class="step-title">生成用例</div>
-                            <div class="step-note">规则覆盖</div>
+                            <div class="step-title">选择用例</div>
+                            <div class="step-note">模板内 test_cases</div>
                         </div>
                         <div class="step">
                             <div class="step-num">04</div>
@@ -2046,94 +3018,66 @@
                         </div>
                         <div class="step">
                             <div class="step-num">05</div>
-                            <div class="step-title">在线配置</div>
-                            <div class="step-note">终结点 / 密钥</div>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">06</div>
-                            <div class="step-title">执行调用</div>
-                            <div class="step-note">后端代理优先</div>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">07</div>
                             <div class="step-title">字段对比</div>
-                            <div class="step-note">请求 / 响应 diff</div>
-                        </div>
-                        <div class="step">
-                            <div class="step-num">08</div>
-                            <div class="step-title">输出结论</div>
-                            <div class="step-note">pass / fail</div>
+                            <div class="step-note">stage / rule / diff</div>
                         </div>
                     </div>
                     <div class="panel-body">
                         <div class="form-grid">
                             <div class="field">
-                                <label>客户</label>
-                                <select id="simCustomer" data-pm-id="simulation.binding.customer">
-                                    <option value="cus_001">星河科技 cus_001</option>
-                                    <option value="cus_009">海云智能 cus_009</option>
+                                <label>模板</label>
+                                <select id="simTemplate" data-pm-id="simulation.template">
+                                    <option value="tpl_req_anthropic_opus47_bedrock_v3">tpl_req_anthropic_opus47_bedrock_v3</option>
+                                    <option value="tpl_rsp_claude_openai_v2">tpl_rsp_claude_openai_v2</option>
                                 </select>
                             </div>
                             <div class="field">
-                                <label>模型</label>
-                                <select id="simModel" data-pm-id="simulation.binding.model">
-                                    <option value="claude-opus-4.7">claude-opus-4.7</option>
-                                    <option value="claude-opus-4.6">claude-opus-4.6</option>
-                                    <option value="claude-sonnet-4.7">claude-sonnet-4.7</option>
+                                <label>模板状态</label>
+                                <select id="simTemplateStatus" data-pm-id="simulation.template.status">
+                                    <option value="test_passed">test_passed</option>
+                                    <option value="pending_approval">pending_approval</option>
+                                    <option value="active">active</option>
+                                    <option value="draft">draft</option>
+                                    <option value="test_failed">test_failed</option>
                                 </select>
                             </div>
                             <div class="field">
-                                <label>资源池</label>
-                                <select id="simPool" data-pm-id="simulation.binding.pool">
-                                    <option value="pool_claude_opus">pool_claude_opus</option>
-                                    <option value="pool_claude_sonnet">pool_claude_sonnet</option>
-                                </select>
+                                <label>主绑定模型</label>
+                                <input id="simModel" value="claude-opus-4.7" readonly data-pm-id="simulation.template.model">
                             </div>
                             <div class="field">
-                                <label>入口</label>
-                                <select id="simEndpointProfile" data-pm-id="simulation.binding.endpoint-profile">
-                                    <option value="anthropic_messages">anthropic_messages</option>
-                                    <option value="unified_chat_completions">unified_chat_completions</option>
-                                    <option value="openai_responses">openai_responses</option>
-                                </select>
+                                <label>模板适用终结点</label>
+                                <input id="simEndpointProfile" value="anthropic_messages" readonly data-pm-id="simulation.template.endpoint-profile">
                             </div>
                             <div class="field">
-                                <label>渠道</label>
-                                <select id="simRouteProfile" data-pm-id="simulation.binding.route-profile">
-                                    <option value="aws_bedrock_invoke_model">aws_bedrock_invoke_model</option>
-                                    <option value="anthropic_messages">anthropic_messages</option>
-                                    <option value="third_party_anthropic_compat">third_party_anthropic_compat</option>
-                                </select>
+                                <label>已测试货源渠道</label>
+                                <input id="simRouteProfile" value="aws" readonly data-pm-id="simulation.template.source-channel">
                             </div>
                             <div class="field">
-                                <label>执行模式</label>
-                                <select id="executionMode" data-pm-id="simulation.execution.mode">
-                                    <option value="mock_proxy">原型模拟执行</option>
-                                    <option value="browser_direct">浏览器直连调试</option>
-                                    <option value="backend_proxy">正式后端代理</option>
-                                </select>
+                                <label>规则引擎版本</label>
+                                <input value="2026-05-25 / deterministic_pipeline" readonly>
                             </div>
                         </div>
                         <div class="binding-summary">
                             <div class="binding-card">
-                                <div class="binding-label">生效请求模板</div>
+                                <div class="binding-label">当前请求模板</div>
                                 <div class="binding-value" id="bindingRequestTemplate">tpl_req_anthropic_opus47_bedrock_v3</div>
-                                <div class="subtext" id="bindingRequestMeta">Active / v3 / auto_fix</div>
+                                <div class="subtext" id="bindingRequestMeta">test_passed / v3 / auto_fix</div>
                             </div>
                             <div class="binding-card">
-                                <div class="binding-label">生效响应模板</div>
+                                <div class="binding-label">关联响应模板</div>
                                 <div class="binding-value" id="bindingResponseTemplate">tpl_rsp_claude_openai_v2</div>
-                                <div class="subtext" id="bindingResponseMeta">Active / v2 / response_normalize</div>
+                                <div class="subtext" id="bindingResponseMeta">test_passed / v2 / response_normalize</div>
                             </div>
                             <div class="binding-card">
                                 <div class="binding-label">规则引擎版本</div>
                                 <div class="binding-value" id="bindingRuleEngine">2026-05-25</div>
-                                <div class="subtext" id="bindingCoverage">7 个阶段 / 12 条规则 / 覆盖当前渠道</div>
+                                <div class="subtext" id="bindingCoverage">7 个阶段 / 12 条规则 / 4 个门禁用例</div>
                             </div>
                             <div class="binding-card">
-                                <div class="binding-label">适用性校验</div>
-                                <div class="binding-value" id="bindingStatusText">允许执行模拟</div>
-                                <div class="subtext" id="bindingStatusDesc">模型在 applicable_model_ids 内</div>
+                                <div class="binding-label">预览状态</div>
+                                <div class="binding-value" id="bindingStatusText">允许预览</div>
+                                <div class="subtext" id="bindingStatusDesc">模板已完成真实调用测试</div>
                             </div>
                         </div>
                     </div>
@@ -2142,8 +3086,8 @@
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <div class="panel-title">自动生成测试用例</div>
-                            <div class="panel-desc">来源：模板内置用例、规则引擎阶段、模型门禁、响应归一化、重试重新编译</div>
+                            <div class="panel-title">模板内测试用例预览</div>
+                            <div class="panel-desc">来源：模板 test_cases、系统生成用例、回归用例；这里只看预期输入输出，不执行真实调用</div>
                         </div>
                         <span class="badge primary" id="caseCountBadge">6 个用例</span>
                     </div>
@@ -2197,41 +3141,35 @@
                 <div class="panel">
                     <div class="panel-header">
                         <div>
-                            <div class="panel-title">在线调用与响应对比</div>
-                            <div class="panel-desc">密钥仅用于本次页面会话；审计只保留用例、模板版本、状态和脱敏摘要</div>
+                            <div class="panel-title">最近模板测试结果</div>
+                            <div class="panel-desc">真实调用结果来自模板库测试面板；本区域只展示脱敏摘要和字段对比，不接收 API Key</div>
                         </div>
                         <div class="inline-actions">
-                            <button id="clearExecution">清空结果</button>
-                            <button id="runSimulationCase" class="primary" data-pm-id="simulation.action.run-case">执行当前用例</button>
+                            <button id="clearExecution">重置展示</button>
                         </div>
                     </div>
                     <div class="panel-body">
                         <div class="online-layout">
                             <div>
                                 <div class="form-grid" style="grid-template-columns: 1fr;">
-                                    <div class="field">
-                                        <label>调用终结点 URL</label>
-                                        <input id="runEndpointUrl" value="https://gateway.example.com/v1/messages" data-pm-id="simulation.execution.endpoint-url">
-                                    </div>
-                                    <div class="field">
-                                        <label>请求方法</label>
-                                        <select id="runMethod" data-pm-id="simulation.execution.method">
-                                            <option>POST</option>
-                                            <option>GET</option>
-                                        </select>
-                                    </div>
-                                    <div class="field">
-                                        <label>API Key / Authorization Token</label>
-                                        <input id="runApiKey" type="password" placeholder="手动复制到这里，不保存" data-pm-id="simulation.execution.api-key">
-                                    </div>
-                                    <div class="field">
-                                        <label>额外 Header</label>
-                                        <textarea id="runHeadersOverride" class="compact-pre" data-pm-id="simulation.execution.headers">{
-  "x-debug-route": "aws_bedrock_invoke_model"
-}</textarea>
-                                    </div>
                                     <div class="empty-state">
-                                        正式产品推荐通过后端代理执行，以便做密钥脱敏、审计和网络隔离；浏览器直连只适合内部低风险调试，可能受 CORS 限制。
+                                        当前模板状态为 test_passed。最近一次测试选择货源渠道 aws，模板适用终结点 anthropic_messages，实际调用 URL 由系统解析为 https://aws-bedrock.example.com/model/anthropic.claude-opus-4-7/invoke。API Key 已脱敏且不在本页展示。
+                                    </div>
+                                    <div class="validation-list">
+                                        <div class="validation-item">
+                                            <span class="status-dot"></span>
+                                            <div>
+                                                <div class="name-cell">正向用例真实调用通过</div>
+                                                <div class="subtext">case_header_beta_to_body 已调用 aws，并与预期字段匹配。</div>
+                                            </div>
+                                        </div>
+                                        <div class="validation-item">
+                                            <span class="status-dot warning"></span>
+                                            <div>
+                                                <div class="name-cell">负向用例未调用货源</div>
+                                                <div class="subtext">case_reject_n_not_one 在 capability_validate 阶段本地 reject_400。</div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -2282,11 +3220,17 @@
             </section>
 
             <section class="tab-panel" id="tab-audit">
+                <div class="sub-tabs" data-pm-id="audit.sub-tabs">
+                    <button class="sub-tab-button active" data-audit-tab="execution">模板执行审计</button>
+                    <button class="sub-tab-button" data-audit-tab="retry">重试链路审计</button>
+                </div>
+
+                <div class="sub-tab-panel active" id="audit-execution">
                 <div class="panel">
                     <div class="panel-header">
                         <div>
                             <div class="panel-title">模板执行审计</div>
-                            <div class="panel-desc">字段值只展示摘要，客户内容与凭证默认脱敏</div>
+                            <div class="panel-desc">字段值只展示摘要，客户内容与凭证默认脱敏；该列表独立分页</div>
                         </div>
                         <div class="inline-actions">
                             <button>下载审计</button>
@@ -2380,17 +3324,58 @@
                         </tr>
                         </tbody>
                     </table>
+                    <div class="panel-body">
+                        <div class="toolbar" style="justify-content: space-between;">
+                            <span class="subtext">共 126 条执行审计，当前第 1 页 / 20 条每页</span>
+                            <div class="inline-actions">
+                                <button>上一页</button>
+                                <button class="primary">下一页</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 </div>
 
+                <div class="sub-tab-panel" id="audit-retry">
                 <div class="panel">
                     <div class="panel-header">
                         <div>
                             <div class="panel-title">重试链路审计</div>
-                            <div class="panel-desc">切渠道时从 canonical_request 重新生成上游请求</div>
+                            <div class="panel-desc">切渠道时从 canonical_request 重新生成上游请求；按链路维度独立查询和分页</div>
                         </div>
-                        <span class="badge primary">req_20260522_1009</span>
+                        <div class="inline-actions">
+                            <button>导出链路</button>
+                            <button class="primary">查看请求快照</button>
+                        </div>
+                    </div>
+                    <div class="filters">
+                        <input placeholder="请求 ID / 客户 / 原始渠道">
+                        <select>
+                            <option>全部重试结果</option>
+                            <option>success</option>
+                            <option>fallback_route</option>
+                            <option>failed</option>
+                        </select>
+                        <select>
+                            <option>全部目标渠道</option>
+                            <option>aws</option>
+                            <option>第三方</option>
+                            <option>azure openai</option>
+                            <option>vertexai</option>
+                        </select>
+                        <select>
+                            <option>全部请求来源</option>
+                            <option>canonical_request</option>
+                            <option>previous_filtered_request</option>
+                        </select>
+                        <input value="2026-05-22 00:00 - 23:59">
+                        <button>查询</button>
                     </div>
                     <div class="panel-body">
+                        <div class="toolbar" style="justify-content: space-between;">
+                            <span class="badge primary">当前链路 req_20260522_1009</span>
+                            <span class="subtext">共 18 条重试链路，当前第 1 页 / 10 条每页</span>
+                        </div>
                         <table>
                             <thead>
                             <tr>
@@ -2421,7 +3406,12 @@
                             </tr>
                             </tbody>
                         </table>
+                        <div class="toolbar" style="justify-content: flex-end; margin-top: 12px;">
+                            <button>上一页</button>
+                            <button class="primary">下一页</button>
+                        </div>
                     </div>
+                </div>
                 </div>
             </section>
         </div>
@@ -2429,12 +3419,281 @@
 </div>
 
 <script>
+    const formatJson = (value) => JSON.stringify(value, null, 2);
+
+    const badgeClassByStatus = {
+        not_run: "gray",
+        pass: "success",
+        warning: "warning",
+        fail: "danger",
+        blocked: "danger"
+    };
+
+    const categoryLabels = {
+        basic_success: "成功路径",
+        surface_transform: "跨区域转换",
+        unsupported_param: "非法参数",
+        model_guard: "模型门禁",
+        response_normalize: "响应映射",
+        retry_recompile: "失败切换"
+    };
+
+    const simulationCases = [
+        {
+            id: "case_surface_beta_to_bedrock",
+            category: "surface_transform",
+            title: "Header beta 转 Bedrock Body beta 数组",
+            source: "generated_from_rule_engine",
+            status: "not_run",
+            policy: "auto_fix",
+            coveredRules: ["rule_move_beta_header_to_body", "rule_set_anthropic_version"],
+            input: {
+                endpoint: { method: "POST", path: "/v1/messages" },
+                headers: { "anthropic-beta": "fine-grained-tool-streaming-2025-05-14" },
+                query: {},
+                body: {
+                    model: "claude-opus-4.7",
+                    messages: [{ role: "user", content: "请总结这段合同" }],
+                    max_tokens: 1024,
+                    temperature: 1.2,
+                    top_p: 0.9,
+                    stop: ["END"],
+                    logprobs: true,
+                    n: 1
+                }
+            },
+            expected: {
+                endpoint: { method: "POST", path: "/model/anthropic.claude-opus-4-7/invoke" },
+                headers: { "content-type": "application/json" },
+                query: {},
+                body: {
+                    anthropic_version: "bedrock-2023-05-31",
+                    anthropic_beta: ["fine-grained-tool-streaming-2025-05-14"],
+                    messages: [{ role: "user", content: "请总结这段合同" }],
+                    max_tokens: 1024,
+                    temperature: 1,
+                    stop_sequences: ["END"],
+                    n: 1
+                }
+            },
+            diffs: [
+                { type: "新增", tone: "success", text: "body.anthropic_version；body.anthropic_beta；endpoint.path" },
+                { type: "删除", tone: "danger", text: "headers.anthropic-beta、body.model、body.top_p、body.logprobs" },
+                { type: "修改", tone: "warning", text: "body.temperature: 1.2 -> 1；stop -> stop_sequences" }
+            ],
+            assertions: [
+                { name: "beta 已从 header 转入 body 数组", result: "pass" },
+                { name: "temperature 已裁剪到 Bedrock 支持范围", result: "pass" },
+                { name: "logprobs 已按模板删除且不进入上游", result: "pass" }
+            ]
+        },
+        {
+            id: "case_minimal_success",
+            category: "basic_success",
+            title: "最小成功请求自动补齐版本字段",
+            source: "template_test_case",
+            status: "not_run",
+            policy: "auto_fix",
+            coveredRules: ["rule_endpoint_method_post", "rule_set_anthropic_version"],
+            input: {
+                endpoint: { method: "POST", path: "/v1/messages" },
+                headers: {},
+                query: {},
+                body: {
+                    model: "claude-opus-4.7",
+                    messages: [{ role: "user", content: "ping" }],
+                    max_tokens: 256
+                }
+            },
+            expected: {
+                endpoint: { method: "POST", path: "/model/anthropic.claude-opus-4-7/invoke" },
+                headers: { "content-type": "application/json" },
+                query: {},
+                body: {
+                    anthropic_version: "bedrock-2023-05-31",
+                    messages: [{ role: "user", content: "ping" }],
+                    max_tokens: 256
+                }
+            },
+            diffs: [
+                { type: "新增", tone: "success", text: "body.anthropic_version；headers.content-type；endpoint.path" },
+                { type: "删除", tone: "danger", text: "body.model" },
+                { type: "保持", tone: "gray", text: "messages、max_tokens 保持不变" }
+            ],
+            assertions: [
+                { name: "anthropic_version 自动补齐", result: "pass" },
+                { name: "模型由渠道 model_id 决定", result: "pass" }
+            ]
+        },
+        {
+            id: "case_reject_n_not_one",
+            category: "unsupported_param",
+            title: "n != 1 负向用例默认阻断",
+            source: "generated_from_model_gate",
+            status: "blocked",
+            policy: "reject_400",
+            coveredRules: ["rule_validate_model_params"],
+            input: {
+                endpoint: { method: "POST", path: "/v1/messages" },
+                headers: {},
+                query: {},
+                body: {
+                    model: "claude-opus-4.7",
+                    messages: [],
+                    max_tokens: 1024,
+                    n: 3
+                }
+            },
+            expected: {
+                error: {
+                    type: "invalid_request_error",
+                    code: "PARAMETER_NOT_COMPATIBLE",
+                    message: "Claude 仅支持单候选结果",
+                    param: "n"
+                }
+            },
+            diffs: [
+                { type: "阻断", tone: "danger", text: "body.n 命中 unsupported_param，在线执行默认不发送上游" },
+                { type: "策略", tone: "warning", text: "on_error=reject_400，客户侧返回可解释错误" },
+                { type: "审计", tone: "gray", text: "只记录 path=body.n 与值摘要 number" }
+            ],
+            assertions: [
+                { name: "负向用例不直发上游", result: "blocked" },
+                { name: "错误码为 PARAMETER_NOT_COMPATIBLE", result: "pass" }
+            ]
+        },
+        {
+            id: "case_model_guard_opus46",
+            category: "model_guard",
+            title: "claude-opus-4.6 不可复用 Opus 4.7 模板",
+            source: "generated_from_model_gate",
+            status: "blocked",
+            policy: "reject_400",
+            coveredRules: ["rule_match_primary_or_applicable_model"],
+            input: {
+                endpoint: { method: "POST", path: "/v1/messages" },
+                headers: {},
+                query: {},
+                body: {
+                    model: "claude-opus-4.6",
+                    thinking: { type: "enabled", budget_tokens: 2048 },
+                    messages: [{ role: "user", content: "请分析报告" }],
+                    max_tokens: 1024
+                }
+            },
+            expected: {
+                error: {
+                    type: "template_match_error",
+                    code: "MODEL_NOT_APPLICABLE",
+                    message: "当前模型未列入模板 applicable_model_ids",
+                    param: "model"
+                }
+            },
+            diffs: [
+                { type: "阻断", tone: "danger", text: "ctx.model.id=claude-opus-4.6 未命中模板白名单" },
+                { type: "保护", tone: "warning", text: "避免 Opus 4.7 新参数误用于 Opus 4.6" },
+                { type: "结果", tone: "gray", text: "不生成上游请求" }
+            ],
+            assertions: [
+                { name: "未列入 applicable_model_ids 的模型被阻断", result: "blocked" },
+                { name: "错误原因指向模板适用性", result: "pass" }
+            ]
+        },
+        {
+            id: "case_response_usage_mapping",
+            category: "response_normalize",
+            title: "Claude usage 与 stop_reason 转 OpenAI 兼容响应",
+            source: "generated_from_rule_engine",
+            status: "not_run",
+            policy: "auto_fix",
+            coveredRules: ["rule_map_stop_reason", "rule_map_usage_input_tokens", "rule_map_usage_output_tokens"],
+            input: {
+                upstream_response: {
+                    stop_reason: "end_turn",
+                    content: [{ type: "text", text: "已总结完成" }],
+                    usage: { input_tokens: 128, output_tokens: 64 }
+                }
+            },
+            expected: {
+                choices: [
+                    {
+                        finish_reason: "stop",
+                        message: { role: "assistant", content: "已总结完成" }
+                    }
+                ],
+                usage: {
+                    prompt_tokens: 128,
+                    completion_tokens: 64,
+                    total_tokens: 192
+                }
+            },
+            diffs: [
+                { type: "映射", tone: "success", text: "stop_reason=end_turn -> choices[0].finish_reason=stop" },
+                { type: "映射", tone: "success", text: "usage.input_tokens/output_tokens -> prompt/completion_tokens" },
+                { type: "提取", tone: "warning", text: "content[].text -> choices[0].message.content" }
+            ],
+            assertions: [
+                { name: "finish_reason 映射为 stop", result: "pass" },
+                { name: "usage 总量可计算", result: "pass" }
+            ]
+        },
+        {
+            id: "case_retry_recompile_to_bedrock",
+            category: "retry_recompile",
+            title: "切渠道时从原始标准化请求重新编译",
+            source: "generated_from_retry_route",
+            status: "warning",
+            policy: "fallback_route",
+            coveredRules: ["rule_retry_from_canonical_request", "rule_set_anthropic_version"],
+            input: {
+                attempt_1: {
+                    route_profile: "third_party_anthropic_compat",
+                    result: "tool 参数不兼容，触发 fallback_route"
+                },
+                canonical_request: {
+                    endpoint: { method: "POST", path: "/v1/messages" },
+                    headers: { "anthropic-beta": "fine-grained-tool-streaming-2025-05-14" },
+                    query: {},
+                    body: {
+                        model: "claude-opus-4.7",
+                        messages: [{ role: "user", content: "调用工具查询订单" }],
+                        max_tokens: 1024
+                    }
+                }
+            },
+            expected: {
+                attempt_2: {
+                    route_profile: "aws_bedrock_invoke_model",
+                    request_source: "canonical_request",
+                    endpoint: { method: "POST", path: "/model/anthropic.claude-opus-4-7/invoke" },
+                    body: {
+                        anthropic_version: "bedrock-2023-05-31",
+                        anthropic_beta: ["fine-grained-tool-streaming-2025-05-14"],
+                        messages: [{ role: "user", content: "调用工具查询订单" }],
+                        max_tokens: 1024
+                    }
+                }
+            },
+            diffs: [
+                { type: "重编译", tone: "success", text: "Attempt 2 使用 canonical_request，而不是 Attempt 1 已过滤结果" },
+                { type: "新增", tone: "success", text: "重新补 body.anthropic_version" },
+                { type: "防错", tone: "warning", text: "避免 Anthropic 过滤结果二次套到 AWS" }
+            ],
+            assertions: [
+                { name: "重试请求来源为 canonical_request", result: "pass" },
+                { name: "新渠道重新执行 route_profile 对应规则", result: "pass" }
+            ]
+        }
+    ];
+
+    let selectedCaseId = simulationCases[0].id;
+    let lastRunTimer = null;
+
     const tabButtons = document.querySelectorAll(".tab-button");
     const panels = {
         templates: document.getElementById("tab-templates"),
         editor: document.getElementById("tab-editor"),
         assignments: document.getElementById("tab-assignments"),
-        simulate: document.getElementById("tab-simulate"),
         audit: document.getElementById("tab-audit")
     };
 
@@ -2446,6 +3705,675 @@
             panels[button.dataset.tab].classList.add("active");
         });
     });
+
+    document.querySelectorAll("[data-audit-tab]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const target = button.dataset.auditTab;
+            document.querySelectorAll("[data-audit-tab]").forEach((tab) => {
+                tab.classList.toggle("active", tab.dataset.auditTab === target);
+            });
+            document.querySelectorAll("#tab-audit .sub-tab-panel").forEach((panel) => {
+                panel.classList.toggle("active", panel.id === `audit-${target}`);
+            });
+        });
+    });
+
+    const getSelectedCase = () => simulationCases.find((item) => item.id === selectedCaseId) || simulationCases[0];
+
+    const getBindingState = () => {
+        const status = document.getElementById("simTemplateStatus").value;
+        const template = document.getElementById("simTemplate").value;
+        const model = document.getElementById("simModel").value;
+        const endpointProfile = document.getElementById("simEndpointProfile").value;
+        const testedChannels = document.getElementById("simRouteProfile").value;
+        const allowed = ["test_passed", "pending_approval", "active"].includes(status);
+        if (allowed) {
+            return {
+                blocked: false,
+                requestTemplate: template,
+                requestMeta: `${status} / v3 / auto_fix`,
+                responseTemplate: "tpl_rsp_claude_openai_v2",
+                responseMeta: `${status} / v2 / response_normalize`,
+                engine: "2026-05-25",
+                coverage: `模型 ${model} / 终结点 ${endpointProfile} / 已测 ${testedChannels}`,
+                statusText: "允许预览",
+                statusDesc: "模板已完成真实调用测试"
+            };
+        }
+        return {
+            blocked: true,
+            requestTemplate: template,
+            requestMeta: `${status} / 请先运行模板测试`,
+            responseTemplate: "关联响应模板不可预览",
+            responseMeta: "blocked / 模板状态未通过测试",
+            engine: "-",
+            coverage: "预览禁用，仅展示阻断原因",
+            statusText: "阻断预览",
+            statusDesc: "draft 或 test_failed 不能进入模拟预览"
+        };
+    };
+
+    const renderBindingState = () => {
+        const state = getBindingState();
+        document.getElementById("bindingRequestTemplate").textContent = state.requestTemplate;
+        document.getElementById("bindingRequestMeta").textContent = state.requestMeta;
+        document.getElementById("bindingResponseTemplate").textContent = state.responseTemplate;
+        document.getElementById("bindingResponseMeta").textContent = state.responseMeta;
+        document.getElementById("bindingRuleEngine").textContent = state.engine;
+        document.getElementById("bindingCoverage").textContent = state.coverage;
+        document.getElementById("bindingStatusText").textContent = state.statusText;
+        document.getElementById("bindingStatusDesc").textContent = state.statusDesc;
+    };
+
+    const caseMatchesCurrentContext = (item) => {
+        const state = getBindingState();
+        if (!state.blocked) return true;
+        return item.category === "model_guard" || item.category === "retry_recompile";
+    };
+
+    const renderCaseList = () => {
+        const list = document.getElementById("simulationCaseList");
+        const filter = document.getElementById("caseCategoryFilter").value;
+        const cases = simulationCases.filter((item) => {
+            const categoryMatched = filter === "all" || item.category === filter;
+            return categoryMatched && caseMatchesCurrentContext(item);
+        });
+        document.getElementById("caseCountBadge").textContent = `${cases.length} 个用例`;
+        if (!cases.some((item) => item.id === selectedCaseId) && cases.length > 0) {
+            selectedCaseId = cases[0].id;
+        }
+        list.innerHTML = "";
+        if (cases.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = "当前筛选没有可执行用例。";
+            list.appendChild(empty);
+            return;
+        }
+        cases.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = `case-card${item.id === selectedCaseId ? " active" : ""}`;
+            card.dataset.caseId = item.id;
+            card.setAttribute("data-pm-id", `simulation.case.${item.id}`);
+
+            const head = document.createElement("div");
+            head.className = "case-head";
+            const titleWrap = document.createElement("div");
+            const title = document.createElement("div");
+            title.className = "case-title";
+            title.textContent = item.title;
+            const source = document.createElement("div");
+            source.className = "subtext";
+            source.textContent = `${categoryLabels[item.category]} / ${item.source}`;
+            titleWrap.appendChild(title);
+            titleWrap.appendChild(source);
+            const badge = document.createElement("span");
+            badge.className = `badge ${badgeClassByStatus[item.status]}`;
+            badge.textContent = item.status;
+            head.appendChild(titleWrap);
+            head.appendChild(badge);
+
+            const meta = document.createElement("div");
+            meta.className = "case-meta";
+            item.coveredRules.forEach((rule) => {
+                const ruleBadge = document.createElement("span");
+                ruleBadge.className = "badge gray";
+                ruleBadge.textContent = rule;
+                meta.appendChild(ruleBadge);
+            });
+
+            card.appendChild(head);
+            card.appendChild(meta);
+            card.addEventListener("click", () => {
+                selectedCaseId = item.id;
+                renderCaseList();
+                renderSelectedCase();
+                resetRunResult();
+            });
+            list.appendChild(card);
+        });
+    };
+
+    const renderSelectedCase = () => {
+        const item = getSelectedCase();
+        document.getElementById("selectedCaseTitle").textContent = item.title;
+        document.getElementById("selectedCaseMeta").textContent = `${categoryLabels[item.category]} / covered_rules: ${item.coveredRules.length}`;
+        const statusBadge = document.getElementById("selectedCaseStatus");
+        statusBadge.textContent = item.status;
+        statusBadge.className = `badge ${badgeClassByStatus[item.status]}`;
+        document.getElementById("previewPolicyBadge").textContent = item.policy;
+        document.getElementById("previewPolicyBadge").className = `badge ${item.policy === "reject_400" ? "danger" : item.policy === "fallback_route" ? "warning" : "success"}`;
+        document.getElementById("caseInputJson").textContent = formatJson(item.input);
+        document.getElementById("caseExpectedJson").textContent = formatJson(item.expected);
+
+        const diffList = document.getElementById("caseDiffList");
+        diffList.innerHTML = "";
+        item.diffs.forEach((diff) => {
+            const hit = document.createElement("div");
+            hit.className = "hit";
+            const badge = document.createElement("div");
+            badge.className = `badge ${diff.tone}`;
+            badge.textContent = diff.type;
+            const text = document.createElement("div");
+            text.className = `subtext ${diff.tone === "success" ? "diff-added" : diff.tone === "danger" ? "diff-removed" : "diff-changed"}`;
+            text.textContent = diff.text;
+            hit.appendChild(badge);
+            hit.appendChild(text);
+            diffList.appendChild(hit);
+        });
+    };
+
+    const renderAssertions = (assertions) => {
+        const list = document.getElementById("assertionList");
+        list.innerHTML = "";
+        assertions.forEach((assertion) => {
+            const item = document.createElement("div");
+            item.className = "assertion-item";
+            const dot = document.createElement("span");
+            dot.className = assertion.result === "pass" ? "status-dot" : ["blocked", "warning"].includes(assertion.result) ? "status-dot warning" : "status-dot danger";
+            const text = document.createElement("div");
+            text.innerHTML = `<strong>${assertion.name}</strong><div class="subtext">${assertion.result}</div>`;
+            item.appendChild(dot);
+            item.appendChild(text);
+            list.appendChild(item);
+        });
+    };
+
+    const resetRunResult = () => {
+        if (lastRunTimer) window.clearTimeout(lastRunTimer);
+        document.getElementById("runResultStatus").textContent = "test_passed";
+        document.getElementById("runStatusCode").textContent = "200";
+        document.getElementById("runLatency").textContent = "842ms";
+        document.getElementById("runRequestDiff").textContent = "0 处高风险差异";
+        document.getElementById("runResponseDiff").textContent = "usage / stop_reason 已匹配";
+        document.getElementById("actualResponseBadge").textContent = "test_passed";
+        document.getElementById("actualResponseBadge").className = "badge success";
+        document.getElementById("actualResponseJson").textContent = formatJson({
+            source_channel: "aws",
+            endpoint_profile: "anthropic_messages",
+            actual_endpoint_url: "https://aws-bedrock.example.com/model/anthropic.claude-opus-4-7/invoke",
+            status_code: 200,
+            actual_response: {
+                id: "msg_sim_20260525",
+                usage: { input_tokens: 128, output_tokens: 64 },
+                stop_reason: "end_turn"
+            }
+        });
+        document.getElementById("comparisonResultJson").textContent = formatJson({
+            result_status: "test_passed",
+            request_diff: [],
+            response_diff: [
+                { path: "usage.input_tokens", expected: "number", actual: "number", result: "pass" },
+                { path: "stop_reason", expected: "end_turn", actual: "end_turn", result: "pass" }
+            ],
+            warnings: ["新增 reject_400 规则，发布仍需审批"],
+            failed_fields: []
+        });
+        renderAssertions([
+            { name: "真实调用返回成功状态码", result: "pass" },
+            { name: "API Key 未进入展示与 JSON", result: "pass" },
+            { name: "新增 reject_400 规则需审批", result: "warning" }
+        ]);
+    };
+
+    const showToast = (message) => {
+        let toast = document.getElementById("toast");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "toast";
+            toast.className = "toast";
+            document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 2600);
+    };
+
+    const runSelectedCase = () => {
+        resetRunResult();
+        showToast("真实调用测试已合并到模板库测试面板，本区域只展示预览结果");
+    };
+
+    ["simTemplate", "simTemplateStatus", "simModel", "simEndpointProfile", "simRouteProfile"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", () => {
+            renderBindingState();
+            renderCaseList();
+            renderSelectedCase();
+            resetRunResult();
+        });
+    });
+
+    document.getElementById("caseCategoryFilter").addEventListener("change", () => {
+        renderCaseList();
+        renderSelectedCase();
+        resetRunResult();
+    });
+
+    document.getElementById("resetCaseFilter").addEventListener("click", () => {
+        document.getElementById("caseCategoryFilter").value = "all";
+        renderCaseList();
+        renderSelectedCase();
+        resetRunResult();
+    });
+
+    document.getElementById("regenerateCases").addEventListener("click", () => {
+        renderBindingState();
+        renderCaseList();
+        renderSelectedCase();
+        resetRunResult();
+        showToast("已根据当前模板状态刷新预览用例");
+    });
+
+    document.getElementById("loadFailureRequest").addEventListener("click", () => {
+        selectedCaseId = "case_retry_recompile_to_bedrock";
+        document.getElementById("caseCategoryFilter").value = "retry_recompile";
+        renderCaseList();
+        renderSelectedCase();
+        resetRunResult();
+        showToast("已载入最近 fallback_route 失败链路");
+    });
+
+    const sourceEndpointMap = {
+        third_party: {
+            anthropic_messages: "https://third-party.example.com/v1/messages",
+            unified_chat_completions: "https://third-party.example.com/v1/chat/completions",
+            openai_responses: "https://third-party.example.com/v1/responses",
+            google_native_multimodal: "https://third-party.example.com/v1beta/models/{model}:generateContent"
+        },
+        aws: {
+            anthropic_messages: "https://aws-bedrock.example.com/model/anthropic.claude-opus-4-7/invoke",
+            unified_chat_completions: "https://aws-bedrock.example.com/model/{model}/invoke",
+            openai_responses: "https://aws-bedrock.example.com/model/{model}/invoke",
+            google_native_multimodal: "https://aws-bedrock.example.com/unsupported/google_native_multimodal"
+        },
+        azure_openai: {
+            anthropic_messages: "https://azure-openai.example.com/unsupported/anthropic_messages",
+            unified_chat_completions: "https://azure-openai.example.com/openai/deployments/{deployment}/chat/completions",
+            openai_responses: "https://azure-openai.example.com/openai/deployments/{deployment}/responses",
+            google_native_multimodal: "https://azure-openai.example.com/unsupported/google_native_multimodal"
+        },
+        aistudio: {
+            anthropic_messages: "https://aistudio.example.com/unsupported/anthropic_messages",
+            unified_chat_completions: "https://aistudio.example.com/v1/chat/completions",
+            openai_responses: "https://aistudio.example.com/v1/responses",
+            google_native_multimodal: "https://aistudio.example.com/v1beta/models/{model}:generateContent"
+        },
+        vertexai: {
+            anthropic_messages: "https://vertexai.example.com/unsupported/anthropic_messages",
+            unified_chat_completions: "https://vertexai.example.com/v1/chat/completions",
+            openai_responses: "https://vertexai.example.com/v1/responses",
+            google_native_multimodal: "https://vertexai.example.com/v1/projects/{project}/locations/{location}/publishers/google/models/{model}:generateContent"
+        },
+        pt: {
+            anthropic_messages: "https://pt.example.com/unsupported/anthropic_messages",
+            unified_chat_completions: "https://pt.example.com/v1/chat/completions",
+            openai_responses: "https://pt.example.com/v1/responses",
+            google_native_multimodal: "https://pt.example.com/v1beta/models/{model}:generateContent"
+        }
+    };
+
+    const drawerTestCases = [
+        {
+            id: "case_header_beta_to_body",
+            source: "manual",
+            stage: "跨区域参数转换",
+            covers: ["surface_transform.rule_move_beta_header_to_body"],
+            inputType: "headers/body/endpoint",
+            expectText: "body.anthropic_beta 存在，headers.anthropic-beta 被移除",
+            realCall: "required",
+            status: "not_run",
+            gate: true,
+            input: {
+                endpoint: { method: "POST", path: "/v1/messages" },
+                headers: { "anthropic-beta": "fine-grained-tool-streaming-2025-05-14" },
+                query: {},
+                body: { model: "claude-opus-4.7", messages: [], max_tokens: 1024 }
+            },
+            expect: {
+                expected_request: {
+                    "body.anthropic_beta": ["fine-grained-tool-streaming-2025-05-14"],
+                    "headers.anthropic-beta": "__not_exists__"
+                },
+                expected_stage_hits: ["surface_transform.rule_move_beta_header_to_body"],
+                assertions: [
+                    { path: "body.anthropic_beta", operator: "exists" },
+                    { path: "headers.anthropic-beta", operator: "not_exists" }
+                ]
+            }
+        },
+        {
+            id: "case_reject_n_not_one",
+            source: "generated",
+            stage: "模型能力校验",
+            covers: ["capability_validate.rule_reject_n_not_one"],
+            inputType: "body",
+            expectText: "返回 PARAMETER_NOT_COMPATIBLE，本地 reject_400",
+            realCall: "skip_by_local_reject",
+            status: "not_run",
+            gate: true,
+            input: {
+                endpoint: { method: "POST", path: "/v1/messages" },
+                headers: {},
+                query: {},
+                body: { model: "claude-opus-4.7", messages: [], max_tokens: 1024, n: 3 }
+            },
+            expect: {
+                expected_error: {
+                    code: "PARAMETER_NOT_COMPATIBLE",
+                    message: "Claude 仅支持单候选结果",
+                    param: "n"
+                },
+                expected_stage_hits: ["capability_validate.rule_reject_n_not_one"],
+                assertions: [
+                    { path: "actual_run_result.sent_to_channel", operator: "equals", value: false },
+                    { path: "error.code", operator: "equals", value: "PARAMETER_NOT_COMPATIBLE" }
+                ]
+            }
+        },
+        {
+            id: "case_model_not_applicable",
+            source: "generated",
+            stage: "模板匹配保护",
+            covers: ["match_guard.rule_primary_or_applicable_model"],
+            inputType: "body.model",
+            expectText: "claude-opus-4.6 不允许复用 Opus 4.7 模板",
+            realCall: "skip_by_match_guard",
+            status: "not_run",
+            gate: true,
+            input: {
+                endpoint: { method: "POST", path: "/v1/messages" },
+                headers: {},
+                query: {},
+                body: { model: "claude-opus-4.6", messages: [], max_tokens: 1024 }
+            },
+            expect: {
+                expected_error: {
+                    code: "MODEL_NOT_APPLICABLE",
+                    message: "当前模型未列入模板 applicable_model_ids"
+                },
+                expected_stage_hits: ["match_guard.rule_primary_or_applicable_model"]
+            }
+        },
+        {
+            id: "case_retry_from_canonical_request",
+            source: "regression",
+            stage: "重试重新编译",
+            covers: ["retry.rule_retry_from_canonical_request", "semantic_transform.rule_set_anthropic_version"],
+            inputType: "attempt/canonical_request",
+            expectText: "切到 aws 时从 canonical_request 重新生成上游请求",
+            realCall: "optional",
+            status: "not_run",
+            gate: false,
+            input: {
+                attempt_1: { source_channel: "third_party", result: "fallback_route" },
+                canonical_request: {
+                    endpoint: { method: "POST", path: "/v1/messages" },
+                    headers: { "anthropic-beta": "fine-grained-tool-streaming-2025-05-14" },
+                    body: { model: "claude-opus-4.7", messages: [], max_tokens: 1024 }
+                }
+            },
+            expect: {
+                expected_request_source: "canonical_request",
+                expected_stage_hits: ["retry.rule_retry_from_canonical_request"],
+                expected_request: {
+                    "body.anthropic_version": "bedrock-2023-05-31",
+                    "body.anthropic_beta": ["fine-grained-tool-streaming-2025-05-14"]
+                }
+            }
+        }
+    ];
+
+    let selectedDrawerCaseId = drawerTestCases[0].id;
+
+    const renderDrawerTestCaseRows = () => {
+        const body = document.getElementById("drawerTestCaseRows");
+        if (!body) return;
+        body.innerHTML = "";
+        drawerTestCases.forEach((item) => {
+            const row = document.createElement("tr");
+            row.className = item.id === selectedDrawerCaseId ? "active" : "";
+            row.dataset.drawerCaseId = item.id;
+            const badgeClass = item.status === "pass" ? "success" : item.status === "blocked" ? "warning" : item.status === "fail" ? "danger" : "gray";
+            const realCallLabel = item.realCall === "required" ? "真实调用" : item.realCall === "optional" ? "可选调用" : "本地拦截";
+            row.innerHTML = `
+                <td><div class="name-cell">${item.id}</div><div class="subtext">${item.gate ? "参与发布门禁" : "回归观察"}</div></td>
+                <td><span class="badge gray">${item.source}</span></td>
+                <td><div>${item.stage}</div><div class="subtext">${item.covers.join("、")}</div></td>
+                <td>${item.inputType}</td>
+                <td>${item.expectText}</td>
+                <td><span class="badge ${item.realCall === "required" ? "primary" : item.realCall === "optional" ? "warning" : "gray"}">${realCallLabel}</span></td>
+                <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                <td><button class="link" data-select-drawer-case="${item.id}">查看</button></td>
+            `;
+            row.addEventListener("click", () => {
+                selectedDrawerCaseId = item.id;
+                renderDrawerTestCaseRows();
+                renderDrawerSelectedCase();
+            });
+            body.appendChild(row);
+        });
+        const total = drawerTestCases.length;
+        const required = drawerTestCases.filter((item) => item.realCall === "required").length;
+        const localBlocked = drawerTestCases.filter((item) => item.realCall.startsWith("skip")).length;
+        const gatePassed = drawerTestCases.filter((item) => item.gate).every((item) => ["pass", "blocked"].includes(item.status));
+        document.getElementById("drawerCaseTotal").textContent = total;
+        document.getElementById("drawerRealCallCount").textContent = required;
+        document.getElementById("drawerLocalBlockCount").textContent = localBlocked;
+        document.getElementById("drawerGateStatus").textContent = gatePassed ? "可进入 test_passed" : "待执行";
+    };
+
+    const renderDrawerSelectedCase = () => {
+        const item = drawerTestCases.find((caseItem) => caseItem.id === selectedDrawerCaseId) || drawerTestCases[0];
+        if (!document.getElementById("drawerCaseInputJson")) return;
+        const badgeClass = item.status === "pass" ? "success" : item.status === "blocked" ? "warning" : item.status === "fail" ? "danger" : "gray";
+        const result = item.status === "not_run"
+            ? { result_status: "not_run", message: "请选择运行选中用例或运行全部发布门禁用例" }
+            : item.realCall === "required"
+                ? {
+                    result_status: item.status,
+                    actual_run_result: {
+                        sent_to_channel: true,
+                        source_channel: document.getElementById("drawerSourceChannel")?.value || "aws",
+                        status_code: 200,
+                        latency_ms: 842
+                    },
+                    comparison_result: {
+                        request_diff: [],
+                        response_diff: [],
+                        assertions: ["body.anthropic_beta exists", "headers.anthropic-beta not_exists"]
+                    }
+                }
+                : {
+                    result_status: item.status,
+                    actual_run_result: {
+                        sent_to_channel: false,
+                        skip_reason: item.realCall
+                    },
+                    comparison_result: {
+                        assertions: ["expected_error matched", "no upstream request sent"]
+                    }
+                };
+        document.getElementById("drawerCaseTitle").textContent = item.id;
+        document.getElementById("drawerCaseMeta").textContent = `${item.source} / ${item.stage}`;
+        document.getElementById("drawerCaseInputJson").textContent = formatJson(item.input);
+        document.getElementById("drawerCaseExpectJson").textContent = formatJson(item.expect);
+        document.getElementById("drawerCaseResultBadge").textContent = item.status;
+        document.getElementById("drawerCaseResultBadge").className = `badge ${badgeClass}`;
+        document.getElementById("drawerCaseResultJson").textContent = formatJson(result);
+    };
+
+    const runDrawerCase = (mode) => {
+        const keyInput = document.getElementById("drawerApiKey");
+        const needsRealCall = mode === "all"
+            ? drawerTestCases.some((item) => item.gate && item.realCall === "required")
+            : (drawerTestCases.find((item) => item.id === selectedDrawerCaseId)?.realCall === "required");
+        if (needsRealCall && !keyInput?.value.trim()) {
+            keyInput?.focus();
+            showToast("请先手动输入 API Key，本字段不会保存");
+            return;
+        }
+        updateDrawerActualEndpointUrl();
+        drawerTestCases.forEach((item) => {
+            if (mode === "all" && item.gate) {
+                item.status = item.realCall.startsWith("skip") ? "blocked" : "pass";
+            }
+            if (mode === "selected" && item.id === selectedDrawerCaseId) {
+                item.status = item.realCall.startsWith("skip") ? "blocked" : "pass";
+            }
+        });
+        document.getElementById("drawerStatus").textContent = "test_passed";
+        document.getElementById("drawerStatus").className = "badge success";
+        renderDrawerTestCaseRows();
+        renderDrawerSelectedCase();
+        showToast(mode === "all" ? "已运行全部发布门禁测试用例" : "已运行选中测试用例");
+    };
+
+    const setDrawerView = (view) => {
+        document.querySelectorAll(".drawer-tab").forEach((tab) => {
+            tab.classList.toggle("active", tab.dataset.drawerView === view);
+        });
+        document.querySelectorAll(".drawer-view").forEach((panel) => {
+            panel.classList.toggle("active", panel.id === `drawer-${view}`);
+        });
+        const label = view === "test" ? "模板测试" : view === "simulate" ? "离线模拟" : "模板预览";
+        document.getElementById("drawerTitle").textContent = label;
+        document.getElementById("drawerDesc").textContent = view === "test"
+            ? "选择货源渠道并输入 API Key 后执行真实调用验证"
+            : view === "simulate"
+                ? "离线运行规则引擎，不调用真实货源、不改变状态"
+                : "只读查看已通过测试的过滤前后和字段差异";
+        if (view === "test") {
+            renderDrawerTestCaseRows();
+            renderDrawerSelectedCase();
+        }
+    };
+
+    const updateDrawerActualEndpointUrl = () => {
+        const source = document.getElementById("drawerSourceChannel")?.value || "aws";
+        const endpointProfile = document.getElementById("drawerEndpointProfile")?.value || "anthropic_messages";
+        const target = document.getElementById("drawerActualEndpointUrl");
+        if (!target) return;
+        target.value = sourceEndpointMap[source]?.[endpointProfile] || `${source}://unmapped/${endpointProfile}`;
+    };
+
+    const openTemplateModal = (mode) => {
+        const modal = document.getElementById("templateEditModal");
+        const title = document.getElementById("templateModalTitle");
+        const name = document.getElementById("modalTemplateName");
+        title.textContent = mode === "create" ? "新增模板" : "编辑模板";
+        name.value = mode === "create" ? "新建参数过滤模板" : "Claude Opus 4.7 转 AWS Bedrock 请求过滤";
+        modal.classList.add("show");
+    };
+
+    const closeTemplateModal = () => {
+        document.getElementById("templateEditModal").classList.remove("show");
+    };
+
+    const stageDisplayNames = {
+        endpoint_resolve: "终结点解析",
+        surface_transform: "跨区域参数转换",
+        capability_validate: "模型能力校验",
+        semantic_transform: "请求语义转换",
+        response_normalize: "响应归一化",
+        audit_redact: "审计与脱敏",
+        match_guard: "模板匹配保护"
+    };
+
+    const stageDescriptions = {
+        endpoint_resolve: "生成上游 method、path、query",
+        surface_transform: "处理 Header、Body、Query、Endpoint 搬运、合并、覆盖",
+        capability_validate: "校验模型参数白名单、黑名单、互斥和依赖",
+        semantic_transform: "处理默认值、删除、改名、裁剪、枚举映射",
+        response_normalize: "映射 usage、content、finish_reason 等响应字段",
+        audit_redact: "生成字段差异摘要并脱敏敏感值",
+        match_guard: "校验模板、模型、入口和渠道是否匹配"
+    };
+
+    const updateRuleJsonPreview = () => {
+        const preview = document.getElementById("newRuleJsonPreview");
+        if (!preview) return;
+        const stage = document.getElementById("newRuleStage")?.value || "surface_transform";
+        const rule = {
+            stage,
+            stage_name: stageDisplayNames[stage] || stage,
+            stage_desc: stageDescriptions[stage] || "",
+            rule_id: document.getElementById("newRuleId")?.value || "rule_new",
+            op: document.getElementById("newRuleOp")?.value || "move",
+            from: document.getElementById("newRuleFrom")?.value || "",
+            to: document.getElementById("newRuleTo")?.value || "",
+            transform: document.getElementById("newRuleTransform")?.value || "无",
+            conflict_strategy: document.getElementById("newRuleConflict")?.value || "header_wins",
+            when: document.getElementById("newRuleWhen")?.value || "",
+            on_error: document.getElementById("newRuleOnError")?.value || "auto_fix"
+        };
+        if (document.getElementById("newRuleReason")?.value) {
+            rule.reason = document.getElementById("newRuleReason").value;
+        }
+        preview.textContent = formatJson(rule);
+    };
+
+    const openRuleModal = () => {
+        updateRuleJsonPreview();
+        document.getElementById("ruleCreateModal")?.classList.add("show");
+    };
+
+    const closeRuleModal = () => {
+        document.getElementById("ruleCreateModal")?.classList.remove("show");
+    };
+
+    document.querySelectorAll(".drawer-tab").forEach((tab) => {
+        tab.addEventListener("click", () => setDrawerView(tab.dataset.drawerView));
+    });
+
+    document.querySelectorAll("[data-drawer-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll("tr.selected").forEach((row) => row.classList.remove("selected"));
+            button.closest("tr")?.classList.add("selected");
+            setDrawerView(button.dataset.drawerAction);
+            showToast(`已在列表下方打开模板${button.textContent}面板`);
+        });
+    });
+
+    document.getElementById("drawerSourceChannel")?.addEventListener("change", () => {
+        updateDrawerActualEndpointUrl();
+        renderDrawerSelectedCase();
+    });
+    document.getElementById("runDrawerSelectedCase")?.addEventListener("click", () => runDrawerCase("selected"));
+    document.getElementById("runDrawerTest")?.addEventListener("click", () => runDrawerCase("all"));
+
+    document.getElementById("openCreateTemplate")?.addEventListener("click", () => openTemplateModal("create"));
+    document.querySelectorAll("[data-template-edit]").forEach((button) => {
+        button.addEventListener("click", () => openTemplateModal("edit"));
+    });
+    document.getElementById("closeTemplateModal")?.addEventListener("click", closeTemplateModal);
+    document.getElementById("cancelTemplateModal")?.addEventListener("click", closeTemplateModal);
+    document.getElementById("templateEditModal")?.addEventListener("click", (event) => {
+        if (event.target.id === "templateEditModal") closeTemplateModal();
+    });
+    document.getElementById("openRuleModal")?.addEventListener("click", openRuleModal);
+    document.getElementById("closeRuleModal")?.addEventListener("click", closeRuleModal);
+    document.getElementById("cancelRuleModal")?.addEventListener("click", closeRuleModal);
+    document.getElementById("ruleCreateModal")?.addEventListener("click", (event) => {
+        if (event.target.id === "ruleCreateModal") closeRuleModal();
+    });
+    ["newRuleStage", "newRuleOp", "newRuleId", "newRuleFrom", "newRuleTo", "newRuleTransform", "newRuleConflict", "newRuleWhen", "newRuleOnError", "newRuleReason"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", updateRuleJsonPreview);
+        document.getElementById(id)?.addEventListener("change", updateRuleJsonPreview);
+    });
+    document.getElementById("saveRuleDraft")?.addEventListener("click", () => {
+        closeRuleModal();
+        showToast("新增规则已加入规则配置，并触发规则执行预览重新编译");
+    });
+    document.getElementById("clearExecution")?.addEventListener("click", resetRunResult);
+
+    updateDrawerActualEndpointUrl();
+    renderDrawerTestCaseRows();
+    renderDrawerSelectedCase();
+    updateRuleJsonPreview();
+    renderBindingState();
+    renderCaseList();
+    renderSelectedCase();
+    resetRunResult();
 </script>
 </body>
 </html>
